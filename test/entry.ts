@@ -1523,6 +1523,19 @@ async function main() {
 	}
 	root.appendChild(view.containerEl);
 	currentView = view;
+	// 截图用：直接开一个空白的记账弹窗 / 一条带自定义属性的示例记录
+	if (params.get("modal") === "new") {
+		new EntryModal({} as any, plugin, {}).open();
+		if (params.get("scroll") === "1") {
+			window.setTimeout(() => {
+				const box = document.querySelector(".modal-content") as HTMLElement | null;
+				if (box) box.scrollTop = box.scrollHeight;
+			}, 200);
+		}
+	} else if (params.get("modal") === "demo") {
+		const demo = (data.entries || []).find((e) => e.kind === "expense");
+		if (demo) new EntryModal({} as any, plugin, { entry: demo }).open();
+	}
 	// 探针用：能在 CDP 里直接摸到插件和当前视图
 	(window as any).lgPlugin = plugin;
 	(window as any).lgView = view;

@@ -4,11 +4,31 @@ A markdown-native personal ledger for Obsidian: expenses by day, income by month
 
 Everything lives in one Markdown file inside your vault — no database, no account, no network calls.
 
+## Screenshots
+
+All screenshots use sample data — no real ledger is shown.
+
+**Monthly view** — calendar, four summary cards, subscriptions and the monthly recap in one screen.
+
+![Monthly view](docs/screenshots/month.png)
+
+**Recording an entry** — amount, date, categories in one sheet. “Manage” next to the category row opens rename / recolor / reorder without losing what you typed.
+
+![Entry form](docs/screenshots/entry.png)
+
+**Details** — filter, multi-select, batch edit, CSV export.
+
+![Details](docs/screenshots/list.png)
+
+**Year over year** — totals, savings, yearly comparison.
+
+![Stats](docs/screenshots/stats.png)
+
 ## What it does
 
 - **Monthly calendar** — click any day to record an expense, drag an existing entry to another day, press `n` to add, `/` to search.
 - **Income by month** — salary, bonus, side income; no need to pick a day.
-- **Budgets** — one table edits all twelve months, with overspend reasons and an annual carry-over pool. Income categories can be marked as "counts toward the pool", so side work offsets overspending.
+- **Budgets** — one table edits all twelve months, with overspend reasons and an annual carry-over total. Income categories can be marked as "counts toward the total", so side work offsets overspending.
 - **Subscriptions & prepaid cards** — renewal reminders per name, gift-card balances, bonus credit split from real cash.
 - **Big purchases** — cost per day, per active day, or per use. Idle periods can be paused so the average stops dropping while the item sits in a drawer.
 - **Installments** — pay once, spread across N uses; the calendar and monthly totals amortize, the ledger keeps one entry.
@@ -19,7 +39,7 @@ Everything lives in one Markdown file inside your vault — no database, no acco
 - **Details view** — filter, multi-select, batch re-categorize/re-date, merge entries, export to CSV.
 - **Stats** — year-over-year comparison, category heat matrix, seasonality, records.
 
-Categories, goods categories and their units can be edited **while you are filling in an entry** — the pencil next to a group opens an inline sheet, and the entry you were typing stays exactly where it was.
+Categories, goods categories and their units can be edited **while you are filling in an entry** — the “Manage” link next to a group opens an inline sheet, and the entry you were typing stays exactly where it was.
 
 ## Data
 

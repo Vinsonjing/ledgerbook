@@ -94,8 +94,8 @@
       input.className = "setting-item-input";
       const api = {
         inputEl: input,
-        setPlaceholder: (t) => (input.placeholder = t, api),
-        setValue: (t) => (input.value = t, api),
+        setPlaceholder: (t2) => (input.placeholder = t2, api),
+        setValue: (t2) => (input.value = t2, api),
         getValue: () => input.value,
         onChange: (fn) => (input.addEventListener("input", () => fn(input.value)), api),
         setDisabled: (d) => (input.disabled = d, api)
@@ -147,11 +147,11 @@
       btn.type = "button";
       const api = {
         buttonEl: btn,
-        setButtonText: (t) => (btn.textContent = t, api),
+        setButtonText: (t2) => (btn.textContent = t2, api),
         setCta: () => (btn.classList.add("mod-cta"), api),
         setWarning: () => (btn.classList.add("mod-warning"), api),
         setIcon: () => api,
-        setTooltip: (t) => (btn.title = t, api),
+        setTooltip: (t2) => (btn.title = t2, api),
         setDisabled: (d) => (btn.disabled = d, api),
         onClick: (fn) => (btn.addEventListener("click", fn), api)
       };
@@ -166,7 +166,7 @@
       const api = {
         extraSettingsEl: btn,
         setIcon: () => api,
-        setTooltip: (t) => (btn.title = t, api),
+        setTooltip: (t2) => (btn.title = t2, api),
         onClick: (fn) => (btn.addEventListener("click", fn), api)
       };
       this.mount(btn, api);
@@ -236,6 +236,26 @@
       return this.createEl("div", opts);
     };
   }
+  var Menu = class {
+    addItem(cb) {
+      cb({
+        setTitle: () => this,
+        setIcon: () => this,
+        setSection: () => this,
+        setDisabled: () => this,
+        onClick: () => this,
+        setChecked: () => this
+      });
+      return this;
+    }
+    addSeparator() {
+      return this;
+    }
+    showAtMouseEvent() {
+    }
+    showAtPosition() {
+    }
+  };
 
   // src/constants.ts
   var VIEW_TYPE_MONTH = "finance-ledger-month";
@@ -252,6 +272,176 @@
   var external = null;
   function allWorkouts(data2) {
     return external ?? data2.workouts;
+  }
+
+  // src/i18n/en.ts
+  var EN = {
+    // ---- 插件外壳 / 命令面板 ----
+    "\u8D22\u52A1\u8D26\u672C": "Ledgerbook",
+    "\u6253\u5F00\u8D22\u52A1\u8D26\u672C": "Open Ledgerbook",
+    "\u6253\u5F00\u5E74\u5EA6\u6C47\u603B": "Open yearly summary",
+    "\u6253\u5F00\u660E\u7EC6\uFF08\u7B5B\u9009 / \u6279\u91CF\u4FEE\u6539\uFF09": "Open details (filter / bulk edit)",
+    "\u6253\u5F00\u5927\u4EF6\uFF08\u670D\u5F79\u4E2D\u7684\u8010\u7528\u54C1\uFF09": "Open durable items",
+    "\u6253\u5F00\u50A8\u84C4\uFF08\u6BCF\u6708\u6284\u4E00\u6B21\u4F59\u989D\uFF09": "Open savings (monthly balance)",
+    "\u6253\u5F00\u7269\u54C1\uFF08\u6BD4\u5355\u4EF7\uFF09": "Open goods (unit price)",
+    "\u6253\u5F00\u51FA\u5DEE\u62A5\u9500\u5355\uFF08\u603B\u89C8\uFF09": "Open trip reimbursements",
+    "\u65B0\u5EFA\u51FA\u5DEE\u62A5\u9500\u5355": "New trip reimbursement",
+    "\u8BB0\u4E00\u4EF6\u7269\u54C1\uFF08\u5BB9\u91CF + \u4EF7\u683C\uFF09": "Log a goods purchase (size + price)",
+    "\u8BB0\u4E00\u7B14": "Add an entry",
+    "\u8BB0\u4E00\u7B14\u6536\u5165": "Add income",
+    "\u641C\u7D22\u8D26\u76EE": "Search ledger",
+    "\u4ECE\u78C1\u76D8\u91CD\u65B0\u8BFB\u53D6\u8D26\u672C\uFF08\u6570\u636E\u4E0D\u663E\u793A\u65F6\u7528\uFF09": "Reload ledger from disk",
+    "\u7ACB\u5373\u5907\u4EFD\u8D26\u672C": "Back up ledger now",
+    // ---- 首页卡片 ----
+    "\u5E74\u5EA6\u76EE\u6807": "Yearly goal",
+    "\u5927\u4EF6": "Durable items",
+    "\u7CDF\u7CD5\u7684\u652F\u51FA": "Bad spending",
+    "\u597D\u8FD0\u591A\u591A": "Lucky money",
+    "\u5361\u7247\u6807\u9898": "Card title",
+    "\u6539\u8FD9\u5F20\u5361\u7247\u7684\u6807\u9898\u548C\u56FE\u6807": "Change this card's title and icon",
+    "\u6362\u56FE\u6807": "Change icon",
+    "\u6062\u590D\u9ED8\u8BA4": "Reset to default",
+    "\u8FD9\u5F20\u5361\u7247\u53EB\u4EC0\u4E48\uFF0C\u7531\u4F60\u5B9A\u3002": "Name this card whatever you like.",
+    "\u6807\u9898\u524D\u9762\u4F1A\u81EA\u52A8\u5E26\u4E0A {year}\uFF0C\u8FD9\u91CC\u53EA\u5199\u540E\u534A\u53E5\u3002": "The year {year} is added automatically; write only the rest.",
+    // ---- 记账弹窗 ----
+    "\u652F\u51FA\u5206\u7C7B": "Expense category",
+    "\u6536\u5165\u5206\u7C7B": "Income category",
+    "\u7BA1\u7406\u8FD9\u4E00\u7EC4\u5206\u7C7B\uFF1A\u6539\u540D\u3001\u989C\u8272\u3001\u56FE\u6807\u3001\u6392\u5E8F\u3001\u505C\u7528\u3001\u5E76\u5165": "Manage this group: rename, color, icon, order, archive, merge",
+    "\u5907\u6CE8": "Note",
+    "\u53EF\u4EE5\u7A7A\u7740\u3002\u5199\u70B9\u7EC6\u8282\uFF1A\u548C\u8C01\u3001\u5728\u54EA\u3001\u4E3A\u4EC0\u4E48": "Optional. Add detail: with whom, where, why",
+    "\u81EA\u5B9A\u4E49\u5C5E\u6027": "Custom fields",
+    "\u53F3\u952E\u5B57\u6BB5\u53EF\u4EE5\u5220\u6389\u5B83": "Right-click a field to delete it",
+    "\u52A0\u4E00\u4E2A\u81EA\u5DF1\u7684\u5B57\u6BB5\uFF08\u652F\u4ED8\u65B9\u5F0F\u3001\u62A5\u9500\u4EBA\u3001\u9879\u76EE\u4EE3\u53F7\u2026\uFF09": "Add your own field (payment method, approver, project code\u2026)",
+    "\u65B0\u5EFA": "New",
+    "\u5206\u7C7B\u540D": "Category name",
+    "\u586B\u70B9": "Fill in",
+    "\u91D1\u989D": "Amount",
+    "\u4E0B\u62C9\u5B57\u6BB5\u81F3\u5C11\u8981\u6709\u4E24\u4E2A\u9009\u9879": "A dropdown needs at least two options",
+    "\u9009\u9879\uFF0C\u7528\u9017\u53F7\u9694\u5F00\uFF08\u73B0\u91D1,\u5237\u5361,\u8F6C\u8D26\uFF09": "Options, comma separated (cash, card, transfer)",
+    "\u5B57\u6BB5\u540D\uFF08\u652F\u4ED8\u65B9\u5F0F / \u62A5\u9500\u4EBA\uFF09": "Field name (payment method / approver)",
+    // ---- 分类管理浮层 ----
+    "\u5206\u7C7B": "Categories",
+    "\u7269\u54C1\u5206\u7C7B": "Goods categories",
+    "\u8FD9\u91CC\u7684\u5355\u4F4D\u51B3\u5B9A\u300C\u7269\u54C1\u300D\u9875\u600E\u4E48\u6BD4\u4EF7\uFF1A\u540C\u7C7B\u540C\u5355\u4F4D\u624D\u6BD4\u5F97\u4E86\u3002\u6539\u5B8C\u56DE\u539F\u9875\u9762\u7EE7\u7EED\u586B\uFF0C\u4E0D\u4F1A\u4E22\u3002": "Units decide how goods are compared: same category, same unit. Your form stays open.",
+    "\u8FD8\u6CA1\u6709\u5206\u7C7B\u3002\u4E0B\u9762\u8D77\u4E2A\u540D\u5B57\u5C31\u80FD\u52A0\u4E00\u4E2A\u3002": "No categories yet. Type a name below to add one.",
+    "\u5220\u9664\u5206\u7C7B": "Delete category",
+    "\u5220\u9664": "Delete",
+    "\u53D6\u6D88": "Cancel",
+    "\u4E0A\u79FB": "Move up",
+    "\u4E0B\u79FB": "Move down",
+    "\u505C\u7528": "Archive",
+    "\u6062\u590D\u542F\u7528": "Unarchive",
+    "\u5E76\u5165": "Merge",
+    "\u5DF2\u7ECF\u6709\u53EB\u300C{name}\u300D\u7684\u5206\u7C7B\u4E86": "A category named \u201C{name}\u201D already exists",
+    "\u5DF2\u7ECF\u6709\u53EB\u300C{name}\u300D\u7684\u5206\u7C7B\u4E86\uFF0C\u76F4\u63A5\u7528\u90A3\u4E2A\u5C31\u884C": "\u201C{name}\u201D already exists \u2014 using that one",
+    // ---- 设置页 ----
+    "\u6570\u636E": "Data",
+    "\u754C\u9762": "Interface",
+    "\u8BB0\u8D26": "Bookkeeping",
+    "\u5206\u7C7B\u4E0E\u5355\u4F4D": "Categories and units",
+    "\u5BFC\u5165\u4E0E\u5BFC\u51FA": "Import and export",
+    "\u4F7F\u7528\u63D0\u793A": "Tips",
+    "\u7BA1\u7406": "Manage",
+    "\u754C\u9762\u8BED\u8A00": "Interface language",
+    "\u8DDF\u968F Obsidian": "Follow Obsidian",
+    "\u754C\u9762\u8BED\u8A00\u3002\u8DDF\u968F Obsidian \u8D70\uFF1B\u82F1\u6587\u76EE\u524D\u53EA\u7FFB\u4E86\u5916\u58F3\u3001\u9996\u9875\u5361\u7247\u548C\u8BB0\u8D26\u8868\u5355\u3002": "Interface language. \u201CFollow Obsidian\u201D tracks the app language; English currently covers the shell, cards, and the entry form.",
+    "\u8BB0\u8D26\u65F6\u70B9\u300C\u652F\u51FA\u5206\u7C7B\u300D\u53F3\u8FB9\u7684\u300C\u7BA1\u7406\u300D\uFF0C\u5C31\u80FD\u6539\u540D\u3001\u6362\u8272\u3001\u505C\u7528\uFF1B\u8FD9\u4E00\u9875\u9002\u5408\u6279\u91CF\u6536\u62FE\u548C\u8C03\u6574\u987A\u5E8F\u3002": "Use \u201CManage\u201D next to the category while recording to rename, recolor or archive it. This page is for bulk cleanup and reordering.",
+    "\u300C\u8BA1\u5165\u603B\u989D\u300D\u5728\u8FD9\u91CC\u6539 \u2014\u2014 \u52FE\u4E0A\u4E4B\u540E\uFF0C\u8FD9\u7C7B\u6536\u5165\u4F1A\u62FF\u53BB\u62B5\u5F53\u6708\u8D85\u652F\u3002": "\u201CCounts toward the total\u201D lives here: income flagged this way offsets this month's overspending.",
+    "\u5355\u4F4D\u51B3\u5B9A\u7269\u54C1\u9875\u600E\u4E48\u6BD4\u4EF7\uFF1A\u540C\u7C7B\u540C\u5355\u4F4D\u624D\u6BD4\u5F97\u4E86\u3002": "The unit decides how goods are compared: only the same category and unit are comparable.",
+    "\u6539\u5B8C\u56DE\u539F\u9875\u9762\u7EE7\u7EED\u586B\uFF0C\u4E0D\u4F1A\u4E22\u3002": "Your form stays open \u2014 go back and keep typing.",
+    // ---- 月视图 ----
+    "\u672C\u6708\u6982\u89C8": "This month",
+    "\u672C\u6708\u8FD8\u6CA1\u6709\u652F\u51FA\u8BB0\u5F55": "No expenses yet this month",
+    "\u672C\u6708\u6536\u5165": "Income this month",
+    "\u672C\u6708\u4E0D\u7B97\u9884\u7B97": "Skip budget this month",
+    "\u4E0D\u5224\u65AD\u8D85\u652F\uFF0C\u4E5F\u4E0D\u8FDB\u5E74\u5EA6\u7ED3\u4F59": "Neither judged as overspending nor added to the yearly balance",
+    "\u8D85\u652F\u539F\u56E0": "Reason for overspending",
+    "\u8BBE\u7F6E\u672C\u6708\u9884\u7B97": "Set this month\u2019s budget",
+    "\u8FD9\u4E2A\u6708\u8D85\u9884\u7B97\u4E86\uFF0C\u63A5\u4E0B\u6765\u7701\u7740\u70B9": "Over budget this month \u2014 ease off a little",
+    "\u5408\u8BA1": "Total",
+    "\u7ED3\u4F59": "Balance",
+    "\u8BB0\u5F55": "Records",
+    "\u652F\u51FA": "Expense",
+    "\u6536\u5165": "Income",
+    "\u9884\u7B97": "Budget",
+    "\u652F\u51FA\u6392\u540D\u524D 5": "Top 5 categories",
+    "\u628A\u4E00\u6B21\u4E70\u3001\u5929\u5929\u7528\u7684\u4E1C\u897F\u6536\u7F16\u8FDB\u6765\uFF0C\u770B\u5B83\u6BCF\u5929\u82B1\u4F60\u591A\u5C11\u94B1": "Add things you buy once and use every day to see the daily cost",
+    "\u8BB0\u8D26\u65F6\u628A\u300C\u8BA2\u9605\u300D\u9009\u6210\u6BCF\u6708/\u6BCF\u5E74\uFF0C\u8FD9\u513F\u4F1A\u66FF\u4F60\u76EF\u7740\u7EED\u8D39\u65E5\uFF1B\u4E70\u4E86\u8FD8\u4F1A\u4E8C\u624B\u5356\u6389\u7684\uFF08\u5361\u5E26\u3001\u76F8\u673A\uFF09\u9009\u300C\u4F1A\u51FA\u6389\u300D": "Mark a subscription as monthly/yearly and renewal dates are tracked here; for things you resell later (cartridges, cameras) pick \u201CWill resell\u201D",
+    "\u8BB0\u8D26\u65F6\u52FE\u4E00\u4E0B\uFF0C\u8E29\u8FC7\u7684\u5751\u90FD\u8BB0\u5728\u8FD9\u513F": "Tick it when recording \u2014 your pitfalls collect here",
+    "\u8BB0\u8D26\u65F6\u52FE\u4E00\u4E0B\uFF0C\u8FD0\u6C14\u90FD\u6512\u5728\u8FD9\u513F": "Tick it when recording \u2014 lucky moments collect here",
+    "\u7D2F\u8BA1\u8E29\u5751": "Pitfalls so far",
+    "\u7D2F\u8BA1\u8FD0\u6C14": "Luck so far",
+    "\u5168\u90FD\u7ED3\u675F\u4E86\uFF0C\u73B0\u5728\u6CA1\u4EBA\u5728\u5C97": "All finished \u2014 nothing in service",
+    "\u6311\u51E0\u4E2A": "Pick a few",
+    "\u7BA1\u7406 \u2192": "Manage \u2192",
+    "\u70B9\u4E00\u4E0B\u6539\u8FD9\u6BB5\u5B57": "Click to edit",
+    "\u70B9\u4E00\u4E0B\u6539\u8FD9\u6761\uFF08\u53EF\u5728\u8FD9\u91CC\u53D6\u6D88\u8BB0\u53F7\uFF09": "Click to edit this entry (clear the flag here)",
+    "\u70B9\u4E00\u4E0B\u6539\u8FD9\u6761\u652F\u51FA": "Click to edit this expense",
+    "\u70B9\u4E00\u4E0B\u5199\u4E0B\u4ECA\u5E74\u7684\u76EE\u6807": "Click to write this year\u2019s goal",
+    "\u5199\u4E00\u53E5\u4ECA\u5E74\u60F3\u5E72\u7684\u4E8B\u2014\u2014\u5B58\u4E0B 3 \u4E07\u3001\u5C11\u70B9\u5916\u5356\u3001\u628A\u76F8\u673A\u4E70\u4E86\uFF0C\u90FD\u884C": "Write what you want this year \u2014 save 30k, cook more often, buy that camera. Anything goes.",
+    "\u4ECA\u5929\u5230\u671F": "Due today",
+    "\u5C31\u662F\u4ECA\u5929": "Today",
+    "\u53EF\u80FD\u6CA1\u7EED\u4E86": "May have lapsed",
+    "\u7EED\u4E86": "Renewed",
+    "\u6BCF\u5E74": "Yearly",
+    "\u6BCF\u6708": "Monthly",
+    "\u6574\u6708": "Whole month",
+    "\u6BCF\u5929\u5408\u8BA1": "Daily total",
+    "\u65B0\u589E\u4E00\u5F20\u5145\u503C\u5361": "Add a stored-value card",
+    "\u4E70\u4E86\u50A8\u503C\u5361/\u793C\u54C1\u5361\uFF0C\u70B9\u53F3\u4E0A\u89D2 \uFF0B \u8BB0\u4E00\u5F20\uFF0C\u8FD9\u513F\u4F1A\u66FF\u4F60\u76EF\u7740\u4F59\u989D\u548C\u8FC7\u671F\u65E5": "Bought a stored-value or gift card? Tap \uFF0B to add it and the balance and expiry are tracked here",
+    "\u8FD8\u6CA1\u6709\u8BB0\u5F55\u6536\u5165\uFF0C\u70B9\u53F3\u4E0A\u89D2 \uFF0B \u6DFB\u52A0": "No income recorded yet \u2014 tap \uFF0B at the top right",
+    "\u51FA\u5DEE": "Trip",
+    "\u5F85\u62A5": "Pending",
+    "\u5DF2\u62A5": "Reimbursed",
+    "\u6709\u8FDB\u6709\u51FA\uFF0C\u6309\u51C0\u989D\u7B97": "Money in and out, netted",
+    "\u672A\u5206\u7C7B": "Uncategorized",
+    "\u672A\u547D\u540D": "Untitled",
+    "\u6E05\u9664\u7B5B\u9009": "Clear filters",
+    // ---- 工具栏 ----
+    "\u6309\u6708\u8BB0\u8D26": "Monthly ledger",
+    "\u50A8\u84C4": "Savings",
+    "\u50A8\u84C4\uFF1A\u6BCF\u6708\u6284\u4E00\u6B21\u4F59\u989D\uFF0C\u770B\u6512\u94B1\u548C\u6295\u8D44\u6DA8\u8DCC": "Savings: note the balance each month to track saving and investment moves",
+    "\u4ECA\u5929": "Today",
+    "\u660E\u7EC6": "Details",
+    "\u5E74\u5EA6\u6C47\u603B": "Yearly summary",
+    "\u4E0A\u4E00\u671F": "Previous",
+    "\u4E0B\u4E00\u671F": "Next",
+    "\u7EDF\u8BA1\u5206\u6790": "Statistics",
+    "\u7269\u54C1": "Goods",
+    "\u7269\u54C1\uFF1A\u957F\u671F\u8981\u4E70\u7684\u4E1C\u897F\uFF0C\u6298\u6210\u5355\u4EF7\u548C\u4E0A\u6B21\u6BD4": "Goods: things you rebuy, unit price compared with last time",
+    "\u6708": "Month",
+    "\u5E74": "Year",
+    "\u5168\u90E8\u8BB0\u5F55\uFF0C\u53EF\u7B5B\u9009\u3001\u53EF\u6279\u91CF\u6539": "All records \u2014 filter and bulk edit",
+    "\u641C\u7D22\u8D26\u76EE\uFF08/\uFF09": "Search ledger (/)",
+    "\u7EDF\u8BA1": "Stats"
+  };
+
+  // src/i18n.ts
+  var current = null;
+  function resolveUiLang(pref = "auto") {
+    if (pref === "zh" || pref === "en") return pref;
+    try {
+      const raw = (window.localStorage.getItem("language") || "").toLowerCase();
+      if (raw) return raw.startsWith("zh") ? "zh" : "en";
+    } catch {
+    }
+    const nav = (navigator.language || "zh").toLowerCase();
+    return nav.startsWith("zh") ? "zh" : "en";
+  }
+  function setUiLang(pref = "auto") {
+    current = resolveUiLang(pref);
+  }
+  function uiLang() {
+    if (!current) current = resolveUiLang();
+    return current;
+  }
+  function isEnglish() {
+    return uiLang() === "en";
+  }
+  function t(zh, vars) {
+    const raw = isEnglish() ? EN[zh] || zh : zh;
+    if (!vars) return raw;
+    return raw.replace(/\{(\w+)\}/g, (all, key) => key in vars ? String(vars[key]) : all);
   }
 
   // src/defaults.ts
@@ -317,32 +507,82 @@
     travelPerDay: 180,
     goals: {}
   };
-  var DATA_VERSION = 12;
+  var DATA_VERSION = 13;
+  var DEFAULT_NAME_EN = {
+    \u9910\u996E: "Food",
+    \u4EA4\u901A: "Transport",
+    \u8D2D\u7269: "Shopping",
+    \u65E5\u7528: "Daily",
+    \u4F4F\u623F: "Housing",
+    \u5A31\u4E50: "Fun",
+    \u533B\u7597: "Health",
+    \u5B66\u4E60: "Learning",
+    \u4EBA\u60C5: "Gifts",
+    \u65C5\u884C: "Travel",
+    \u901A\u8BAF: "Phone",
+    \u5176\u4ED6: "Other",
+    \u5DE5\u8D44: "Salary",
+    \u5956\u91D1: "Bonus",
+    \u7406\u8D22: "Investing",
+    \u517C\u804C: "Side job",
+    \u7EA2\u5305: "Red packet",
+    \u5176\u4ED6\u6536\u5165: "Other income",
+    \u559D\u591F\u6C34: "Drink water",
+    \u65E9\u70B9\u7761: "Sleep early",
+    \u770B\u4E66: "Read",
+    \u529B\u91CF\u8BAD\u7EC3: "Weights",
+    \u54D1\u94C3\u8BFE: "Dumbbells",
+    \u5668\u68B0: "Machines",
+    \u6838\u5FC3: "Core",
+    \u722C\u5761: "Incline walk",
+    \u6E38\u6CF3: "Swim",
+    \u8DD1\u6B65: "Run",
+    \u5355\u8F66: "Cycle",
+    \u7F51\u7403: "Tennis",
+    \u7FBD\u6BDB\u7403: "Badminton",
+    \u7BEE\u7403: "Basketball",
+    \u6563\u6B65: "Walk",
+    \u745C\u4F3D: "Yoga",
+    \u4E2D\u884C: "BOC",
+    \u652F\u4ED8\u5B9D: "Alipay",
+    \u5929\u732B: "Tmall",
+    \u9EC4\u91D1\u57FA\u91D1: "Gold fund",
+    \u652F\u4ED8\u5B9D\u79EF\u5B58: "Alipay gold",
+    \u4EAC\u4E1C\u79EF\u5B58\u91D1: "JD gold",
+    \u57FA\u91D1: "Funds"
+  };
+  function nameForDefault(name) {
+    return resolveUiLang() === "en" ? DEFAULT_NAME_EN[name] ?? name : name;
+  }
+  function localizeDefaults(list) {
+    return list.map((x) => ({ ...x, name: nameForDefault(x.name) }));
+  }
   function createDefaultData() {
     return {
       version: DATA_VERSION,
       entries: [],
-      categories: [
+      categories: localizeDefaults([
         ...EXPENSE_CATEGORIES.map((c) => ({ ...c, kind: "expense" })),
         ...INCOME_CATEGORIES.map((c) => ({ ...c, kind: "income" }))
-      ],
+      ]),
       budgets: {},
       budgetNotes: {},
       budgetSkip: {},
       services: [],
       projects: [],
       trips: [],
-      activities: DEFAULT_ACTIVITIES.map((a) => ({ ...a })),
+      activities: localizeDefaults(DEFAULT_ACTIVITIES),
       workouts: [],
       attributableEntryIds: [],
       cards: [],
-      accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a, createdAt: Date.now() })),
+      accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a, name: nameForDefault(a.name), createdAt: Date.now() })),
       savings: [],
       goods: [],
       goodsCategories: [],
-      habits: DEFAULT_HABITS.map((h) => ({ ...h })),
+      habits: localizeDefaults(DEFAULT_HABITS),
       habitLogs: [],
       daily: [],
+      customFields: [],
       settings: { ...DEFAULT_SETTINGS }
     };
   }
@@ -1423,7 +1663,7 @@
         extra: extra2,
         diff,
         // 超没超还是看纯支出：兼职补回来的是「钱」，不是「这个月没花超」。
-        // 想让它抵，池子里会抵 —— 但超支原因该写还是得写
+        // 想让它抵，总额里会抵 —— 但超支原因该写还是得写
         over: !skip && budget2 > 0 && expense2 > budget2,
         future,
         counted: !future && !skip && budget2 > 0,
@@ -1652,14 +1892,24 @@
   }
 
   // src/ui/dom.ts
+  function capturePageScroll(root) {
+    const page = root.querySelector(".lg-page");
+    const top = page ? page.scrollTop : 0;
+    return () => {
+      if (!top) return;
+      const next = root.querySelector(".lg-page");
+      if (next) next.scrollTop = top;
+    };
+  }
   function el(tag, opts = {}) {
     const node = document.createElement(tag);
     if (opts.cls) node.className = opts.cls;
-    if (opts.text !== void 0) node.textContent = opts.text;
+    if (opts.text !== void 0) node.textContent = t(opts.text);
     if (opts.attr) {
       for (const [k, v] of Object.entries(opts.attr)) {
         if (v === false || v === null || v === void 0) continue;
-        node.setAttribute(k, v === true ? "" : String(v));
+        const val = k === "title" || k === "aria-label" ? t(String(v)) : String(v);
+        node.setAttribute(k, v === true ? "" : val);
       }
     }
     if (opts.style) {
@@ -1768,11 +2018,11 @@
       c.appendChild(
         el("div", {
           cls: "lg-field-note",
-          text: this.defaultBudget ? `\u7559\u7A7A = \u7528\u9ED8\u8BA4\u9884\u7B97 ${fmtMoney(this.defaultBudget, this.plugin.store.data.settings.currency, dec)} \xB7 \u53EA\u6709\u8D85\u652F\u7684\u6708\u4EFD\u624D\u80FD\u586B\u539F\u56E0 \xB7 \u52FE\u300C\u4E0D\u7B97\u300D\u7684\u6708\u4EFD\u4E0D\u8FDB\u7ED3\u4F59\u6C60` : "\u7559\u7A7A = \u8FD9\u4E2A\u6708\u4E0D\u9650\u9884\u7B97 \xB7 \u53EA\u6709\u8D85\u652F\u7684\u6708\u4EFD\u624D\u80FD\u586B\u539F\u56E0 \xB7 \u52FE\u300C\u4E0D\u7B97\u300D\u7684\u6708\u4EFD\u4E0D\u8FDB\u7ED3\u4F59\u6C60"
+          text: this.defaultBudget ? `\u7559\u7A7A = \u7528\u9ED8\u8BA4\u9884\u7B97 ${fmtMoney(this.defaultBudget, this.plugin.store.data.settings.currency, dec)} \xB7 \u53EA\u6709\u8D85\u652F\u7684\u6708\u4EFD\u624D\u80FD\u586B\u539F\u56E0 \xB7 \u52FE\u300C\u4E0D\u7B97\u300D\u7684\u6708\u4EFD\u4E0D\u8FDB\u5E74\u5EA6\u7ED3\u4F59` : "\u7559\u7A7A = \u8FD9\u4E2A\u6708\u4E0D\u9650\u9884\u7B97 \xB7 \u53EA\u6709\u8D85\u652F\u7684\u6708\u4EFD\u624D\u80FD\u586B\u539F\u56E0 \xB7 \u52FE\u300C\u4E0D\u7B97\u300D\u7684\u6708\u4EFD\u4E0D\u8FDB\u5E74\u5EA6\u7ED3\u4F59"
         })
       );
       const head = el("div", { cls: "lg-bgt-row is-head" });
-      head.appendChild(el("span", { cls: "lg-bgt-skip-head", attr: { title: "\u52FE\u4E0A = \u8FD9\u4E2A\u6708\u4E0D\u7BA1\u9884\u7B97\uFF1A\u4E0D\u7B97\u8D85\u652F\uFF0C\u4E5F\u4E0D\u8FDB\u7ED3\u4F59\u6C60" } }));
+      head.appendChild(el("span", { cls: "lg-bgt-skip-head", attr: { title: "\u52FE\u4E0A = \u8FD9\u4E2A\u6708\u4E0D\u7BA1\u9884\u7B97\uFF1A\u4E0D\u7B97\u8D85\u652F\uFF0C\u4E5F\u4E0D\u8FDB\u5E74\u5EA6\u7ED3\u4F59" } }));
       head.appendChild(el("span", { cls: "lg-bgt-m", text: "\u6708\u4EFD" }));
       head.appendChild(el("span", { cls: "lg-bgt-num", text: "\u5DF2\u82B1" }));
       head.appendChild(el("span", { cls: "lg-bgt-num is-budget", text: "\u9884\u7B97" }));
@@ -1848,7 +2098,7 @@
       const row = el("div", { cls: "lg-bgt-row" });
       const skipBox = el("input", {
         cls: "lg-bgt-skip",
-        attr: { type: "checkbox", title: "\u8FD9\u4E2A\u6708\u4E0D\u7BA1\u9884\u7B97\uFF1A\u4E0D\u7B97\u8D85\u652F\uFF0C\u4E5F\u4E0D\u8FDB\u5E74\u5EA6\u7ED3\u4F59\u6C60" }
+        attr: { type: "checkbox", title: "\u8FD9\u4E2A\u6708\u4E0D\u7BA1\u9884\u7B97\uFF1A\u4E0D\u7B97\u8D85\u652F\uFF0C\u4E5F\u4E0D\u8FDB\u5E74\u5EA6\u5E74\u5EA6\u7ED3\u4F59" }
       });
       skipBox.checked = d.skip;
       skipBox.addEventListener("change", () => {
@@ -1929,7 +2179,7 @@
       refs.diff.setText(d.skip ? "\u4E0D\u8BA1\u5165" : budget > 0 ? diff >= 0 ? `+${fmtMoney(diff, this.cur(), this.dec())}` : `\u2212${fmtMoney(-diff, this.cur(), this.dec())}` : "\u2014");
       refs.diff.setAttribute(
         "title",
-        budget > 0 ? `\u9884\u7B97 ${fmtMoney(budget, this.cur(), this.dec())} \u2212 \u652F\u51FA ${fmtMoney(d.expense, this.cur(), this.dec())}${d.extra > 0 ? `\uFF1B\u53E6\u6709\u517C\u804C\u6536\u5165 ${fmtMoney(d.extra, this.cur(), this.dec())}\uFF0C\u4F1A\u8865\u8FDB\u5E74\u5EA6\u6C60\u5B50` : ""}` : ""
+        budget > 0 ? `\u9884\u7B97 ${fmtMoney(budget, this.cur(), this.dec())} \u2212 \u652F\u51FA ${fmtMoney(d.expense, this.cur(), this.dec())}${d.extra > 0 ? `\uFF1B\u53E6\u6709\u517C\u804C\u6536\u5165 ${fmtMoney(d.extra, this.cur(), this.dec())}\uFF0C\u4F1A\u8865\u8FDB\u5E74\u5EA6\u603B\u989D` : ""}` : ""
       );
       refs.diff.toggleClass("is-over", over);
       refs.diff.toggleClass("is-saved", !d.skip && budget > 0 && diff > 0);
@@ -2360,35 +2610,6 @@
     }
   };
 
-  // src/store.ts
-  function autoNoteOf(items) {
-    const named = items.filter((it) => (it.note || "").trim());
-    if (named.length === 1) return named[0].note.trim();
-    if (named.length > 1) return `${named[0].note.trim()} \u7B49 ${named.length} \u9879`;
-    return `${items.length} \u9879\u96F6\u788E`;
-  }
-  function itemsFromRecords(list) {
-    const out = [];
-    const days = new Set(list.map((e) => e.precision === "day" ? e.date : ""));
-    const keepDay = days.size > 1;
-    for (const e of list) {
-      if (e.items?.length) {
-        for (const it of e.items) {
-          const one2 = { note: it.note, amount: it.amount };
-          const d = it.date || (keepDay && e.precision === "day" ? e.date : void 0);
-          if (d) one2.date = d;
-          out.push(one2);
-        }
-        continue;
-      }
-      const net = e.temp && e.resale && e.resale > 0 ? Math.round((e.amount - e.resale) * 100) / 100 : e.amount;
-      const one = { note: e.note, amount: Math.round((e.kind === "income" ? -net : net) * 100) / 100 };
-      if (keepDay && e.precision === "day" && e.date) one.date = e.date;
-      out.push(one);
-    }
-    return out;
-  }
-
   // src/ui/icon-picker.ts
   var GROUPS = [
     { label: "\u6807\u8BB0", items: ["\u2B50", "\u2764\uFE0F", "\u{1F525}", "\u2705", "\u2757", "\u{1F4CC}", "\u{1F381}", "\u{1F48E}", "\u{1F451}", "\u{1F6A9}", "\u{1F4AF}", "\u{1F195}"] },
@@ -2404,7 +2625,7 @@
   function closeIconPicker() {
     cleanup?.();
   }
-  function openIconPicker(anchor, current, onPick) {
+  function openIconPicker(anchor, current2, onPick) {
     closeIconPicker();
     const panel = el("div", { cls: "lg-iconpop" });
     const pick = (icon) => {
@@ -2433,7 +2654,7 @@
       const grid = el("div", { cls: "lg-iconpop-grid" });
       g.items.forEach((ic) => {
         const cell = el("button", {
-          cls: "lg-iconpop-cell" + (ic === current ? " is-active" : ""),
+          cls: "lg-iconpop-cell" + (ic === current2 ? " is-active" : ""),
           attr: { type: "button", title: ic },
           text: ic
         });
@@ -2471,8 +2692,8 @@
     window.addEventListener("scroll", place, true);
     window.addEventListener("resize", place);
     const onDown = (ev) => {
-      const t = ev.target;
-      if (panel.contains(t) || anchor.contains(t)) return;
+      const t2 = ev.target;
+      if (panel.contains(t2) || anchor.contains(t2)) return;
       closeIconPicker();
     };
     const onKey = (ev) => {
@@ -2493,6 +2714,492 @@
       cleanup = null;
     };
   }
+
+  // src/ui/card-title-modal.ts
+  var CARD_DEFAULTS = {
+    goal: { title: "\u5E74\u5EA6\u76EE\u6807", icon: "\u{1F3AF}" },
+    service: { title: "\u5927\u4EF6", icon: "\u{1F9F0}" },
+    bad: { title: "\u7CDF\u7CD5\u7684\u652F\u51FA", icon: "\u{1F4B8}" },
+    lucky: { title: "\u597D\u8FD0\u591A\u591A", icon: "\u{1F340}" }
+  };
+  function cardLabel(plugin2, key) {
+    const saved = plugin2.store.data.settings.cards?.[key];
+    const def = CARD_DEFAULTS[key];
+    return {
+      title: (saved?.title || "").trim() || t(def.title),
+      icon: (saved?.icon || "").trim() || def.icon
+    };
+  }
+  var CardTitleModal = class extends Modal {
+    constructor(app, plugin2, key, onDone, opts = {}) {
+      super(app);
+      this.plugin = plugin2;
+      this.key = key;
+      this.onDone = onDone;
+      this.opts = opts;
+      const cur = cardLabel(plugin2, key);
+      this.icon = cur.icon;
+      this.title = cur.title;
+    }
+    onOpen() {
+      this.modalEl.addClass("lg-modal");
+      this.titleEl.setText(t("\u5361\u7247\u6807\u9898"));
+      const lead = el("div", {
+        cls: "lg-field-note",
+        text: this.opts.withYear ? t("\u6807\u9898\u524D\u9762\u4F1A\u81EA\u52A8\u5E26\u4E0A {year}\uFF0C\u8FD9\u91CC\u53EA\u5199\u540E\u534A\u53E5\u3002", { year: this.opts.withYear ?? 0 }) : "\u8FD9\u5F20\u5361\u7247\u53EB\u4EC0\u4E48\uFF0C\u7531\u4F60\u5B9A\u3002"
+      });
+      this.contentEl.appendChild(lead);
+      const row = el("div", { cls: "lg-card-title-row" });
+      const ico = el("button", { cls: "lg-set-ico", attr: { type: "button", title: "\u6362\u56FE\u6807" }, text: this.icon });
+      ico.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        openIconPicker(ico, this.icon, (icon) => {
+          this.icon = icon || this.icon;
+          ico.setText(this.icon);
+        });
+      });
+      const input = el("input", { cls: "lg-input", attr: { type: "text", placeholder: CARD_DEFAULTS[this.key].title } });
+      input.value = this.title;
+      input.addEventListener("input", () => this.title = input.value);
+      row.appendChild(ico);
+      row.appendChild(input);
+      this.contentEl.appendChild(row);
+      const actions = el("div", { cls: "lg-modal-footer" });
+      const reset = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: t("\u6062\u590D\u9ED8\u8BA4") });
+      reset.addEventListener("click", () => {
+        const def = CARD_DEFAULTS[this.key];
+        this.icon = def.icon;
+        this.title = def.title;
+        ico.setText(this.icon);
+        input.value = this.title;
+      });
+      const save = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: t("\u4FDD\u5B58") });
+      save.addEventListener("click", () => {
+        const title = this.title.trim();
+        const def = CARD_DEFAULTS[this.key];
+        const patch = {
+          title: title && title !== def.title ? title : void 0,
+          icon: this.icon && this.icon !== def.icon ? this.icon : void 0
+        };
+        this.plugin.store.setCardLabel(this.key, patch);
+        this.close();
+        this.onDone?.();
+      });
+      actions.appendChild(reset);
+      actions.appendChild(save);
+      this.contentEl.appendChild(actions);
+      window.setTimeout(() => input.focus(), 20);
+    }
+    onClose() {
+      clear(this.contentEl);
+      closeIconPicker();
+    }
+  };
+
+  // src/store.ts
+  function autoNoteOf(items) {
+    const named = items.filter((it) => (it.note || "").trim());
+    if (named.length === 1) return named[0].note.trim();
+    if (named.length > 1) return `${named[0].note.trim()} \u7B49 ${named.length} \u9879`;
+    return `${items.length} \u9879\u96F6\u788E`;
+  }
+  function itemsFromRecords(list) {
+    const out = [];
+    const days = new Set(list.map((e) => e.precision === "day" ? e.date : ""));
+    const keepDay = days.size > 1;
+    for (const e of list) {
+      if (e.items?.length) {
+        for (const it of e.items) {
+          const one2 = { note: it.note, amount: it.amount };
+          const d = it.date || (keepDay && e.precision === "day" ? e.date : void 0);
+          if (d) one2.date = d;
+          out.push(one2);
+        }
+        continue;
+      }
+      const net = e.temp && e.resale && e.resale > 0 ? Math.round((e.amount - e.resale) * 100) / 100 : e.amount;
+      const one = { note: e.note, amount: Math.round((e.kind === "income" ? -net : net) * 100) / 100 };
+      if (keepDay && e.precision === "day" && e.date) one.date = e.date;
+      out.push(one);
+    }
+    return out;
+  }
+
+  // src/ui/migrate-modal.ts
+  var MigrateCategoryModal = class extends Modal {
+    constructor(app, plugin2, from, onDone) {
+      super(app);
+      this.plugin = plugin2;
+      this.from = from;
+      this.onDone = onDone;
+      this.targetId = null;
+      this.removeAfter = true;
+    }
+    onOpen() {
+      const store2 = this.plugin.store;
+      const { currency, decimal } = store2.data.settings;
+      const rows = store2.data.entries.filter((e) => e.categoryId === this.from.id);
+      const total = rows.reduce((s, e) => s + e.amount, 0);
+      const kindLabel = this.from.kind === "income" ? "\u6536\u5165" : "\u652F\u51FA";
+      const targets = store2.data.categories.filter((c2) => c2.kind === this.from.kind && c2.id !== this.from.id && !c2.archived);
+      this.modalEl.addClass("lg-modal");
+      this.titleEl.setText(`\u8FC1\u79FB\u300C${this.from.name}\u300D`);
+      const c = this.contentEl;
+      c.appendChild(
+        el("div", {
+          cls: "lg-confirm-msg",
+          text: `\u300C${this.from.name}\u300D\u4E0B\u9762\u6709 ${rows.length} \u7B14${kindLabel}\uFF0C\u5408\u8BA1 ${fmtMoney(total, currency, decimal)}\u3002
+\u9009\u4E00\u4E2A\u5206\u7C7B\uFF0C\u628A\u8FD9\u4E9B\u8BB0\u5F55\u6574\u6279\u632A\u8FC7\u53BB \u2014\u2014 \u8BB0\u5F55\u672C\u8EAB\u4E0D\u4F1A\u53D8\uFF0C\u53EA\u662F\u6362\u4E2A\u5F52\u5C5E\u3002`
+        })
+      );
+      if (!targets.length) {
+        c.appendChild(el("div", { cls: "lg-empty-desc", text: `\u6CA1\u6709\u522B\u7684${kindLabel}\u5206\u7C7B\u53EF\u4EE5\u8FC1\u3002\u5148\u5728\u4E0A\u9762\u65B0\u5EFA\u4E00\u4E2A\uFF0C\u518D\u56DE\u6765\u8FC1\u79FB\u3002` }));
+        const footer2 = el("div", { cls: "lg-modal-footer" });
+        footer2.appendChild(el("div", { cls: "lg-spacer" }));
+        const ok = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "\u77E5\u9053\u4E86" });
+        ok.addEventListener("click", () => this.close());
+        footer2.appendChild(ok);
+        c.appendChild(footer2);
+        return;
+      }
+      this.listEl = el("div", { cls: "lg-mig-list" });
+      c.appendChild(this.listEl);
+      const check = el("label", { cls: "lg-check-row" });
+      const cb = el("input", { cls: "lg-checkbox", attr: { type: "checkbox" } });
+      cb.checked = true;
+      cb.addEventListener("change", () => {
+        this.removeAfter = cb.checked;
+        this.updateButton();
+      });
+      check.appendChild(cb);
+      check.appendChild(el("span", { text: `\u8FC1\u5B8C\u540E\u5220\u6389\u300C${this.from.name}\u300D\u8FD9\u4E2A\u5206\u7C7B` }));
+      c.appendChild(check);
+      const footer = el("div", { cls: "lg-modal-footer" });
+      const cancel = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "\u53D6\u6D88" });
+      cancel.addEventListener("click", () => this.close());
+      footer.appendChild(cancel);
+      footer.appendChild(el("div", { cls: "lg-spacer" }));
+      this.footBtn = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "\u9009\u62E9\u76EE\u6807\u5206\u7C7B" });
+      this.footBtn.disabled = true;
+      this.footBtn.addEventListener("click", () => this.commit());
+      footer.appendChild(this.footBtn);
+      c.appendChild(footer);
+      this.renderTargets(targets);
+    }
+    renderTargets(targets) {
+      clear(this.listEl);
+      const store2 = this.plugin.store;
+      targets.forEach((cat) => {
+        const count = store2.countEntriesOfCategory(cat.id);
+        const row = el("div", {
+          cls: "lg-mig-row" + (this.targetId === cat.id ? " is-active" : ""),
+          attr: { "data-id": cat.id }
+        });
+        row.appendChild(el("span", { cls: "lg-dot", style: { "--dot": cat.color } }));
+        row.appendChild(el("span", { cls: "lg-mig-name", text: cat.name }));
+        row.appendChild(el("span", { cls: "lg-mig-count", text: count ? `\u73B0\u6709 ${count} \u7B14` : "\u8FD8\u6CA1\u6709\u8BB0\u5F55" }));
+        row.addEventListener("click", () => {
+          this.targetId = cat.id;
+          this.renderTargets(targets);
+          this.updateButton();
+        });
+        this.listEl.appendChild(row);
+      });
+    }
+    updateButton() {
+      const target = this.targetId ? this.plugin.store.category(this.targetId) : void 0;
+      this.footBtn.disabled = !target;
+      this.footBtn.setText(target ? `\u8FC1\u5230\u300C${target.name}\u300D` : "\u9009\u62E9\u76EE\u6807\u5206\u7C7B");
+    }
+    commit() {
+      if (!this.targetId) return;
+      const store2 = this.plugin.store;
+      const target = store2.category(this.targetId);
+      if (!target) return;
+      const n = store2.migrateCategory(this.from.id, this.targetId);
+      let removed = false;
+      if (this.removeAfter && store2.countEntriesOfCategory(this.from.id) === 0) {
+        removed = store2.deleteCategory(this.from.id);
+      }
+      new Notice(`\u5DF2\u628A ${n} \u7B14\u8BB0\u5F55\u8FC1\u5230\u300C${target.name}\u300D${removed ? `\uFF0C\u5E76\u5220\u6389\u4E86\u300C${this.from.name}\u300D` : ""}`);
+      this.onDone?.();
+      this.close();
+    }
+    onClose() {
+      clear(this.contentEl);
+    }
+  };
+
+  // src/ui/category-manager.ts
+  var PALETTE = [
+    "#E8836B",
+    "#5B9BD5",
+    "#C77DBB",
+    "#E0B44A",
+    "#8E7CC3",
+    "#4FB3A8",
+    "#E06C75",
+    "#6FA8DC",
+    "#D98BA0",
+    "#52A675",
+    "#7F8C9B",
+    "#9AA0A6"
+  ];
+  function nextPaletteColor(used) {
+    const taken = new Set(used.map((c) => (c || "").toLowerCase()));
+    const free = PALETTE.find((c) => !taken.has(c.toLowerCase()));
+    if (free) return free;
+    return PALETTE[used.length % PALETTE.length];
+  }
+  var AskDeleteModal = class extends Modal {
+    constructor(app, message, onYes) {
+      super(app);
+      this.message = message;
+      this.onYes = onYes;
+    }
+    onOpen() {
+      this.modalEl.addClass("lg-modal");
+      this.titleEl.setText(t("\u5220\u9664\u5206\u7C7B"));
+      this.contentEl.createEl("p", { text: this.message });
+      const row = el("div", { cls: "lg-modal-footer" });
+      const no = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: t("\u53D6\u6D88") });
+      no.addEventListener("click", () => this.close());
+      const yes = el("button", { cls: "lg-btn lg-btn-danger", attr: { type: "button" }, text: t("\u5220\u9664") });
+      yes.addEventListener("click", () => {
+        this.close();
+        this.onYes();
+      });
+      row.appendChild(no);
+      row.appendChild(yes);
+      this.contentEl.appendChild(row);
+    }
+    onClose() {
+      clear(this.contentEl);
+    }
+  };
+  var CategoryManagerModal = class extends Modal {
+    constructor(app, plugin2, opts = {}) {
+      super(app);
+      this.plugin = plugin2;
+      this.opts = opts;
+    }
+    onOpen() {
+      this.modalEl.addClass("lg-modal");
+      this.modalEl.addClass("lg-catm-modal");
+      this.titleEl.setText(this.opts.goods ? t("\u7269\u54C1\u5206\u7C7B") : t("\u5206\u7C7B"));
+      this.body();
+    }
+    onClose() {
+      clear(this.contentEl);
+      this.opts.onChange?.();
+    }
+    get isGoods() {
+      return this.opts.goods === true;
+    }
+    body() {
+      const lead = el("div", {
+        cls: "lg-catm-lead",
+        text: this.isGoods ? "\u8FD9\u91CC\u7684\u5355\u4F4D\u51B3\u5B9A\u300C\u7269\u54C1\u300D\u9875\u600E\u4E48\u6BD4\u4EF7\uFF1A\u540C\u7C7B\u540C\u5355\u4F4D\u624D\u6BD4\u5F97\u4E86\u3002\u6539\u5B8C\u56DE\u539F\u9875\u9762\u7EE7\u7EED\u586B\uFF0C\u4E0D\u4F1A\u4E22\u3002" : "\u6539\u5B8C\u56DE\u539F\u9875\u9762\u7EE7\u7EED\u586B\uFF0C\u4E0D\u4F1A\u4E22\u3002"
+      });
+      this.contentEl.appendChild(lead);
+      this.listEl = el("div", { cls: "lg-catm-list" });
+      this.contentEl.appendChild(this.listEl);
+      this.contentEl.appendChild(this.buildAddRow());
+      this.paint();
+    }
+    paint() {
+      const store2 = this.plugin.store;
+      clear(this.listEl);
+      const counts = this.countMap();
+      const rows = this.isGoods ? store2.goodsCategoriesOf(true).map((c) => ({ id: c.id, name: c.name, color: c.color, icon: c.icon, unit: c.unit, archived: c.archived })) : store2.categoriesOf(this.opts.kind || "expense", true).map((c) => ({ id: c.id, name: c.name, color: c.color, icon: c.icon, archived: c.archived }));
+      if (!rows.length) {
+        this.listEl.appendChild(el("div", { cls: "lg-field-note", text: t("\u8FD8\u6CA1\u6709\u5206\u7C7B\u3002\u4E0B\u9762\u8D77\u4E2A\u540D\u5B57\u5C31\u80FD\u52A0\u4E00\u4E2A\u3002") }));
+      }
+      rows.forEach((cat, idx) => {
+        const row = el("div", { cls: "lg-catm-row" + (cat.id === this.opts.focusId ? " is-focus" : "") });
+        const count = counts.get(cat.id) || 0;
+        const ico = el("button", {
+          cls: "lg-set-ico" + (cat.icon ? "" : " is-empty"),
+          attr: { type: "button", title: cat.icon ? "\u6362\u56FE\u6807" : "\u7ED9\u8FD9\u4E2A\u5206\u7C7B\u6311\u4E2A\u56FE\u6807" },
+          text: cat.icon || "\uFF0B"
+        });
+        ico.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          openIconPicker(ico, cat.icon || "", (icon) => {
+            this.patch(cat.id, { icon: icon || void 0 });
+            this.paint();
+          });
+        });
+        const color = el("input", { cls: "lg-set-color", attr: { type: "color", title: "\u989C\u8272" } });
+        color.value = cat.color;
+        color.addEventListener("change", () => {
+          this.patch(cat.id, { color: color.value });
+          this.opts.onChange?.();
+        });
+        const name = el("input", { cls: "lg-input lg-set-name", attr: { type: "text", placeholder: "\u5206\u7C7B\u540D\u79F0" } });
+        name.value = cat.name;
+        name.addEventListener("change", () => {
+          const v = name.value.trim();
+          if (!v) {
+            name.value = cat.name;
+            return;
+          }
+          if (this.duplicateOf(v, cat.id)) {
+            new Notice(`\u5DF2\u7ECF\u6709\u53EB\u300C${v}\u300D\u7684\u5206\u7C7B\u4E86`);
+            name.value = cat.name;
+            return;
+          }
+          this.patch(cat.id, { name: v });
+          this.opts.onChange?.();
+        });
+        row.appendChild(ico);
+        row.appendChild(color);
+        row.appendChild(name);
+        if (this.isGoods) {
+          const unit = el("input", { cls: "lg-input lg-set-unit", attr: { type: "text", placeholder: "\u5355\u4F4D\uFF08g / ml / \u5305\uFF09", autocomplete: "off" } });
+          unit.value = cat.unit || "";
+          unit.addEventListener("change", () => {
+            this.patch(cat.id, { unit: unit.value.trim() || void 0 });
+            this.opts.onChange?.();
+          });
+          row.appendChild(unit);
+        }
+        row.appendChild(
+          el("span", {
+            cls: "lg-set-count" + (cat.archived ? " is-archived" : ""),
+            text: cat.archived ? `\u5DF2\u505C\u7528 \xB7 ${count}` : `${count}`
+          })
+        );
+        const up = iconBtn("chevron-up", "\u4E0A\u79FB", () => this.move(cat.id, -1), "lg-icon-btn lg-icon-btn-sm");
+        const down = iconBtn("chevron-down", "\u4E0B\u79FB", () => this.move(cat.id, 1), "lg-icon-btn lg-icon-btn-sm");
+        if (idx === 0) up.disabled = true;
+        if (idx === rows.length - 1) down.disabled = true;
+        row.appendChild(up);
+        row.appendChild(down);
+        const arch = el("button", {
+          cls: "lg-link-btn",
+          attr: { type: "button", title: cat.archived ? "\u6062\u590D\u542F\u7528\uFF0C\u8BB0\u8D26\u65F6\u91CD\u65B0\u51FA\u73B0" : "\u505C\u7528\uFF1A\u4FDD\u7559\u5386\u53F2\uFF0C\u8BB0\u8D26\u65F6\u4E0D\u518D\u51FA\u73B0" },
+          text: cat.archived ? t("\u6062\u590D\u542F\u7528") : t("\u505C\u7528")
+        });
+        arch.addEventListener("click", () => {
+          this.patch(cat.id, { archived: !cat.archived });
+          this.paint();
+        });
+        row.appendChild(arch);
+        if (!this.isGoods && count > 0) {
+          const move = el("button", { cls: "lg-link-btn", attr: { type: "button", title: "\u628A\u8FD9\u4E2A\u5206\u7C7B\u4E0B\u7684\u8BB0\u5F55\u6574\u6279\u632A\u5230\u53E6\u4E00\u4E2A\u5206\u7C7B" }, text: t("\u5E76\u5165") });
+          move.addEventListener("click", () => {
+            const full = this.plugin.store.category(cat.id);
+            if (!full) return;
+            new MigrateCategoryModal(this.app, this.plugin, full, () => {
+              this.paint();
+              this.opts.onChange?.();
+            }).open();
+          });
+          row.appendChild(move);
+        }
+        const del = iconBtn(
+          "trash-2",
+          "\u5220\u9664\u5206\u7C7B",
+          () => this.askDelete(cat.id, cat.name, count),
+          "lg-icon-btn lg-icon-btn-sm"
+        );
+        row.appendChild(del);
+        this.listEl.appendChild(row);
+      });
+    }
+    buildAddRow() {
+      const wrap = el("div", { cls: "lg-catm-add" });
+      const name = el("input", { cls: "lg-input", attr: { type: "text", placeholder: this.isGoods ? "\u65B0\u5206\u7C7B\u540D\u79F0\uFF08\u5BA0\u7269 / \u62A4\u80A4 / \u65E5\u7528\uFF09" : "\u65B0\u5206\u7C7B\u540D\u79F0", autocomplete: "off" } });
+      const unit = this.isGoods ? el("input", { cls: "lg-input lg-set-unit", attr: { type: "text", placeholder: "\u5355\u4F4D\uFF08g / ml\uFF09", autocomplete: "off" } }) : null;
+      const add = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: t("\u6DFB\u52A0") });
+      const commit = () => {
+        const v = name.value.trim();
+        if (!v) {
+          name.focus();
+          return;
+        }
+        const existing = this.duplicateOf(v);
+        if (existing) {
+          new Notice(`\u5DF2\u7ECF\u6709\u53EB\u300C${v}\u300D\u7684\u5206\u7C7B\u4E86\uFF0C\u76F4\u63A5\u7528\u90A3\u4E2A\u5C31\u884C`);
+          this.opts.focusId = existing;
+          this.paint();
+          return;
+        }
+        const used = this.isGoods ? this.plugin.store.goodsCategoriesOf(true).map((c) => c.color) : this.plugin.store.categoriesOf(this.opts.kind || "expense", true).map((c) => c.color);
+        const color = nextPaletteColor(used);
+        const created = this.isGoods ? this.plugin.store.addGoodsCategory(v, color, "\u2728", unit?.value || "") : this.plugin.store.addCategory(v, this.opts.kind || "expense", color, "\u2728");
+        name.value = "";
+        if (unit) unit.value = "";
+        this.opts.focusId = created.id;
+        this.opts.onChange?.();
+        this.paint();
+        window.setTimeout(() => this.listEl.querySelector(".is-focus")?.scrollIntoView({ block: "nearest" }), 30);
+      };
+      add.addEventListener("click", commit);
+      name.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          commit();
+        }
+      });
+      wrap.appendChild(name);
+      if (unit) wrap.appendChild(unit);
+      wrap.appendChild(add);
+      return wrap;
+    }
+    duplicateOf(name, exceptId) {
+      const key = name.trim();
+      if (!key) return null;
+      const list = this.isGoods ? this.plugin.store.goodsCategoriesOf(true) : this.plugin.store.categoriesOf(this.opts.kind || "expense", true);
+      const hit = list.find((c) => c.id !== exceptId && c.name.trim() === key);
+      return hit ? hit.id : null;
+    }
+    countMap() {
+      const map = /* @__PURE__ */ new Map();
+      if (this.isGoods) {
+        for (const g of this.plugin.store.data.goods) {
+          if (!g.categoryId) continue;
+          map.set(g.categoryId, (map.get(g.categoryId) || 0) + 1);
+        }
+        return map;
+      }
+      for (const e of this.plugin.store.data.entries) {
+        map.set(e.categoryId, (map.get(e.categoryId) || 0) + 1);
+      }
+      return map;
+    }
+    patch(id, p) {
+      if (this.isGoods) this.plugin.store.updateGoodsCategory(id, p);
+      else this.plugin.store.updateCategory(id, p);
+    }
+    move(id, delta) {
+      if (this.isGoods) this.plugin.store.moveGoodsCategory(id, delta);
+      else this.plugin.store.moveCategory(id, delta);
+      this.opts.onChange?.();
+      this.paint();
+    }
+    askDelete(id, name, count) {
+      if (this.isGoods) {
+        new AskDeleteModal(this.app, `\u5220\u9664\u300C${name}\u300D\u5417\uFF1F${count ? `\u5B83\u4E0B\u9762 ${count} \u6B21\u8BB0\u5F55\u4F1A\u53D8\u56DE\u300C\u672A\u5206\u7C7B\u300D\uFF0C\u8BB0\u5F55\u672C\u8EAB\u4E0D\u5220\u3002` : ""}`, () => {
+          const n = this.plugin.store.deleteGoodsCategory(id);
+          new Notice(n ? `\u5DF2\u5220\u9664\uFF0C${n} \u6B21\u8BB0\u5F55\u53D8\u56DE\u672A\u5206\u7C7B` : "\u5DF2\u5220\u9664");
+          this.opts.onChange?.();
+          this.paint();
+        }).open();
+        return;
+      }
+      if (count > 0) {
+        new Notice(`\u300C${name}\u300D\u4E0B\u6709 ${count} \u7B14\u8BB0\u5F55\uFF0C\u4E0D\u80FD\u76F4\u63A5\u5220\u9664\u3002\u5148\u7528\u300C\u5E76\u5165\u300D\u628A\u8BB0\u5F55\u632A\u8D70\uFF0C\u6216\u8005\u6539\u6210\u505C\u7528\u3002`);
+        return;
+      }
+      new AskDeleteModal(this.app, `\u786E\u5B9A\u5220\u9664\u300C${name}\u300D\u5417\uFF1F`, () => {
+        this.plugin.store.deleteCategory(id);
+        this.opts.onChange?.();
+        this.paint();
+      }).open();
+    }
+  };
 
   // src/ui/modals.ts
   var emptyMultiRow = () => ({ note: "", amount: "", date: "" });
@@ -2546,6 +3253,8 @@
       this.spreadFreq = "week";
       /** 重画前记一下焦点在哪一格，画完还回去 —— 不然一改分类/日期手就被踢走 */
       this.focusSlot = null;
+      /** 自定义属性的值。键是字段 id，只存标量 */
+      this.custom = {};
       const entry = opts.entry;
       this.editingId = entry?.id;
       this.kind = entry?.kind || opts.kind || "expense";
@@ -2567,6 +3276,7 @@
       this.resaleRaw = entry?.resale ? String(entry.resale) : "";
       this.cardId = entry?.cardId || opts.cardId || "";
       this.cardBonusRaw = entry?.cardBonus ? String(entry.cardBonus) : "";
+      this.custom = { ...entry?.custom || {} };
       if (entry?.spread) {
         this.spreadOn = true;
         this.spreadCount = String(entry.spread.count);
@@ -2708,10 +3418,10 @@
       c.appendChild(this.buildDateBlock());
       c.appendChild(this.buildCategoryBlock());
       const memoRow = el("div", { cls: "lg-field" });
-      memoRow.appendChild(el("label", { cls: "lg-field-label", text: "\u5907\u6CE8" }));
+      memoRow.appendChild(el("label", { cls: "lg-field-label", text: t("\u5907\u6CE8") }));
       this.memoInput = el("input", {
         cls: "lg-input",
-        attr: { type: "text", placeholder: "\u53EF\u4EE5\u7A7A\u7740\u3002\u5199\u70B9\u7EC6\u8282\uFF1A\u548C\u8C01\u3001\u5728\u54EA\u3001\u4E3A\u4EC0\u4E48", autocomplete: "off" }
+        attr: { type: "text", placeholder: t("\u53EF\u4EE5\u7A7A\u7740\u3002\u5199\u70B9\u7EC6\u8282\uFF1A\u548C\u8C01\u3001\u5728\u54EA\u3001\u4E3A\u4EC0\u4E48"), autocomplete: "off" }
       });
       this.memoInput.value = this.memo;
       this.memoInput.addEventListener("input", () => this.memo = this.memoInput.value);
@@ -2723,11 +3433,12 @@
       });
       memoRow.appendChild(this.memoInput);
       c.appendChild(memoRow);
+      if (!this.multi) c.appendChild(this.buildCustomBlock());
       if (this.kind === "expense") c.appendChild(this.buildSpreadBlock());
       const checkRow = el("div", { cls: "lg-check-row" });
       if (this.kind === "expense") {
         checkRow.appendChild(
-          this.buildCheckChip("\u{1F9F0}", "\u5927\u7269", this.wantService, "\u6536\u7F16\u4E3A\u8010\u7528\u54C1\uFF0C\u6309\u5929/\u6309\u6B21\u644A\u672C\u94B1", (v) => this.wantService = v)
+          this.buildCheckChip("\u{1F9F0}", "\u5927\u4EF6", this.wantService, "\u6536\u7F16\u4E3A\u8010\u7528\u54C1\uFF0C\u6309\u5929/\u6309\u6B21\u644A\u672C\u94B1", (v) => this.wantService = v)
         );
         checkRow.appendChild(
           this.buildCheckChip(
@@ -2929,20 +3640,22 @@
     buildCategoryBlock() {
       const catBlock = el("div", { cls: "lg-field lg-field-block" });
       const catHead = el("div", { cls: "lg-field-head" });
-      catHead.appendChild(el("label", { cls: "lg-field-label", text: this.kind === "expense" ? "\u652F\u51FA\u5206\u7C7B" : "\u6536\u5165\u5206\u7C7B" }));
-      const manageBtn = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: "\u7BA1\u7406\u5206\u7C7B" });
-      manageBtn.addEventListener("click", () => {
-        this.plugin.openSettings();
-        this.close();
-      });
-      catHead.appendChild(manageBtn);
+      catHead.appendChild(el("label", { cls: "lg-field-label", text: this.kind === "expense" ? t("\u652F\u51FA\u5206\u7C7B") : t("\u6536\u5165\u5206\u7C7B") }));
+      catHead.appendChild(
+        el("button", {
+          cls: "lg-group-manage",
+          attr: { type: "button", title: "\u6539\u540D\u3001\u989C\u8272\u3001\u56FE\u6807\u3001\u6392\u5E8F\u3001\u505C\u7528\u3001\u5E76\u5165\u5176\u4ED6\u5206\u7C7B" },
+          text: "\u7BA1\u7406",
+          on: { click: () => this.openCategoryManager() }
+        })
+      );
       catBlock.appendChild(catHead);
       const grid = el("div", { cls: "lg-cat-grid" });
-      const list = this.plugin.store.categoriesOf(this.kind);
+      const list = this.plugin.store.categoriesOf(this.kind, true).filter((cat) => !cat.archived || cat.id === this.categoryId);
       list.forEach((cat) => {
         const active = cat.id === this.categoryId;
         const chip = el("button", {
-          cls: "lg-cat-chip" + (active ? " is-active" : ""),
+          cls: "lg-cat-chip" + (active ? " is-active" : "") + (cat.archived ? " is-archived" : ""),
           attr: { type: "button" },
           style: { "--chip": cat.color },
           on: {
@@ -2960,7 +3673,12 @@
         });
         chip.appendChild(el("span", { cls: "lg-cat-emoji", text: cat.icon || "\u2022" }));
         chip.appendChild(el("span", { cls: "lg-cat-name", text: cat.name }));
-        chip.setAttribute("title", `${cat.name} \xB7 \u53F3\u952E\u53EF\u4EE5\u6362\u56FE\u6807`);
+        chip.setAttribute("title", `${cat.name}${cat.archived ? "\uFF08\u5DF2\u505C\u7528\uFF09" : ""} \xB7 \u9009\u5B83\u8BB0\u8D26\uFF1B\u6539\u540D\u6216\u6362\u8272\u70B9\u4E0A\u9762\u300C\u7BA1\u7406\u300D`);
+        chip.addEventListener("dblclick", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this.openCategoryManager(cat.id);
+        });
         chip.addEventListener("contextmenu", (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
@@ -2971,15 +3689,15 @@
         });
         grid.appendChild(chip);
       });
-      const addChip = el("button", { cls: "lg-cat-chip lg-cat-add", attr: { type: "button" } });
+      const addChip = el("button", { cls: "lg-cat-chip lg-cat-add", attr: { type: "button", title: "\u5C31\u5730\u65B0\u5EFA\u4E00\u4E2A\u5206\u7C7B\uFF0C\u4E0D\u7528\u79BB\u5F00\u8FD9\u4E00\u9875" } });
       addChip.appendChild(el("span", { cls: "lg-cat-emoji", text: "\uFF0B" }));
       addChip.appendChild(el("span", { cls: "lg-cat-name", text: "\u65B0\u5EFA" }));
       addChip.addEventListener("click", () => {
-        addChip.replaceWith(this.buildCategoryCreator(grid));
+        addChip.replaceWith(this.buildCategoryCreator());
       });
       grid.appendChild(addChip);
       catBlock.appendChild(grid);
-      if (!this.multi && this.kind === "income") {
+      if (this.multi === false && this.kind === "income") {
         const cat = this.plugin.store.category(this.categoryId);
         const linked = this.editingId ? this.plugin.store.tripOfEntry(this.editingId) : void 0;
         if (cat && isTravelCategoryName(cat.name) && !linked) {
@@ -3000,6 +3718,157 @@
         }
       }
       return catBlock;
+    }
+    openCategoryManager(focusId) {
+      new CategoryManagerModal(this.app, this.plugin, {
+        kind: this.kind,
+        focusId,
+        // 关掉浮层之后把芯片重画一遍：改名、换色、停用、排序都在那边改的
+        onChange: () => this.renderForm()
+      }).open();
+    }
+    /**
+    	 * 自定义属性这一组。
+    	 *
+    	 * 和「分类」不一样：分类是选已有的，属性是填值。所以这里不是一排芯片，
+    	 * 是「标签 + 输入框」的格子；最后一个格子永远是虚线框的「+ 自定义属性」，
+    	 * 点开就在原地起名、选类型，和截图里那个入口是一个意思。
+    	 */
+    buildCustomBlock() {
+      const block = el("div", { cls: "lg-field lg-field-block" });
+      const head = el("div", { cls: "lg-field-head" });
+      head.appendChild(el("label", { cls: "lg-field-label", text: t("\u81EA\u5B9A\u4E49\u5C5E\u6027") }));
+      head.appendChild(el("span", { cls: "lg-field-note", text: t("\u53F3\u952E\u5B57\u6BB5\u53EF\u4EE5\u5220\u6389\u5B83") }));
+      block.appendChild(head);
+      const grid = el("div", { cls: "lg-custom-grid" });
+      for (const f of this.plugin.store.customFieldsOf(this.kind)) grid.appendChild(this.buildCustomCell(f));
+      const add = el("button", { cls: "lg-custom-add", attr: { type: "button", title: t("\u52A0\u4E00\u4E2A\u81EA\u5DF1\u7684\u5B57\u6BB5\uFF08\u652F\u4ED8\u65B9\u5F0F\u3001\u62A5\u9500\u4EBA\u3001\u9879\u76EE\u4EE3\u53F7\u2026\uFF09") } });
+      add.appendChild(el("span", { cls: "lg-custom-add-plus", text: "\uFF0B" }));
+      add.appendChild(el("span", { text: "\u81EA\u5B9A\u4E49\u5C5E\u6027" }));
+      add.addEventListener("click", () => add.replaceWith(this.buildFieldCreator()));
+      grid.appendChild(add);
+      block.appendChild(grid);
+      return block;
+    }
+    buildCustomCell(field) {
+      const cell = el("div", { cls: "lg-custom-cell", attr: { title: `${field.name} \xB7 \u53F3\u952E\u5220\u9664\u8FD9\u4E2A\u5B57\u6BB5` } });
+      cell.appendChild(el("span", { cls: "lg-custom-label", text: field.name }));
+      let input;
+      const cur = this.custom[field.id];
+      if (field.type === "checkbox") {
+        const on = cur === true;
+        const btn = el("button", {
+          cls: "lg-custom-check" + (on ? " is-on" : ""),
+          attr: { type: "button" },
+          text: on ? "\u2713" : "\u2014"
+        });
+        btn.addEventListener("click", () => {
+          const next = cur !== true;
+          if (next) this.custom[field.id] = true;
+          else delete this.custom[field.id];
+          btn.toggleClass("is-on", next);
+          btn.setText(next ? "\u2713" : "\u2014");
+        });
+        input = btn;
+      } else if (field.type === "select") {
+        const sel = el("select", { cls: "lg-input lg-custom-input" });
+        sel.appendChild(el("option", { attr: { value: "" }, text: "\u2014" }));
+        for (const o of field.options || []) sel.appendChild(el("option", { attr: { value: o }, text: o }));
+        sel.value = typeof cur === "string" ? cur : "";
+        sel.addEventListener("change", () => {
+          if (sel.value) this.custom[field.id] = sel.value;
+          else delete this.custom[field.id];
+        });
+        input = sel;
+      } else {
+        const inp = el("input", {
+          cls: "lg-input lg-custom-input",
+          attr: {
+            type: field.type === "number" || field.type === "money" ? "number" : field.type === "date" ? "date" : "text",
+            inputmode: field.type === "money" ? "decimal" : void 0,
+            placeholder: field.type === "money" ? "\u91D1\u989D" : field.type === "date" ? "" : "\u586B\u70B9"
+          }
+        });
+        inp.value = cur === void 0 || cur === null ? "" : String(cur);
+        inp.addEventListener("input", () => {
+          const v = inp.value.trim();
+          if (!v) {
+            delete this.custom[field.id];
+            return;
+          }
+          if (field.type === "number" || field.type === "money") {
+            const n = Number(v);
+            if (Number.isFinite(n)) this.custom[field.id] = n;
+            return;
+          }
+          this.custom[field.id] = v;
+        });
+        input = inp;
+      }
+      cell.appendChild(input);
+      cell.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const menu = new Menu();
+        menu.addItem(
+          (item) => item.setTitle("\u5220\u9664\u8FD9\u4E2A\u5B57\u6BB5\uFF08\u8BB0\u5F55\u91CC\u7684\u503C\u4FDD\u7559\uFF09").onClick(() => {
+            this.plugin.store.deleteCustomField(field.id);
+            delete this.custom[field.id];
+            this.renderForm();
+          })
+        );
+        menu.showAtMouseEvent(ev);
+      });
+      return cell;
+    }
+    /** 就地起一个字段：名字 + 类型（下拉得填选项），加完立刻出现在上面那排格子里 */
+    buildFieldCreator() {
+      const wrap = el("div", { cls: "lg-custom-creator" });
+      const name = el("input", { cls: "lg-input", attr: { type: "text", placeholder: t("\u5B57\u6BB5\u540D\uFF08\u652F\u4ED8\u65B9\u5F0F / \u62A5\u9500\u4EBA\uFF09"), autocomplete: "off" } });
+      const type = el("select", { cls: "lg-input" });
+      const TYPES = [
+        ["text", "\u6587\u672C"],
+        ["number", "\u6570\u5B57"],
+        ["money", "\u91D1\u989D"],
+        ["date", "\u65E5\u671F"],
+        ["checkbox", "\u52FE\u9009"],
+        ["select", "\u4E0B\u62C9"]
+      ];
+      for (const [v, label] of TYPES) type.appendChild(el("option", { attr: { value: v }, text: label }));
+      const options = el("input", { cls: "lg-input", attr: { type: "text", placeholder: t("\u9009\u9879\uFF0C\u7528\u9017\u53F7\u9694\u5F00\uFF08\u73B0\u91D1,\u5237\u5361,\u8F6C\u8D26\uFF09"), autocomplete: "off" } });
+      options.addClass("is-hidden");
+      const commit = () => {
+        const n = name.value.trim();
+        if (!n) {
+          name.focus();
+          return;
+        }
+        const ftype = type.value;
+        const opts = options.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+        if (ftype === "select" && !opts.length) {
+          new Notice(t("\u4E0B\u62C9\u5B57\u6BB5\u81F3\u5C11\u8981\u6709\u4E24\u4E2A\u9009\u9879"));
+          options.focus();
+          return;
+        }
+        this.plugin.store.addCustomField(n, ftype, { options: opts, scope: this.kind });
+        this.renderForm();
+      };
+      type.addEventListener("change", () => options.toggleClass("is-hidden", type.value !== "select"));
+      name.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          commit();
+        }
+      });
+      const ok = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: "\u52A0" });
+      ok.addEventListener("click", commit);
+      wrap.appendChild(name);
+      wrap.appendChild(type);
+      wrap.appendChild(options);
+      wrap.appendChild(ok);
+      window.setTimeout(() => name.focus(), 20);
+      return wrap;
     }
     /* ---------------- 多项录入 ---------------- */
     /** 单项 / 多项的切换。放在类型右边，一眼就知道记账还有另一种写法 */
@@ -3447,10 +4316,10 @@
         ["biweek", "\u6BCF\u4E24\u5468"],
         ["month", "\u6BCF\u6708"],
         ["day", "\u6BCF\u5929"]
-      ].forEach(([v, t]) => {
+      ].forEach(([v, t2]) => {
         const opt = document.createElement("option");
         opt.value = v;
-        opt.textContent = t;
+        opt.textContent = t2;
         if (v === this.spreadFreq) opt.selected = true;
         freqSel.appendChild(opt);
       });
@@ -3797,16 +4666,24 @@
       }
       return strip;
     }
-    buildCategoryCreator(grid) {
+    buildCategoryCreator() {
       const wrap = el("div", { cls: "lg-cat-chip lg-cat-creator" });
-      const input = el("input", { cls: "lg-cat-creator-input", attr: { type: "text", placeholder: "\u5206\u7C7B\u540D" } });
+      const input = el("input", { cls: "lg-cat-creator-input", attr: { type: "text", placeholder: t("\u5206\u7C7B\u540D") } });
       const commit = () => {
         const name = input.value.trim();
         if (!name) {
           this.renderForm();
           return;
         }
-        const cat = this.plugin.store.addCategory(name, this.kind);
+        const existing = this.plugin.store.categoriesOf(this.kind, true).find((c) => c.name.trim() === name);
+        if (existing) {
+          this.categoryId = existing.id;
+          new Notice(`\u5DF2\u7ECF\u6709\u300C${name}\u300D\u4E86\uFF0C\u76F4\u63A5\u7528\u8FD9\u4E2A`);
+          this.renderForm();
+          return;
+        }
+        const used = this.plugin.store.categoriesOf(this.kind, true).map((c) => c.color);
+        const cat = this.plugin.store.addCategory(name, this.kind, nextPaletteColor(used));
         this.categoryId = cat.id;
         this.renderForm();
       };
@@ -3915,7 +4792,9 @@
         // 赠金抵掉多少：空 = 一分没用，传 0 让 store 清掉
         cardBonus: this.kind === "expense" ? evalAmount(this.bonusInput?.value ?? "") ?? 0 : 0,
         // 出差待报销：明确传 false 才能取消勾选
-        pendingReimb: this.kind === "expense" ? this.wantPending : false
+        pendingReimb: this.kind === "expense" ? this.wantPending : false,
+        // 自定义属性：整体替换，空值在 store 里会被丢掉
+        custom: this.custom
       });
       if (this.kind === "expense") {
         if (this.wantService) this.plugin.store.addServices([saved.id]);
@@ -4100,7 +4979,7 @@
       { label: "\u7F16\u8F91\u8FD9\u4E00\u7B14", onClick: () => plugin2.openEntry({ entry }) },
       {
         // 拔牙、装修这种一趟趟花钱的事：一笔一笔归进去，看的是整件事的净支出
-        label: project ? `\u4E8B\u9879\uFF1A${project.name}` : "\u5F52\u5230\u4E8B\u9879\u2026",
+        label: project ? `\u9879\u76EE\uFF1A${project.name}` : "\u5F52\u5230\u9879\u76EE\u2026",
         hint: project ? "\u6539\u5F52\u5C5E" : "\u4E00\u4E32\u652F\u51FA\u653E\u4E00\u8D77",
         onClick: () => plugin2.openProjectPicker(entry)
       },
@@ -4250,7 +5129,7 @@
     onOpen() {
       this.modalEl.addClass("lg-modal");
       this.modalEl.addClass("lg-modal-picker");
-      this.titleEl.setText("\u6311\u51E0\u4E2A\u5927\u7269");
+      this.titleEl.setText("\u6311\u51E0\u4E2A\u5927\u4EF6");
       this.render();
     }
     onClose() {
@@ -4313,7 +5192,7 @@
           return;
         }
         const n = this.plugin.store.addServices([...this.selected]);
-        new Notice(`\u6536\u7F16\u4E86 ${n} \u4E2A\u5927\u7269`);
+        new Notice(`\u6536\u7F16\u4E86 ${n} \u4E2A\u5927\u4EF6`);
         this.close();
       });
       footer.appendChild(ok);
@@ -4521,15 +5400,15 @@
     }
     bar.appendChild(nav);
     const tabs = el("div", { cls: "lg-tabs" });
-    TABS.forEach((t) => {
+    TABS.forEach((t2) => {
       const btn = el("button", {
-        cls: "lg-tab" + (t.key === active ? " is-active" : ""),
-        attr: { type: "button", title: t.title },
-        text: t.label
+        cls: "lg-tab" + (t2.key === active ? " is-active" : ""),
+        attr: { type: "button", title: t2.title },
+        text: t2.label
       });
       btn.addEventListener("click", () => {
-        if (t.key === active) return;
-        void plugin2.switchView(leaf, TAB_VIEW[t.key]);
+        if (t2.key === active) return;
+        void plugin2.switchView(leaf, TAB_VIEW[t2.key]);
       });
       tabs.appendChild(btn);
     });
@@ -4951,10 +5830,18 @@
       card.setAttribute("title", goal ? "\u70B9\u4E00\u4E0B\u6539\u8FD9\u6BB5\u5B57" : "\u70B9\u4E00\u4E0B\u5199\u4E0B\u4ECA\u5E74\u7684\u76EE\u6807");
       const head = el("div", { cls: "lg-goal-head" });
       const title = el("div", { cls: "lg-goal-title" });
-      title.appendChild(el("span", { cls: "lg-goal-ico", text: "\u{1F3AF}" }));
-      title.appendChild(el("span", { text: `${year} \u5E74\u5EA6\u76EE\u6807` }));
+      const label = cardLabel(this.plugin, "goal");
+      title.appendChild(el("span", { cls: "lg-goal-ico", text: label.icon }));
+      title.appendChild(el("span", { text: `${year} ${label.title}` }));
+      title.appendChild(
+        iconBtn(
+          "pencil",
+          "\u6539\u8FD9\u5F20\u5361\u7247\u7684\u6807\u9898\u548C\u56FE\u6807",
+          () => new CardTitleModal(this.app, this.plugin, "goal", () => this.render(), { withYear: year }).open(),
+          "lg-title-pencil"
+        )
+      );
       head.appendChild(title);
-      head.appendChild(iconBtn("pencil", "\u7F16\u8F91", open, "lg-icon-btn lg-icon-btn-sm lg-goal-edit"));
       card.appendChild(head);
       card.appendChild(
         goal ? el("div", { cls: "lg-goal-text", text: goal }) : el("div", {
@@ -4978,7 +5865,7 @@
       });
       return card;
     }
-    /** 「大物」：从账本里的支出中挑出来的耐用品，这里只看每天摊多少钱 */
+    /** 「大件」：从账本里的支出中挑出来的耐用品，这里只看每天摊多少钱 */
     buildWuCard() {
       const data2 = this.plugin.store.data;
       const cur = data2.settings.currency;
@@ -4988,8 +5875,17 @@
       const card = el("div", { cls: "lg-wu-card" });
       const head = el("div", { cls: "lg-wu-head" });
       const title = el("div", { cls: "lg-wu-title" });
-      title.appendChild(el("span", { cls: "lg-wu-ico", text: "\u{1F9F0}" }));
-      title.appendChild(el("span", { text: "\u5927\u7269" }));
+      const label = cardLabel(this.plugin, "service");
+      title.appendChild(el("span", { cls: "lg-wu-ico", text: label.icon }));
+      title.appendChild(el("span", { text: label.title }));
+      title.appendChild(
+        iconBtn(
+          "pencil",
+          "\u6539\u8FD9\u5F20\u5361\u7247\u7684\u6807\u9898\u548C\u56FE\u6807",
+          () => new CardTitleModal(this.app, this.plugin, "service", () => this.render()).open(),
+          "lg-title-pencil"
+        )
+      );
       head.appendChild(title);
       const all = el("button", {
         cls: "lg-link-btn",
@@ -5051,8 +5947,17 @@
       const card = el("div", { cls: "lg-flag-card" + (bad ? " is-bad" : " is-lucky") });
       const head = el("div", { cls: "lg-flag-head" });
       const title = el("div", { cls: "lg-flag-title" });
-      title.appendChild(el("span", { cls: "lg-flag-ico", text: bad ? "\u{1F4B8}" : "\u{1F340}" }));
-      title.appendChild(el("span", { text: bad ? "\u7CDF\u7CD5\u7684\u652F\u51FA" : "\u597D\u8FD0\u591A\u591A" }));
+      const label = cardLabel(this.plugin, bad ? "bad" : "lucky");
+      title.appendChild(el("span", { cls: "lg-flag-ico", text: label.icon }));
+      title.appendChild(el("span", { text: label.title }));
+      title.appendChild(
+        iconBtn(
+          "pencil",
+          "\u6539\u8FD9\u5F20\u5361\u7247\u7684\u6807\u9898\u548C\u56FE\u6807",
+          () => new CardTitleModal(this.app, this.plugin, bad ? "bad" : "lucky", () => this.render()).open(),
+          "lg-title-pencil"
+        )
+      );
       head.appendChild(title);
       head.appendChild(el("span", { cls: "lg-flag-count", text: rows.length ? `${rows.length} \u7B14` : "\u8FD8\u6CA1\u6709" }));
       card.appendChild(head);
@@ -5371,7 +6276,7 @@
       if (budgetSkipped) {
         const tip = el("div", { cls: "lg-budget-skip", attr: { title: "\u70B9\u4E00\u4E0B\u6539" } });
         tip.appendChild(el("div", { cls: "lg-budget-skip-t", text: "\u672C\u6708\u4E0D\u7B97\u9884\u7B97" }));
-        tip.appendChild(el("div", { cls: "lg-budget-skip-s", text: "\u4E0D\u5224\u65AD\u8D85\u652F\uFF0C\u4E5F\u4E0D\u8FDB\u5E74\u5EA6\u7ED3\u4F59\u6C60" }));
+        tip.appendChild(el("div", { cls: "lg-budget-skip-s", text: "\u4E0D\u5224\u65AD\u8D85\u652F\uFF0C\u4E5F\u4E0D\u8FDB\u5E74\u5EA6\u5E74\u5EA6\u7ED3\u4F59" }));
         tip.addEventListener("click", () => new BudgetTableModal(this.app, this.plugin, agg.year, agg.key).open());
         budgetBox.appendChild(tip);
       } else if (budget > 0) {
@@ -5598,6 +6503,7 @@
     }
     render() {
       const c = this.contentEl;
+      const restoreScroll = capturePageScroll(c);
       clear(c);
       const data2 = this.plugin.store.data;
       const cur = data2.settings.currency;
@@ -5666,14 +6572,15 @@
       page.appendChild(gridCard);
       page.appendChild(this.buildYearCategories(agg, cur, dec));
       c.appendChild(page);
+      restoreScroll();
     }
     setYear(year) {
       this.plugin.ui.year = year;
       this.render();
     }
-    deltaText(current, prev, cur, dec) {
+    deltaText(current2, prev, cur, dec) {
       if (!prev) return "";
-      const diff = current - prev;
+      const diff = current2 - prev;
       if (Math.abs(diff) < 1) return "\u4E0E\u53BB\u5E74\u6301\u5E73";
       const p = Math.round(Math.abs(diff) / prev * 100);
       const head = `\u8F83\u53BB\u5E74${diff > 0 ? "\u591A" : "\u5C11"} ${fmtMoney(Math.abs(diff), cur, dec)}`;
@@ -5885,6 +6792,7 @@
     }
     render() {
       const c = this.contentEl;
+      const restoreScroll = capturePageScroll(c);
       clear(c);
       const data2 = this.plugin.store.data;
       const cur = data2.settings.currency;
@@ -5907,6 +6815,7 @@
         page.appendChild(box);
         page.appendChild(this.buildSavingCard(cur, dec));
         c.appendChild(page);
+        restoreScroll();
         return;
       }
       page.appendChild(this.buildKpis(all, cur, dec));
@@ -5917,6 +6826,7 @@
       page.appendChild(this.buildSeasonality(cur, dec));
       page.appendChild(this.buildHighlights(cur, dec));
       c.appendChild(page);
+      restoreScroll();
     }
     /* ---------------- 全期概览 ---------------- */
     buildKpis(all, cur, dec) {
@@ -6044,7 +6954,7 @@
       card.appendChild(head);
       const table = el("div", { cls: "lg-table lg-table-6" });
       const header = el("div", { cls: "lg-table-row is-head" });
-      ["\u5E74\u4EFD", "\u652F\u51FA", "\u6536\u5165", "\u7ED3\u4F59", "\u7B14\u6570", "\u540C\u6BD4"].forEach((t, i) => header.appendChild(el("span", { cls: i ? "is-num" : "", text: t })));
+      ["\u5E74\u4EFD", "\u652F\u51FA", "\u6536\u5165", "\u7ED3\u4F59", "\u7B14\u6570", "\u540C\u6BD4"].forEach((t2, i) => header.appendChild(el("span", { cls: i ? "is-num" : "", text: t2 })));
       table.appendChild(header);
       series.forEach((p, i) => {
         const prev = i > 0 ? series[i - 1] : void 0;
@@ -6218,7 +7128,7 @@
     onOpen() {
       this.modalEl.addClass("lg-modal");
       this.modalEl.addClass("lg-modal-service");
-      this.titleEl.setText(`\u8BBE\u7F6E \xB7 ${this.row.entry.note || "\u5927\u7269"}`);
+      this.titleEl.setText(`\u8BBE\u7F6E \xB7 ${this.row.entry.note || "\u5927\u4EF6"}`);
       this.render();
     }
     onClose() {
@@ -6510,7 +7420,7 @@
       return VIEW_TYPE_SERVICE;
     }
     getDisplayText() {
-      return "\u5927\u7269";
+      return "\u5927\u4EF6";
     }
     getIcon() {
       return "package";
@@ -6529,6 +7439,7 @@
     }
     render() {
       const c = this.contentEl;
+      const restoreScroll = capturePageScroll(c);
       clear(c);
       const data2 = this.plugin.store.data;
       const cur = data2.settings.currency;
@@ -6583,6 +7494,7 @@
       if (!rows.length) {
         page.appendChild(this.buildEmpty());
         c.appendChild(page);
+        restoreScroll();
         return;
       }
       const kpis = el("div", { cls: "lg-kpi-row" });
@@ -6612,7 +7524,7 @@
         page.appendChild(
           el("div", {
             cls: "lg-empty-desc",
-            text: this.filter === "retired" ? "\u8FD8\u6CA1\u6709\u7ED3\u675F\u7684\u5927\u7269" : this.filter === "idle" ? "\u6CA1\u6709\u770B\u8D77\u6765\u95F2\u7F6E\u7684\u4E1C\u897F \u2014\u2014 \u90FD\u8FD8\u5728\u7528" : "\u6CA1\u6709\u7B26\u5408\u6761\u4EF6\u7684\u8BB0\u5F55"
+            text: this.filter === "retired" ? "\u8FD8\u6CA1\u6709\u7ED3\u675F\u7684\u5927\u4EF6" : this.filter === "idle" ? "\u6CA1\u6709\u770B\u8D77\u6765\u95F2\u7F6E\u7684\u4E1C\u897F \u2014\u2014 \u90FD\u8FD8\u5728\u7528" : "\u6CA1\u6709\u7B26\u5408\u6761\u4EF6\u7684\u8BB0\u5F55"
           })
         );
       } else {
@@ -6627,17 +7539,18 @@
         })
       );
       c.appendChild(page);
+      restoreScroll();
     }
     buildEmpty() {
       const box = el("div", { cls: "lg-empty-state" });
       box.appendChild(el("div", { cls: "lg-empty-emoji", text: "\u{1F9F0}" }));
-      box.appendChild(el("h3", { text: "\u8FD8\u6CA1\u6709\u5927\u7269" }));
+      box.appendChild(el("h3", { text: "\u8FD8\u6CA1\u6709\u5927\u4EF6" }));
       box.appendChild(
         el("p", {
           text: "\u628A\u300C\u4E00\u6B21\u4E70\u3001\u5929\u5929\u7528\u300D\u7684\u652F\u51FA\u6536\u7F16\u8FDB\u6765\u2014\u2014\u624B\u673A\u3001\u8033\u673A\u3001\u6295\u5F71\u4EEA\u3001\u7403\u62CD\u3002\n\u4E0D\u53E6\u5B58\u4EF7\u683C\u548C\u65E5\u671F\uFF0C\u76F4\u63A5\u52FE\u9009\u5DF2\u6709\u7684\u652F\u51FA\u8BB0\u5F55\u3002"
         })
       );
-      const btn = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "\u6311\u51E0\u4E2A\u5927\u7269" });
+      const btn = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "\u6311\u51E0\u4E2A\u5927\u4EF6" });
       btn.addEventListener("click", () => this.openPicker());
       box.appendChild(btn);
       return box;
@@ -6748,7 +7661,7 @@
       remove.addEventListener("click", (ev) => {
         ev.stopPropagation();
         this.plugin.store.removeService(r.entry.id);
-        new Notice("\u5DF2\u79FB\u51FA\u5927\u7269\uFF08\u652F\u51FA\u8BB0\u5F55\u8FD8\u5728\uFF09");
+        new Notice("\u5DF2\u79FB\u51FA\u5927\u4EF6\uFF08\u652F\u51FA\u8BB0\u5F55\u8FD8\u5728\uFF09");
       });
       actions.appendChild(remove);
       card.appendChild(actions);
@@ -7003,7 +7916,7 @@
     onOpen() {
       this.modalEl.addClass("lg-modal");
       this.modalEl.addClass("lg-modal-merge");
-      this.titleEl.setText("\u5408\u5E76\u6210\u4E00\u7B14\u5206\u6B21\u652F\u51FA");
+      this.titleEl.setText("\u5E76\u5165\u6210\u4E00\u7B14\u5206\u6B21\u652F\u51FA");
       this.render();
     }
     count() {
@@ -7107,7 +8020,7 @@
       cancel.addEventListener("click", () => this.close());
       footer.appendChild(cancel);
       footer.appendChild(el("div", { cls: "lg-spacer" }));
-      const ok = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "\u5408\u5E76\u6210\u4E00\u7B14" });
+      const ok = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "\u5E76\u5165\u6210\u4E00\u7B14" });
       ok.addEventListener("click", () => {
         const n = this.count();
         const total = evalAmount(this.totalRaw);
@@ -7124,10 +8037,10 @@
           { count: n, freq: this.freq, from: this.from, total }
         );
         if (!made) {
-          new Notice("\u5408\u5E76\u5931\u8D25\uFF1A\u9700\u8981\u81F3\u5C11 2 \u7B14\u652F\u51FA");
+          new Notice("\u5E76\u5165\u5931\u8D25\uFF1A\u9700\u8981\u81F3\u5C11 2 \u7B14\u652F\u51FA");
           return;
         }
-        new Notice(`\u5DF2\u5408\u5E76\u6210\u4E00\u7B14\uFF0C\u5206 ${n} \u6B21`);
+        new Notice(`\u5DF2\u5E76\u5165\u6210\u4E00\u7B14\uFF0C\u5206 ${n} \u6B21`);
         this.onDone?.();
         this.close();
       });
@@ -7240,7 +8153,7 @@
       meta.appendChild(catField);
       c.appendChild(meta);
       const lost = [];
-      if (this.entries.some((e) => this.plugin.store.isService(e.id))) lost.push("\u5927\u7269\u6536\u7F16");
+      if (this.entries.some((e) => this.plugin.store.isService(e.id))) lost.push("\u5927\u4EF6\u6536\u7F16");
       if (this.entries.some((e) => e.temp)) lost.push("\u4F1A\u51FA\u6389\uFF08\u6309\u5B9E\u9645\u652F\u51FA\u5E76\u8FDB\u6765\uFF09");
       if (this.entries.some((e) => e.sub)) lost.push("\u8BA2\u9605\u6807\u8BB0");
       if (this.entries.some((e) => e.spread)) lost.push("\u5206\u6B21\u7684\u644A\u6CD5");
@@ -7270,7 +8183,7 @@
         { note: this.note, date: this.date, categoryId: this.categoryId }
       );
       if (!made) {
-        new Notice("\u5408\u5E76\u5931\u8D25\uFF1A\u8981\u81F3\u5C11 2 \u7B14\u3001\u540C\u4E00\u7C7B\u578B\uFF0C\u800C\u4E14\u5408\u8D77\u6765\u7684\u65B9\u5411\u4E0D\u80FD\u548C\u539F\u6765\u76F8\u53CD");
+        new Notice("\u5E76\u5165\u5931\u8D25\uFF1A\u8981\u81F3\u5C11 2 \u7B14\u3001\u540C\u4E00\u7C7B\u578B\uFF0C\u800C\u4E14\u5408\u8D77\u6765\u7684\u65B9\u5411\u4E0D\u80FD\u548C\u539F\u6765\u76F8\u53CD");
         return;
       }
       new Notice(`\u5DF2\u5E76\u6210\u4E00\u6761 \xB7 ${made.items?.length || 0} \u9879\u660E\u7EC6`);
@@ -7295,7 +8208,7 @@
     onOpen() {
       this.modalEl.addClass("lg-modal");
       this.modalEl.addClass("lg-modal-project");
-      this.titleEl.setText(this.project ? `\u4E8B\u9879 \xB7 ${this.project.name}` : "\u65B0\u5EFA\u4E8B\u9879");
+      this.titleEl.setText(this.project ? `\u9879\u76EE \xB7 ${this.project.name}` : "\u65B0\u5EFA\u9879\u76EE");
       this.render();
     }
     onClose() {
@@ -7370,16 +8283,16 @@
       this.paintTotals(cur, dec);
       const footer = el("div", { cls: "lg-modal-footer" });
       if (this.project) {
-        const del = el("button", { cls: "lg-btn lg-btn-danger", attr: { type: "button" }, text: "\u5220\u9664\u4E8B\u9879" });
+        const del = el("button", { cls: "lg-btn lg-btn-danger", attr: { type: "button" }, text: "\u5220\u9664\u9879\u76EE" });
         del.addEventListener("click", () => {
           new ConfirmModal(this.app, {
-            title: "\u5220\u9664\u8FD9\u4E2A\u4E8B\u9879\uFF1F",
-            message: `\u300C${this.project?.name || "\u8FD9\u4E2A\u4E8B\u9879"}\u300D\u4F1A\u88AB\u5220\u6389\uFF0C\u91CC\u9762\u7684\u8BB0\u5F55**\u4E0D\u4F1A**\u8DDF\u7740\u5220\uFF0C\u53EA\u662F\u4E0D\u518D\u5F52\u5728\u4E00\u8D77\u3002\u62A5\u9500\u91D1\u989D\u4E5F\u4F1A\u4E00\u8D77\u6CA1\u3002`,
+            title: "\u5220\u9664\u8FD9\u4E2A\u9879\u76EE\uFF1F",
+            message: `\u300C${this.project?.name || "\u8FD9\u4E2A\u9879\u76EE"}\u300D\u4F1A\u88AB\u5220\u6389\uFF0C\u91CC\u9762\u7684\u8BB0\u5F55**\u4E0D\u4F1A**\u8DDF\u7740\u5220\uFF0C\u53EA\u662F\u4E0D\u518D\u5F52\u5728\u4E00\u8D77\u3002\u62A5\u9500\u91D1\u989D\u4E5F\u4F1A\u4E00\u8D77\u6CA1\u3002`,
             confirmText: "\u5220\u9664",
             danger: true,
             onConfirm: () => {
               if (this.project) this.plugin.store.deleteProject(this.project.id);
-              new Notice("\u5DF2\u5220\u9664\u4E8B\u9879");
+              new Notice("\u5DF2\u5220\u9664\u9879\u76EE");
               this.onDone?.();
               this.close();
             }
@@ -7415,7 +8328,7 @@
             text: (e.kind === "income" ? "+" : "\u2212") + fmtMoney(e.kind === "income" ? e.amount : netOf(e), cur, dec)
           })
         );
-        const rm = el("button", { cls: "lg-link-btn", attr: { type: "button", title: "\u79FB\u51FA\u8FD9\u4E2A\u4E8B\u9879\uFF08\u8BB0\u5F55\u672C\u8EAB\u4E0D\u5220\uFF09" }, text: "\u79FB\u51FA" });
+        const rm = el("button", { cls: "lg-link-btn", attr: { type: "button", title: "\u79FB\u51FA\u8FD9\u4E2A\u9879\u76EE\uFF08\u8BB0\u5F55\u672C\u8EAB\u4E0D\u5220\uFF09" }, text: "\u79FB\u51FA" });
         rm.addEventListener("click", () => {
           this.entryIds = this.entryIds.filter((id) => id !== e.id);
           this.paintMembers(cur, dec);
@@ -7461,7 +8374,7 @@
       const project = this.project ? this.plugin.store.updateProject(this.project.id, patch) : this.plugin.store.addProject(patch);
       if (!project) return;
       this.plugin.store.setProjectEntries(project.id, this.entryIds);
-      new Notice(this.project ? "\u5DF2\u4FDD\u5B58\u4E8B\u9879" : `\u5DF2\u5F52\u5230\u300C${project.name}\u300D`);
+      new Notice(this.project ? "\u5DF2\u4FDD\u5B58\u9879\u76EE" : `\u5DF2\u5F52\u5230\u300C${project.name}\u300D`);
       this.onDone?.();
       this.close();
     }
@@ -7476,7 +8389,7 @@
     onOpen() {
       this.modalEl.addClass("lg-modal");
       this.modalEl.addClass("lg-modal-project-pick");
-      this.titleEl.setText(`\u5F52\u5230\u4E8B\u9879 \xB7 ${this.entry.note || "\u8FD9\u7B14"}`);
+      this.titleEl.setText(`\u5F52\u5230\u9879\u76EE \xB7 ${this.entry.note || "\u8FD9\u7B14"}`);
       this.render();
     }
     onClose() {
@@ -7488,14 +8401,14 @@
       const cur = this.plugin.store.data.settings.currency;
       const dec = this.plugin.store.data.settings.decimal;
       const rows = projectRows(this.plugin.store.data);
-      const current = this.plugin.store.projectOfEntry(this.entry.id);
+      const current2 = this.plugin.store.projectOfEntry(this.entry.id);
       c.appendChild(
         el("div", {
           cls: "lg-field-note is-block",
-          text: "\u4E00\u7B14\u8BB0\u5F55\u53EA\u5F52\u4E00\u4E2A\u4E8B\u9879\u3002\u6311\u4E00\u4EF6\u5DF2\u6709\u7684\u4E8B\uFF0C\u5B83\u5C31\u4ECE\u539F\u6765\u7684\u5730\u65B9\u632A\u8FC7\u6765\u3002"
+          text: "\u4E00\u7B14\u8BB0\u5F55\u53EA\u5F52\u4E00\u4E2A\u9879\u76EE\u3002\u6311\u4E00\u4EF6\u5DF2\u6709\u7684\u4E8B\uFF0C\u5B83\u5C31\u4ECE\u539F\u6765\u7684\u5730\u65B9\u632A\u8FC7\u6765\u3002"
         })
       );
-      const create = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "+ \u65B0\u5EFA\u4E00\u4E2A\u4E8B\u9879" });
+      const create = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "+ \u65B0\u5EFA\u4E00\u4E2A\u9879\u76EE" });
       create.addEventListener("click", () => {
         this.close();
         new ProjectModal(this.app, this.plugin, void 0, this.entry, this.onDone).open();
@@ -7504,11 +8417,11 @@
       const list = el("div", { cls: "lg-pick-list" });
       c.appendChild(list);
       if (!rows.length) {
-        list.appendChild(el("div", { cls: "lg-field-note is-block", text: "\u8FD8\u6CA1\u6709\u4E8B\u9879\u3002\u4E0A\u9762\u65B0\u5EFA\u4E00\u4E2A\uFF0C\u8FD9\u7B14\u5C31\u5F52\u8FDB\u53BB\u4E86\u3002" }));
+        list.appendChild(el("div", { cls: "lg-field-note is-block", text: "\u8FD8\u6CA1\u6709\u9879\u76EE\u3002\u4E0A\u9762\u65B0\u5EFA\u4E00\u4E2A\uFF0C\u8FD9\u7B14\u5C31\u5F52\u8FDB\u53BB\u4E86\u3002" }));
         return;
       }
       rows.forEach((r) => {
-        const on = current?.id === r.project.id;
+        const on = current2?.id === r.project.id;
         const row = el("button", { cls: "lg-pick-row is-project" + (on ? " is-selected" : ""), attr: { type: "button" } });
         row.appendChild(el("span", { cls: "lg-pick-name", text: r.project.name }));
         row.appendChild(el("span", { cls: "lg-project-pick-meta", text: `${r.count} \u7B14 \xB7 \u51C0\u652F\u51FA ${fmtMoney(r.net, cur, dec)}` }));
@@ -7526,11 +8439,11 @@
         });
         list.appendChild(row);
       });
-      if (current) {
-        const out = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "\u79FB\u51FA\u4E8B\u9879" });
+      if (current2) {
+        const out = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "\u79FB\u51FA\u9879\u76EE" });
         out.addEventListener("click", () => {
           this.plugin.store.removeFromProject(this.entry.id);
-          new Notice("\u5DF2\u79FB\u51FA\u4E8B\u9879");
+          new Notice("\u5DF2\u79FB\u51FA\u9879\u76EE");
           this.onDone?.();
           this.close();
         });
@@ -7681,7 +8594,7 @@
       this.pendingRender = false;
       this.listHost = null;
       this.statEl = null;
-      /** 明细页顶部的「事项」：哪几件是展开的。只存在内存里，切走再回来恢复原样 */
+      /** 明细页顶部的「项目」：哪几件是展开的。只存在内存里，切走再回来恢复原样 */
       this.expandedProjects = /* @__PURE__ */ new Set();
       this.bodyEl = null;
       this.selBarEl = null;
@@ -7725,6 +8638,7 @@
       this.detachDrag?.();
       this.detachDrag = void 0;
       const c = this.contentEl;
+      const restoreScroll = capturePageScroll(c);
       clear(c);
       const data2 = this.plugin.store.data;
       const cur = data2.settings.currency;
@@ -7755,6 +8669,7 @@
         this.paintList();
       }
       c.appendChild(page);
+      restoreScroll();
       c.appendChild(this.buildSelBar(cur, dec));
       this.paint();
     }
@@ -7845,10 +8760,22 @@
       nameLine.appendChild(document.createTextNode((e.icon ? e.icon + " " : "") + (e.note || "\u2014")));
       nameCell.appendChild(nameLine);
       if (e.memo) nameCell.appendChild(el("span", { cls: "lg-lnote-memo", text: e.memo }));
+      const custom = e.custom && Object.keys(e.custom).length ? e.custom : void 0;
+      if (custom) {
+        const line = el("span", { cls: "lg-lnote-custom" });
+        for (const f of this.plugin.store.data.customFields) {
+          const v = custom[f.id];
+          if (v === void 0 || v === "") continue;
+          line.appendChild(
+            el("span", { cls: "lg-lnote-custom-item", attr: { title: `${f.name}` }, text: `${f.name} ${v === true ? "\u2713" : v}` })
+          );
+        }
+        if (line.childElementCount) nameCell.appendChild(line);
+      }
       const project = this.plugin.store.projectOfEntry(e.id);
       if (project) {
         nameCell.appendChild(
-          el("span", { cls: "lg-lnote-project", attr: { title: "\u5F52\u5728\u4E8B\u9879\u91CC\uFF0C\u53F3\u4E0A\u89D2\u300C\u4E8B\u9879\u300D\u680F\u53EF\u4EE5\u770B\u6574\u4EF6\u4E8B\u7684\u51C0\u652F\u51FA" }, text: `\u{1F3F7} ${project.name}` })
+          el("span", { cls: "lg-lnote-project", attr: { title: "\u5F52\u5728\u9879\u76EE\u91CC\uFF0C\u53F3\u4E0A\u89D2\u300C\u9879\u76EE\u300D\u680F\u53EF\u4EE5\u770B\u6574\u4EF6\u4E8B\u7684\u51C0\u652F\u51FA" }, text: `\u{1F3F7} ${project.name}` })
         );
       }
       const trip = this.plugin.store.tripOfEntry(e.id);
@@ -7953,19 +8880,19 @@
       attachEntryMenu(this.plugin, row, () => this.plugin.store.getEntry(e.id));
       return row;
     }
-    /* ---------------- 事项 ---------------- */
+    /* ---------------- 项目 ---------------- */
     /**
      * 明细页顶上那一栏：跨天的几笔支出归成一件事，报销抵在净支出里。
-     * 没有事项时也留着一条说明和「新建」—— 否则这个功能只藏在右键菜单里，没人会发现。
+     * 没有项目时也留着一条说明和「新建」—— 否则这个功能只藏在右键菜单里，没人会发现。
      */
     buildProjects(cur, dec) {
       const box = el("div", { cls: "lg-projects" });
       const head = el("div", { cls: "lg-projects-head" });
       const title = el("div", { cls: "lg-projects-title" });
-      title.appendChild(el("span", { text: "\u4E8B\u9879" }));
+      title.appendChild(el("span", { text: "\u9879\u76EE" }));
       title.appendChild(el("span", { cls: "lg-projects-sub", text: "\u8DE8\u5929\u7684\u51E0\u7B14\u5F52\u5728\u4E00\u8D77 \xB7 \u62A5\u9500\u4ECE\u51C0\u652F\u51FA\u91CC\u62B5" }));
       head.appendChild(title);
-      const add = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: "+ \u65B0\u5EFA\u4E8B\u9879" });
+      const add = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: "+ \u65B0\u5EFA\u9879\u76EE" });
       add.addEventListener("click", () => new ProjectModal(this.app, this.plugin).open());
       head.appendChild(add);
       box.appendChild(head);
@@ -7974,7 +8901,7 @@
         box.appendChild(
           el("div", {
             cls: "lg-projects-empty",
-            text: "\u8FD8\u6CA1\u6709\u4E8B\u9879\u3002\u62CD\u7247\u3001\u590D\u8BCA\u8FD9\u79CD\u5206\u51E0\u6B21\u82B1\u7684\u94B1\u53EF\u4EE5\u5F52\u5230\u4E00\u8D77\uFF1B\u62A5\u9500\u8BB0\u5728\u4E8B\u9879\u4E0A\uFF0C\u4E0D\u7528\u518D\u8BB0\u4E00\u7B14\u6536\u5165\u3002"
+            text: "\u8FD8\u6CA1\u6709\u9879\u76EE\u3002\u62CD\u7247\u3001\u590D\u8BCA\u8FD9\u79CD\u5206\u51E0\u6B21\u82B1\u7684\u94B1\u53EF\u4EE5\u5F52\u5230\u4E00\u8D77\uFF1B\u62A5\u9500\u8BB0\u5728\u9879\u76EE\u4E0A\uFF0C\u4E0D\u7528\u518D\u8BB0\u4E00\u7B14\u6536\u5165\u3002"
           })
         );
         return box;
@@ -8215,11 +9142,11 @@
         attr: { type: "date", title, min: "1900-01-01", max: "2100-12-31" }
       });
       inp.value = value;
-      const current = () => slot === "from" ? this.filter.from : this.filter.to;
+      const current2 = () => slot === "from" ? this.filter.from : this.filter.to;
       const apply = () => {
         const v = inp.value;
         if (v && !saneDate(v)) return;
-        if (v === current()) return;
+        if (v === current2()) return;
         set(v);
         this.resetSelection();
         this.refreshList();
@@ -8229,7 +9156,7 @@
       inp.addEventListener("blur", () => {
         if (this.dateFocus === slot) this.dateFocus = null;
         if (inp.value && !saneDate(inp.value)) {
-          inp.value = current();
+          inp.value = current2();
           new Notice("\u8FD9\u6BB5\u65E5\u671F\u5148\u4E0D\u7B97\uFF1A\u5E74\u4EFD\u8981 1900\u20132100");
         }
         if (this.pendingRender) {
@@ -8265,7 +9192,7 @@
       });
       mergeItemsBtn.addEventListener("click", () => this.openMergeItems());
       bar.appendChild(mergeItemsBtn);
-      const mergeBtn = el("button", { cls: "lg-btn lg-btn-sm", attr: { type: "button", title: "\u628A\u9009\u4E2D\u7684\u51E0\u7B14\u5408\u6210\u4E00\u7B14\u5206\u6B21\u652F\u51FA" }, text: "\u5408\u5E76\u4E3A\u5206\u6B21" });
+      const mergeBtn = el("button", { cls: "lg-btn lg-btn-sm", attr: { type: "button", title: "\u628A\u9009\u4E2D\u7684\u51E0\u7B14\u5408\u6210\u4E00\u7B14\u5206\u6B21\u652F\u51FA" }, text: "\u5E76\u5165\u4E3A\u5206\u6B21" });
       mergeBtn.addEventListener("click", () => this.openMerge());
       bar.appendChild(mergeBtn);
       const catBtn = el("button", { cls: "lg-btn lg-btn-sm", attr: { type: "button" }, text: "\u6539\u5206\u7C7B" });
@@ -8320,14 +9247,14 @@
       }).open();
     }
     /**
-     * 合并为分次：把选中的一堆「网球 160」收成一笔 2560。
+     * 并入为分次：把选中的一堆「网球 160」收成一笔 2560。
      * 只认支出；收入没有「第几次」这回事。
      */
     openMerge() {
       if (!this.selected.size) return;
       const picked = [...this.selected].map((id) => this.plugin.store.getEntry(id)).filter((e) => !!e && e.kind === "expense");
       if (picked.length < 2) {
-        new Notice("\u81F3\u5C11\u9009 2 \u7B14\u652F\u51FA\u624D\u80FD\u5408\u5E76");
+        new Notice("\u81F3\u5C11\u9009 2 \u7B14\u652F\u51FA\u624D\u80FD\u5E76\u5165");
         return;
       }
       new MergeSpreadModal(this.app, this.plugin, picked, () => {
@@ -8402,14 +9329,14 @@
     bindDrag(body) {
       const onDown = (ev) => {
         if (ev.button !== 0) return;
-        const t = ev.target;
-        if (t.closest("button")) return;
-        const row = t.closest(".lg-lrow");
+        const t2 = ev.target;
+        if (t2.closest("button")) return;
+        const row = t2.closest(".lg-lrow");
         if (!row) return;
         ev.preventDefault();
         const idx = Number(row.dataset.idx);
         const id = row.dataset.id;
-        if (t.closest(".lg-lcheck")) {
+        if (t2.closest(".lg-lcheck")) {
           if (ev.shiftKey && this.lastIdx != null) {
             this.rangeSelect(this.lastIdx, idx);
           } else if (this.selected.has(id)) {
@@ -8459,9 +9386,9 @@
         this.hoverIdx = null;
       };
       const onDbl = (ev) => {
-        const t = ev.target;
-        if (t.closest("button") || t.closest(".lg-lcheck")) return;
-        const row = t.closest(".lg-lrow");
+        const t2 = ev.target;
+        if (t2.closest("button") || t2.closest(".lg-lcheck")) return;
+        const row = t2.closest(".lg-lrow");
         if (!row) return;
         const entry = this.plugin.store.data.entries.find((e) => e.id === row.dataset.id);
         if (entry) this.plugin.openEntry({ entry });
@@ -8630,7 +9557,7 @@
         row.appendChild(el("span", { cls: "lg-pick-name", text: e.note || cat?.name || "\u652F\u51FA" }));
         row.appendChild(el("span", { cls: "lg-pick-cat", text: cat?.name || "\u672A\u5206\u7C7B" }));
         row.appendChild(el("span", { cls: "lg-pick-amt", text: fmtMoney(e.amount, cur, dec) }));
-        if (this.plugin.store.isService(e.id)) row.appendChild(el("span", { cls: "lg-pick-tag", text: "\u5DF2\u662F\u5927\u7269" }));
+        if (this.plugin.store.isService(e.id)) row.appendChild(el("span", { cls: "lg-pick-tag", text: "\u5DF2\u662F\u5927\u4EF6" }));
         list.appendChild(row);
       }
       if (all.length > shown.length) {
@@ -8653,7 +9580,7 @@
     save() {
       const res = this.plugin.store.setAttributable([...this.selected]);
       const parts = [];
-      if (res.madeService.length) parts.push(`\u987A\u624B\u6536\u7F16\u6210 ${res.madeService.length} \u4EF6\u5927\u7269`);
+      if (res.madeService.length) parts.push(`\u987A\u624B\u6536\u7F16\u6210 ${res.madeService.length} \u4EF6\u5927\u4EF6`);
       if (res.switched.length) parts.push(`${res.switched.join("\u3001")} \u6539\u6210\u6309\u6D3B\u8DC3\u5929`);
       new Notice(parts.length ? `\u5DF2\u4FDD\u5B58 \xB7 ${parts.join("\uFF0C")}` : "\u5DF2\u4FDD\u5B58", 6e3);
       this.onDone?.();
@@ -8703,7 +9630,7 @@
       card.appendChild(
         el("div", {
           cls: "lg-moved-meta",
-          text: legacy ? `\u8D26\u672C\u91CC\u8FD8\u6709 ${legacy} \u6761\u65E7\u6253\u5361\u8BB0\u5F55\uFF0C\u53EA\u8BFB\uFF1A\u5927\u7269\u300C\u6309\u6D3B\u8DC3\u5929\u300D\u7684\u5206\u6BCD\u8FD8\u5728\u7528\u5B83\u4EEC\u3002` : "\u8FD9\u672C\u8D26\u91CC\u6CA1\u6709\u65E7\u6253\u5361\u8BB0\u5F55\u3002"
+          text: legacy ? `\u8D26\u672C\u91CC\u8FD8\u6709 ${legacy} \u6761\u65E7\u6253\u5361\u8BB0\u5F55\uFF0C\u53EA\u8BFB\uFF1A\u5927\u4EF6\u300C\u6309\u6D3B\u8DC3\u5929\u300D\u7684\u5206\u6BCD\u8FD8\u5728\u7528\u5B83\u4EEC\u3002` : "\u8FD9\u672C\u8D26\u91CC\u6CA1\u6709\u65E7\u6253\u5361\u8BB0\u5F55\u3002"
         })
       );
       const actions = el("div", { cls: "lg-moved-actions" });
@@ -8719,7 +9646,7 @@
       const back = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "\u56DE\u8D26\u672C" });
       back.addEventListener("click", () => void this.plugin.activateView("finance-ledger-month"));
       actions.appendChild(back);
-      const svc = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "\u770B\u5927\u7269\u5355\u4EF7" });
+      const svc = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "\u770B\u5927\u4EF6\u5355\u4EF7" });
       svc.addEventListener("click", () => void this.plugin.activateView("finance-ledger-service"));
       actions.appendChild(svc);
       card.appendChild(actions);
@@ -8953,7 +9880,7 @@
           this.rowEls[i] = { ...this.rowEls[i] || {}, name };
         } else {
           nameWrap.appendChild(el("span", { cls: "lg-sav-name", text: row.name }));
-          if (row.archived) nameWrap.appendChild(el("span", { cls: "lg-sav-tag", text: "\u5DF2\u5F52\u6863" }));
+          if (row.archived) nameWrap.appendChild(el("span", { cls: "lg-sav-tag", text: "\u5DF2\u505C\u7528" }));
         }
         const amount = el("input", {
           cls: "lg-sav-amt",
@@ -9176,7 +10103,7 @@
       const arch = el("button", {
         cls: "lg-link-btn lg-acc-arch",
         attr: { type: "button" },
-        text: a.archived ? "\u6062\u590D" : "\u5F52\u6863"
+        text: a.archived ? "\u6062\u590D" : "\u505C\u7528"
       });
       arch.setAttribute("title", a.archived ? "\u4EE5\u540E\u53C8\u8981\u5728\u5FEB\u7167\u91CC\u586B\u5B83" : "\u4EE5\u540E\u65B0\u5FEB\u7167\u4E0D\u518D\u95EE\u5B83\uFF0C\u5386\u53F2\u90A3\u51E0\u6B21\u7684\u6570\u7167\u65E7\u7B97");
       arch.addEventListener("click", () => {
@@ -9234,12 +10161,13 @@
     }
     render() {
       const c = this.contentEl;
+      const restoreScroll = capturePageScroll(c);
       clear(c);
       const data2 = this.plugin.store.data;
       const cur = data2.settings.currency;
       const dec = data2.settings.decimal;
       const s = savingSummary(data2);
-      const accountsBtn = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button", title: "\u52A0\u8D26\u6237\u3001\u6539\u540D\u3001\u5F52\u6863" }, text: "\u8D26\u6237" });
+      const accountsBtn = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button", title: "\u52A0\u8D26\u6237\u3001\u6539\u540D\u3001\u505C\u7528" }, text: "\u8D26\u6237" });
       accountsBtn.addEventListener("click", () => new AccountsModal(this.app, this.plugin).open());
       c.appendChild(
         buildToolbar(this.plugin, this.leaf, "saving", {
@@ -9254,6 +10182,7 @@
       if (!s.points.length) {
         page.appendChild(this.buildEmpty());
         c.appendChild(page);
+        restoreScroll();
         return;
       }
       const due = this.buildDue(s.latest);
@@ -9263,6 +10192,7 @@
       page.appendChild(this.buildPLCard(s, cur, dec));
       page.appendChild(this.buildTable(s, cur, dec));
       c.appendChild(page);
+      restoreScroll();
     }
     buildEmpty() {
       const box = el("div", { cls: "lg-empty-state" });
@@ -9387,7 +10317,7 @@
       const table = el("div", { cls: "lg-sav-table" });
       const header = el("div", { cls: "lg-sav-trow is-head" });
       ["\u65E5\u671F", "\u603B\u50A8\u84C4", "\u5176\u4E2D\u6295\u8D44", "\u8F83\u4E0A\u6B21", "\u6295\u8D44\u6DA8\u8DCC", "\u8BF4\u660E"].forEach(
-        (t, i) => header.appendChild(el("span", { cls: i ? "is-num" : "", text: t }))
+        (t2, i) => header.appendChild(el("span", { cls: i ? "is-num" : "", text: t2 }))
       );
       table.appendChild(header);
       s.points.slice().reverse().forEach((p) => {
@@ -9763,12 +10693,24 @@ ${parts}
       const block = el("div", { cls: "lg-field lg-field-block lg-goods-cat-block" });
       const head = el("div", { cls: "lg-field-head" });
       head.appendChild(el("label", { cls: "lg-field-label", text: "\u5206\u7C7B" }));
-      const manage = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: "\u7BA1\u7406\u5206\u7C7B" });
-      manage.addEventListener("click", () => {
-        this.plugin.openSettings();
-        this.close();
-      });
-      head.appendChild(manage);
+      head.appendChild(
+        iconBtn(
+          "pencil",
+          "\u7BA1\u7406\u7269\u54C1\u5206\u7C7B\uFF1A\u6539\u540D\u3001\u989C\u8272\u3001\u56FE\u6807\u3001\u5355\u4F4D\u3001\u6392\u5E8F\u3001\u505C\u7528",
+          () => new CategoryManagerModal(this.app, this.plugin, {
+            goods: true,
+            onChange: () => {
+              this.paintCategoryChips();
+              this.applyCategoryUnit();
+              this.paintCalc();
+            }
+          }).open(),
+          "lg-group-edit"
+        )
+      );
+      head.appendChild(
+        el("span", { cls: "lg-field-note", text: "\u5355\u4F4D\u5728\u5206\u7C7B\u91CC\u5B9A \u2014\u2014 \u540C\u7C7B\u540C\u5355\u4F4D\u624D\u6BD4\u5F97\u4E86\u4EF7" })
+      );
       block.appendChild(head);
       this.catGrid = el("div", { cls: "lg-cat-grid lg-goods-cat-grid" });
       block.appendChild(this.catGrid);
@@ -9803,7 +10745,20 @@ ${parts}
         this.paintCalc();
       });
       if (cat) {
-        chip.setAttribute("title", `${cat.name}${cat.unit ? ` \xB7 \u6309${cat.unit}` : ""} \xB7 \u53F3\u952E\u53EF\u4EE5\u6362\u56FE\u6807`);
+        chip.setAttribute("title", `${cat.name}${cat.unit ? ` \xB7 \u6309${cat.unit}` : ""}${cat.archived ? "\uFF08\u5DF2\u505C\u7528\uFF09" : ""} \xB7 \u9009\u5B83\u8BB0\u8D26\uFF1B\u6539\u540D\u6216\u6362\u8272\u70B9\u300C\u7BA1\u7406\u7269\u54C1\u5206\u7C7B\u300D`);
+        chip.addEventListener("dblclick", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          new CategoryManagerModal(this.app, this.plugin, {
+            goods: true,
+            focusId: cat.id,
+            onChange: () => {
+              this.paintCategoryChips();
+              this.applyCategoryUnit();
+              this.paintCalc();
+            }
+          }).open();
+        });
         chip.addEventListener("contextmenu", (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
@@ -9827,9 +10782,21 @@ ${parts}
           this.paintCategoryChips();
           return;
         }
-        const cat = this.plugin.store.addGoodsCategory(name);
+        const existing = this.plugin.store.goodsCategoriesOf(true).find((c) => c.name.trim() === name);
+        if (existing) {
+          this.categoryId = existing.id;
+          new Notice(`\u5DF2\u7ECF\u6709\u300C${name}\u300D\u8FD9\u4E2A\u5206\u7C7B\u4E86`);
+          this.paintCategoryChips();
+          this.applyCategoryUnit();
+          this.paintCalc();
+          return;
+        }
+        const color = nextPaletteColor(this.plugin.store.goodsCategoriesOf(true).map((c) => c.color));
+        const cat = this.plugin.store.addGoodsCategory(name, color);
         this.categoryId = cat.id;
         this.paintCategoryChips();
+        this.applyCategoryUnit();
+        this.paintCalc();
       };
       input.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter") {
@@ -10539,6 +11506,7 @@ ${parts}
     }
     render() {
       const c = this.contentEl;
+      const restoreScroll = capturePageScroll(c);
       clear(c);
       const data2 = this.plugin.store.data;
       const cur = data2.settings.currency;
@@ -10573,12 +11541,14 @@ ${parts}
       if (!groups.length) {
         page.appendChild(this.buildEmpty());
         c.appendChild(page);
+        restoreScroll();
         return;
       }
       page.appendChild(this.buildKpis(cur, dec));
       page.appendChild(this.buildCategoryBar(groups));
       page.appendChild(this.buildList(groups, cur, dec));
       c.appendChild(page);
+      restoreScroll();
     }
     buildEmpty() {
       const box = el("div", { cls: "lg-empty-state" });
@@ -10673,7 +11643,13 @@ ${parts}
       add.addEventListener("click", () => add.replaceWith(this.buildCategoryCreator()));
       bar.appendChild(add);
       const manage = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: "\u7BA1\u7406\u5206\u7C7B" });
-      manage.addEventListener("click", () => this.plugin.openSettings());
+      manage.addEventListener(
+        "click",
+        () => new CategoryManagerModal(this.app, this.plugin, {
+          goods: true,
+          onChange: () => this.render()
+        }).open()
+      );
       bar.appendChild(manage);
       return bar;
     }
@@ -10783,7 +11759,7 @@ ${parts}
       const table = el("div", { cls: "lg-goods-table" });
       const header = el("div", { cls: "lg-goods-row is-head" });
       ["\u65E5\u671F", "\u540D\u79F0", "\u5BB9\u91CF", "\u4EF7\u683C", "\u5355\u4EF7", "\u8F83\u4E0A\u6B21"].forEach(
-        (t, i) => header.appendChild(el("span", { cls: i === 1 ? "lg-goods-note-head" : i ? "is-num" : "", text: t }))
+        (t2, i) => header.appendChild(el("span", { cls: i === 1 ? "lg-goods-note-head" : i ? "is-num" : "", text: t2 }))
       );
       table.appendChild(header);
       const sets = this.setsOf(g);
@@ -11418,8 +12394,8 @@ ${parts}
     }
     paintAllowance(cur, dec) {
       if (!this.allowanceEl) return;
-      const t = this.totals();
-      this.allowanceEl.setText(`\u5171 ${t.days} \u5929 \xB7 \u8865\u8D34 ${fmtMoney(t.allowance, cur, dec)}`);
+      const t2 = this.totals();
+      this.allowanceEl.setText(`\u5171 ${t2.days} \u5929 \xB7 \u8865\u8D34 ${fmtMoney(t2.allowance, cur, dec)}`);
     }
     paintEntries(cur, dec) {
       const host = this.entriesHost;
@@ -11545,17 +12521,17 @@ ${parts}
       if (!this.summaryEl) return;
       const host = this.summaryEl;
       clear(host);
-      const t = this.totals();
-      const expected = t.cost + t.allowance;
-      const settled = t.received > 0 && t.received >= t.cost;
+      const t2 = this.totals();
+      const expected = t2.cost + t2.allowance;
+      const settled = t2.received > 0 && t2.received >= t2.cost;
       tripSettleItems(
         {
-          cost: t.cost,
-          allowance: t.allowance,
+          cost: t2.cost,
+          allowance: t2.allowance,
           expected,
-          received: t.received,
-          net: t.received - t.cost,
-          diff: t.received - expected,
+          received: t2.received,
+          net: t2.received - t2.cost,
+          diff: t2.received - expected,
           settled
         },
         cur,
@@ -11681,6 +12657,7 @@ ${parts}
     }
     render() {
       const c = this.contentEl;
+      const restoreScroll = capturePageScroll(c);
       clear(c);
       const data2 = this.plugin.store.data;
       const cur = data2.settings.currency;
@@ -11714,6 +12691,7 @@ ${parts}
       if (!rows.length) {
         page.appendChild(this.buildEmpty());
         c.appendChild(page);
+        restoreScroll();
         return;
       }
       page.appendChild(this.buildKpis(sum, cur, dec));
@@ -11721,12 +12699,14 @@ ${parts}
       if (!shown.length) {
         page.appendChild(el("div", { cls: "lg-empty", children: [el("div", { cls: "lg-empty-desc", text: "\u8FD9\u4E00\u7C7B\u91CC\u8FD8\u6CA1\u6709\u5355\u5B50\u3002" })] }));
         c.appendChild(page);
+        restoreScroll();
         return;
       }
       const list = el("div", { cls: "lg-trip-list" });
       shown.forEach((r) => list.appendChild(this.buildCard(r, cur, dec)));
       page.appendChild(list);
       c.appendChild(page);
+      restoreScroll();
     }
     openTrip(trip) {
       new TripModal(this.app, this.plugin, trip).open();
@@ -11919,7 +12899,7 @@ ${parts}
       );
       const table = el("div", { cls: "lg-skip-table" });
       const head = el("div", { cls: "lg-skip-head" });
-      ["\u884C", "\u539F\u56E0", "\u65E5\u671F", "\u91D1\u989D", "\u5907\u6CE8"].forEach((t) => head.appendChild(el("span", { text: t })));
+      ["\u884C", "\u539F\u56E0", "\u65E5\u671F", "\u91D1\u989D", "\u5907\u6CE8"].forEach((t2) => head.appendChild(el("span", { text: t2 })));
       table.appendChild(head);
       const list = el("div", { cls: "lg-skip-list" });
       this.rows.forEach((r) => {
@@ -12158,111 +13138,6 @@ ${parts}
         return;
       }
       void this.plugin.revealEntry(entry);
-    }
-    onClose() {
-      clear(this.contentEl);
-    }
-  };
-
-  // src/ui/migrate-modal.ts
-  var MigrateCategoryModal = class extends Modal {
-    constructor(app, plugin2, from, onDone) {
-      super(app);
-      this.plugin = plugin2;
-      this.from = from;
-      this.onDone = onDone;
-      this.targetId = null;
-      this.removeAfter = true;
-    }
-    onOpen() {
-      const store2 = this.plugin.store;
-      const { currency, decimal } = store2.data.settings;
-      const rows = store2.data.entries.filter((e) => e.categoryId === this.from.id);
-      const total = rows.reduce((s, e) => s + e.amount, 0);
-      const kindLabel = this.from.kind === "income" ? "\u6536\u5165" : "\u652F\u51FA";
-      const targets = store2.data.categories.filter((c2) => c2.kind === this.from.kind && c2.id !== this.from.id && !c2.archived);
-      this.modalEl.addClass("lg-modal");
-      this.titleEl.setText(`\u8FC1\u79FB\u300C${this.from.name}\u300D`);
-      const c = this.contentEl;
-      c.appendChild(
-        el("div", {
-          cls: "lg-confirm-msg",
-          text: `\u300C${this.from.name}\u300D\u4E0B\u9762\u6709 ${rows.length} \u7B14${kindLabel}\uFF0C\u5408\u8BA1 ${fmtMoney(total, currency, decimal)}\u3002
-\u9009\u4E00\u4E2A\u5206\u7C7B\uFF0C\u628A\u8FD9\u4E9B\u8BB0\u5F55\u6574\u6279\u632A\u8FC7\u53BB \u2014\u2014 \u8BB0\u5F55\u672C\u8EAB\u4E0D\u4F1A\u53D8\uFF0C\u53EA\u662F\u6362\u4E2A\u5F52\u5C5E\u3002`
-        })
-      );
-      if (!targets.length) {
-        c.appendChild(el("div", { cls: "lg-empty-desc", text: `\u6CA1\u6709\u522B\u7684${kindLabel}\u5206\u7C7B\u53EF\u4EE5\u8FC1\u3002\u5148\u5728\u4E0A\u9762\u65B0\u5EFA\u4E00\u4E2A\uFF0C\u518D\u56DE\u6765\u8FC1\u79FB\u3002` }));
-        const footer2 = el("div", { cls: "lg-modal-footer" });
-        footer2.appendChild(el("div", { cls: "lg-spacer" }));
-        const ok = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "\u77E5\u9053\u4E86" });
-        ok.addEventListener("click", () => this.close());
-        footer2.appendChild(ok);
-        c.appendChild(footer2);
-        return;
-      }
-      this.listEl = el("div", { cls: "lg-mig-list" });
-      c.appendChild(this.listEl);
-      const check = el("label", { cls: "lg-check-row" });
-      const cb = el("input", { cls: "lg-checkbox", attr: { type: "checkbox" } });
-      cb.checked = true;
-      cb.addEventListener("change", () => {
-        this.removeAfter = cb.checked;
-        this.updateButton();
-      });
-      check.appendChild(cb);
-      check.appendChild(el("span", { text: `\u8FC1\u5B8C\u540E\u5220\u6389\u300C${this.from.name}\u300D\u8FD9\u4E2A\u5206\u7C7B` }));
-      c.appendChild(check);
-      const footer = el("div", { cls: "lg-modal-footer" });
-      const cancel = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "\u53D6\u6D88" });
-      cancel.addEventListener("click", () => this.close());
-      footer.appendChild(cancel);
-      footer.appendChild(el("div", { cls: "lg-spacer" }));
-      this.footBtn = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "\u9009\u62E9\u76EE\u6807\u5206\u7C7B" });
-      this.footBtn.disabled = true;
-      this.footBtn.addEventListener("click", () => this.commit());
-      footer.appendChild(this.footBtn);
-      c.appendChild(footer);
-      this.renderTargets(targets);
-    }
-    renderTargets(targets) {
-      clear(this.listEl);
-      const store2 = this.plugin.store;
-      targets.forEach((cat) => {
-        const count = store2.countEntriesOfCategory(cat.id);
-        const row = el("div", {
-          cls: "lg-mig-row" + (this.targetId === cat.id ? " is-active" : ""),
-          attr: { "data-id": cat.id }
-        });
-        row.appendChild(el("span", { cls: "lg-dot", style: { "--dot": cat.color } }));
-        row.appendChild(el("span", { cls: "lg-mig-name", text: cat.name }));
-        row.appendChild(el("span", { cls: "lg-mig-count", text: count ? `\u73B0\u6709 ${count} \u7B14` : "\u8FD8\u6CA1\u6709\u8BB0\u5F55" }));
-        row.addEventListener("click", () => {
-          this.targetId = cat.id;
-          this.renderTargets(targets);
-          this.updateButton();
-        });
-        this.listEl.appendChild(row);
-      });
-    }
-    updateButton() {
-      const target = this.targetId ? this.plugin.store.category(this.targetId) : void 0;
-      this.footBtn.disabled = !target;
-      this.footBtn.setText(target ? `\u8FC1\u5230\u300C${target.name}\u300D` : "\u9009\u62E9\u76EE\u6807\u5206\u7C7B");
-    }
-    commit() {
-      if (!this.targetId) return;
-      const store2 = this.plugin.store;
-      const target = store2.category(this.targetId);
-      if (!target) return;
-      const n = store2.migrateCategory(this.from.id, this.targetId);
-      let removed = false;
-      if (this.removeAfter && store2.countEntriesOfCategory(this.from.id) === 0) {
-        removed = store2.deleteCategory(this.from.id);
-      }
-      new Notice(`\u5DF2\u628A ${n} \u7B14\u8BB0\u5F55\u8FC1\u5230\u300C${target.name}\u300D${removed ? `\uFF0C\u5E76\u5220\u6389\u4E86\u300C${this.from.name}\u300D` : ""}`);
-      this.onDone?.();
-      this.close();
     }
     onClose() {
       clear(this.contentEl);
@@ -12625,7 +13500,8 @@ ${parts}
     };
   }
   function exportRows(store2) {
-    const rows = [["\u65E5\u671F", "\u7C7B\u578B", "\u5206\u7C7B", "\u91D1\u989D", "\u540D\u79F0", "\u5907\u6CE8"]];
+    const fields = store2.data.customFields || [];
+    const rows = [["\u65E5\u671F", "\u7C7B\u578B", "\u5206\u7C7B", "\u91D1\u989D", "\u540D\u79F0", "\u5907\u6CE8", ...fields.map((f) => f.name)]];
     const sorted = store2.data.entries.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.createdAt - b.createdAt);
     for (const e of sorted) {
       const itemsText = e.items?.length ? `\u660E\u7EC6\uFF1A${e.items.map((it) => `${it.date ? it.date + " " : ""}${it.note || "\u2014"} ${it.amount}`).join("\uFF1B")}` : "";
@@ -12635,7 +13511,15 @@ ${parts}
         store2.category(e.categoryId)?.name || "\u672A\u5206\u7C7B",
         e.amount,
         e.note,
-        [e.memo, itemsText].filter(Boolean).join(" \xB7 ")
+        [e.memo, itemsText].filter(Boolean).join(" \xB7 "),
+        // 自定义属性按定义顺序各占一列：值没填就留空格，
+        // 勾选写成是/否 —— 导出到 Excel 之后还能直接筛
+        ...fields.map((f) => {
+          const v = e.custom?.[f.id];
+          if (v === void 0 || v === "") return "";
+          if (typeof v === "boolean") return v ? "\u662F" : "\u5426";
+          return v;
+        })
       ]);
     }
     return rows;
@@ -12670,17 +13554,15 @@ ${parts}
       const { containerEl } = this;
       clear(containerEl);
       containerEl.addClass("lg-settings");
-      containerEl.createEl("h2", { text: "\u8D22\u52A1\u8D26\u672C" });
       containerEl.createEl("p", {
         cls: "setting-item-description",
-        text: "\u6309\u65E5\u8BB0\u5F55\u652F\u51FA\u3001\u6309\u6708\u8BB0\u5F55\u6536\u5165\uFF0C\u81EA\u52A8\u6C47\u603B\u6708/\u5E74\u5F00\u9500\u3002\u6240\u6709\u6570\u636E\u4FDD\u5B58\u5728\u4E0B\u9762\u8FD9\u4E2A Markdown \u6587\u4EF6\u91CC\uFF0C\u53EF\u4EE5\u76F4\u63A5\u5907\u4EFD\u3001\u540C\u6B65\u3001diff\u3002"
+        text: "\u6309\u65E5\u8BB0\u5F55\u652F\u51FA\u3001\u6309\u6708\u8BB0\u5F55\u6536\u5165\uFF0C\u81EA\u52A8\u6C47\u603B\u6708/\u5E74\u5F00\u9500\u3002\u6240\u6709\u6570\u636E\u4FDD\u5B58\u5728\u4E0B\u9762\u8FD9\u4E2A Markdown \u6587\u4EF6\u91CC\uFF0C\u53EF\u4EE5\u76F4\u63A5\u5907\u4EFD\u3001\u540C\u6B65\u3001diff\u3002\u5206\u7C7B\u3001\u5355\u4F4D\u8FD9\u7C7B\u4E1C\u897F\u4E5F\u80FD\u5728\u8BB0\u8D26\u5F39\u7A97\u91CC\u5C31\u5730\u6539\uFF0C\u8FD9\u91CC\u53EA\u662F\u6279\u91CF\u7BA1\u7406\u53F0\u3002"
       });
       this.renderDataSection(containerEl);
       this.renderPrefsSection(containerEl);
-      this.renderCategories(containerEl);
-      this.renderGoodsCategories(containerEl);
+      this.renderTaxonomySection(containerEl);
       this.renderDataActions(containerEl);
-      containerEl.createEl("h3", { text: "\u4F7F\u7528\u63D0\u793A" });
+      new Setting(containerEl).setName(t("\u4F7F\u7528\u63D0\u793A")).setHeading();
       const tips = containerEl.createDiv({ cls: "lg-set-tips" });
       [
         "\u6708\u89C6\u56FE\u70B9\u4EFB\u610F\u4E00\u5929\u5373\u53EF\u8BB0\u8D26\uFF0C\u70B9\u5DF2\u6709\u8BB0\u5F55\u53EF\u4EE5\u4FEE\u6539\u6216\u5220\u9664\u3002",
@@ -12688,15 +13570,24 @@ ${parts}
         "\u91D1\u989D\u6846\u652F\u6301 12+8 \u8FD9\u79CD\u7B97\u5F0F\uFF0C\u4E0D\u7528\u81EA\u5DF1\u7B97\u3002",
         "\u6536\u5165\u53EA\u9700\u8981\u9009\u6708\u4EFD\uFF0C\u4E0D\u7528\u7CBE\u786E\u5230\u67D0\u4E00\u5929\u3002",
         "\u5206\u7C7B\u662F\u72EC\u7ACB\u5BF9\u8C61\uFF0C\u6539\u540D\u540E\u6240\u6709\u5386\u53F2\u8BB0\u5F55\u81EA\u52A8\u8DDF\u7740\u53D8\uFF08\u76F8\u5F53\u4E8E Notion \u7684 relation\uFF09\u3002",
-        "\u300C\u5927\u7269\u300D\u644A\u5927\u4EF6\u6709\u4E09\u79CD\u57FA\u51C6\uFF1A\u4E70\u4E86\u5C31\u4E00\u76F4\u7528\u7684\u6309\u5929\uFF0C\u6709\u6253\u5361\u8BB0\u5F55\u7684\u6309\u6D3B\u8DC3\u5929\uFF0C\u4E00\u6B21\u4E70\u591A\u6B21\u7684\u6309\u6B21\u3002",
-        "\u4E1C\u897F\u6401\u7F6E\u4E86\u5C31\u53BB\u300C\u5927\u7269\u300D\u8BBE\u7F6E\u91CC\u6682\u505C\uFF0C\u5E76\u8865\u4E0A\u90A3\u6BB5\u95F2\u7F6E\u533A\u95F4 \u2014\u2014 \u90A3\u6BB5\u65F6\u95F4\u4E0D\u8FDB\u5206\u6BCD\uFF0C\u5747\u4EF7\u4E0D\u4F1A\u88AB\u7A00\u91CA\u5F97\u865A\u4F4E\u3002",
-        "\u5927\u7269\u6309\u300C\u6D3B\u8DC3\u5929\u300D\u7B97\u5747\u4EF7\u65F6\uFF0C\u5206\u6BCD\u6765\u81EA\u300C\u8BAD\u7EC3\u65E5\u5FD7\u300D\u63D2\u4EF6\u7684\u6253\u5361\u5929\u6570 \u2014\u2014 \u7EC3\u5F97\u8D8A\u591A\u8D8A\u4FBF\u5B9C\u3002",
+        "\u300C\u5927\u4EF6\u300D\u644A\u5927\u4EF6\u6709\u4E09\u79CD\u57FA\u51C6\uFF1A\u4E70\u4E86\u5C31\u4E00\u76F4\u7528\u7684\u6309\u5929\uFF0C\u6709\u6253\u5361\u8BB0\u5F55\u7684\u6309\u6D3B\u8DC3\u5929\uFF0C\u4E00\u6B21\u4E70\u591A\u6B21\u7684\u6309\u6B21\u3002",
+        "\u4E1C\u897F\u6401\u7F6E\u4E86\u5C31\u53BB\u300C\u5927\u4EF6\u300D\u8BBE\u7F6E\u91CC\u6682\u505C\uFF0C\u5E76\u8865\u4E0A\u90A3\u6BB5\u95F2\u7F6E\u533A\u95F4 \u2014\u2014 \u90A3\u6BB5\u65F6\u95F4\u4E0D\u8FDB\u5206\u6BCD\uFF0C\u5747\u4EF7\u4E0D\u4F1A\u88AB\u7A00\u91CA\u5F97\u865A\u4F4E\u3002",
+        "\u5927\u4EF6\u6309\u300C\u6D3B\u8DC3\u5929\u300D\u7B97\u5747\u4EF7\u65F6\uFF0C\u5206\u6BCD\u6765\u81EA\u300C\u8BAD\u7EC3\u65E5\u5FD7\u300D\u63D2\u4EF6\u7684\u6253\u5361\u5929\u6570 \u2014\u2014 \u7EC3\u5F97\u8D8A\u591A\u8D8A\u4FBF\u5B9C\u3002",
         "\u60F3\u770B\u300C\u8FD9\u4E2A\u6708\u82B1\u4E86\u591A\u5C11\u3001\u7EC3\u4E86\u51E0\u5929\u300D\u7684\u90A3\u79CD\u4E00\u5C4F\u603B\u89C8\uFF0C\u88C5\u53E6\u4E00\u4E2A\u63D2\u4EF6\u300C\u751F\u6D3B\u5927\u76D8\u300D\u2014\u2014\u8D26\u672C\u53EA\u8BB0\u8D26\u3002",
-        "\u6709\u8BB0\u5F55\u7684\u5206\u7C7B\u4E0D\u80FD\u5220\u9664\uFF0C\u4F46\u53EF\u4EE5\u5F52\u6863\uFF0C\u5F52\u6863\u540E\u4E0D\u518D\u51FA\u73B0\u5728\u8BB0\u8D26\u5F39\u7A97\u91CC\u3002"
-      ].forEach((t) => tips.createDiv({ cls: "lg-set-tip", text: "\xB7 " + t }));
+        "\u6709\u8BB0\u5F55\u7684\u5206\u7C7B\u4E0D\u80FD\u5220\u9664\uFF0C\u4F46\u53EF\u4EE5\u505C\u7528\uFF0C\u505C\u7528\u540E\u4E0D\u518D\u51FA\u73B0\u5728\u8BB0\u8D26\u5F39\u7A97\u91CC\u3002"
+      ].forEach((t2) => tips.createDiv({ cls: "lg-set-tip", text: "\xB7 " + t2 }));
     }
     renderDataSection(containerEl) {
-      containerEl.createEl("h3", { text: "\u6570\u636E" });
+      new Setting(containerEl).setName(t("\u754C\u9762")).setHeading();
+      new Setting(containerEl).setName(t("\u754C\u9762\u8BED\u8A00")).setDesc(t("\u754C\u9762\u8BED\u8A00\u3002\u8DDF\u968F Obsidian \u8D70\uFF1B\u82F1\u6587\u76EE\u524D\u53EA\u7FFB\u4E86\u5916\u58F3\u3001\u9996\u9875\u5361\u7247\u548C\u8BB0\u8D26\u8868\u5355\u3002")).addDropdown(
+        (dd) => dd.addOption("auto", t("\u8DDF\u968F Obsidian")).addOption("zh", "\u4E2D\u6587").addOption("en", "English").setValue(this.plugin.settings.uiLang || "auto").onChange(async (v) => {
+          this.plugin.settings.uiLang = v;
+          await this.plugin.savePluginSettings();
+          setUiLang(this.plugin.settings.uiLang);
+          this.display();
+        })
+      );
+      new Setting(containerEl).setName(t("\u6570\u636E")).setHeading();
       new Setting(containerEl).setName("\u6570\u636E\u6587\u4EF6").setDesc("\u8D26\u672C\u5B58\u653E\u5728 vault \u91CC\u7684\u76F8\u5BF9\u8DEF\u5F84\uFF0C\u5207\u6362\u540E\u4F1A\u8BFB\u53D6\u65B0\u6587\u4EF6\uFF08\u4E0D\u4F1A\u5220\u9664\u65E7\u6587\u4EF6\uFF09\u3002\u6539\u5B8C\u6309\u56DE\u8F66\u6216\u70B9\u522B\u5904\u751F\u6548\u3002").addText((text) => {
         text.setPlaceholder("_data/finance-ledger/\u8D26\u672C.md").setValue(this.plugin.settings.dataPath);
         const commit = async () => {
@@ -12748,7 +13639,7 @@ ${parts}
     }
     renderPrefsSection(containerEl) {
       const s = this.plugin.store.data.settings;
-      containerEl.createEl("h3", { text: "\u8BB0\u8D26\u8BBE\u7F6E" });
+      new Setting(containerEl).setName(t("\u8BB0\u8D26")).setHeading();
       new Setting(containerEl).setName("\u8D27\u5E01\u7B26\u53F7").setDesc("\u663E\u793A\u5728\u91D1\u989D\u524D\u9762\uFF0C\u6BD4\u5982 \xA5 \u6216 $\u3002").addText(
         (text) => text.setValue(s.currency).onChange((v) => {
           s.currency = v.trim() || "\xA5";
@@ -12793,26 +13684,53 @@ ${parts}
         })
       );
       new Setting(containerEl).setName("\u65E5\u5386\u91CC\u663E\u793A\u6536\u5165").setDesc("\u5173\u95ED\u540E\u6708\u5386\u53EA\u663E\u793A\u652F\u51FA\uFF0C\u6536\u5165\u4ECD\u7136\u8BA1\u5165\u6C47\u603B\u3002").addToggle(
-        (t) => t.setValue(s.showIncomeInCalendar).onChange((v) => {
+        (t2) => t2.setValue(s.showIncomeInCalendar).onChange((v) => {
           s.showIncomeInCalendar = v;
           this.plugin.store.notify();
           this.plugin.store.save();
         })
       );
       new Setting(containerEl).setName("\u9AD8\u4EAE\u8D85\u65E5\u5747\u7684\u65E5\u671F").setDesc("\u67D0\u5929\u652F\u51FA\u8D85\u8FC7\u300C\u6708\u9884\u7B97 \xF7 \u5F53\u6708\u5929\u6570\u300D\u65F6\uFF0C\u628A\u5F53\u5929\u5408\u8BA1\u6807\u7EA2\u3002").addToggle(
-        (t) => t.setValue(s.dailyBudgetHint).onChange((v) => {
+        (t2) => t2.setValue(s.dailyBudgetHint).onChange((v) => {
           s.dailyBudgetHint = v;
           this.plugin.store.notify();
           this.plugin.store.save();
         })
       );
     }
+    /**
+     * 分类只剩入口，不再是设置项。
+     *
+     * 名字、颜色、图标、单位、排序、停用、并入、删除全在浮层里 ——
+     * 和记账弹窗里那把铅笔是同一个界面，学一次就够。
+     */
+    renderTaxonomySection(containerEl) {
+      new Setting(containerEl).setName(t("\u5206\u7C7B\u4E0E\u5355\u4F4D")).setHeading();
+      const link = (name, desc, open) => {
+        new Setting(containerEl).setName(name).setDesc(desc).addButton((btn) => btn.setButtonText(t("\u7BA1\u7406")).onClick(open));
+      };
+      link(
+        t("\u652F\u51FA\u5206\u7C7B"),
+        t("\u8BB0\u8D26\u65F6\u70B9\u300C\u652F\u51FA\u5206\u7C7B\u300D\u53F3\u8FB9\u7684\u300C\u7BA1\u7406\u300D\uFF0C\u5C31\u80FD\u6539\u540D\u3001\u6362\u8272\u3001\u505C\u7528\uFF1B\u8FD9\u4E00\u9875\u9002\u5408\u6279\u91CF\u6536\u62FE\u548C\u8C03\u6574\u987A\u5E8F\u3002"),
+        () => new CategoryManagerModal(this.app, this.plugin, { kind: "expense" }).open()
+      );
+      link(
+        t("\u6536\u5165\u5206\u7C7B"),
+        t("\u300C\u8BA1\u5165\u603B\u989D\u300D\u5728\u8FD9\u91CC\u6539 \u2014\u2014 \u52FE\u4E0A\u4E4B\u540E\uFF0C\u8FD9\u7C7B\u6536\u5165\u4F1A\u62FF\u53BB\u62B5\u5F53\u6708\u8D85\u652F\u3002"),
+        () => new CategoryManagerModal(this.app, this.plugin, { kind: "income" }).open()
+      );
+      link(
+        t("\u7269\u54C1\u5206\u7C7B"),
+        t("\u5355\u4F4D\u51B3\u5B9A\u7269\u54C1\u9875\u600E\u4E48\u6BD4\u4EF7\uFF1A\u540C\u7C7B\u540C\u5355\u4F4D\u624D\u6BD4\u5F97\u4E86\u3002"),
+        () => new CategoryManagerModal(this.app, this.plugin, { goods: true }).open()
+      );
+    }
     renderCategories(containerEl) {
       const store2 = this.plugin.store;
-      containerEl.createEl("h3", { text: "\u5206\u7C7B" });
+      new Setting(containerEl).setName("\u6536\u652F\u5206\u7C7B").setHeading();
       containerEl.createEl("p", {
         cls: "setting-item-description",
-        text: "\u5206\u7C7B\u51B3\u5B9A\u989C\u8272\u548C\u56FE\u6807\uFF0C\u6539\u540D\u4F1A\u81EA\u52A8\u540C\u6B65\u5230\u6240\u6709\u5386\u53F2\u8BB0\u5F55\u3002\u6536\u5165\u5206\u7C7B\u53EF\u4EE5\u6807\u6210\u300C\u7B97\u8FDB\u6C60\u5B50\u300D\uFF1A\u91CC\u9762\u7684\u94B1\u4F1A\u62FF\u53BB\u62B5\u8D85\u652F\uFF08\u9ED8\u8BA4\u53EA\u6253\u5F00\u4E86\u300C\u517C\u804C\u300D\uFF09\u3002"
+        text: "\u5206\u7C7B\u51B3\u5B9A\u989C\u8272\u548C\u56FE\u6807\uFF0C\u6539\u540D\u4F1A\u81EA\u52A8\u540C\u6B65\u5230\u6240\u6709\u5386\u53F2\u8BB0\u5F55\u3002\u6536\u5165\u5206\u7C7B\u53EF\u4EE5\u6807\u6210\u300C\u8BA1\u5165\u603B\u989D\u300D\uFF1A\u91CC\u9762\u7684\u94B1\u4F1A\u62FF\u53BB\u62B5\u8D85\u652F\uFF08\u9ED8\u8BA4\u53EA\u6253\u5F00\u4E86\u300C\u517C\u804C\u300D\uFF09\u3002"
       });
       ["expense", "income"].forEach((kind) => {
         const block = el("div", { cls: "lg-set-block" });
@@ -12846,8 +13764,8 @@ ${parts}
             store2.updateCategory(cat.id, { name: v });
           });
           const count = store2.countEntriesOfCategory(cat.id);
-          const meta = el("span", { cls: "lg-set-count" + (cat.archived ? " is-archived" : ""), text: cat.archived ? `\u5DF2\u5F52\u6863 \xB7 ${count} \u7B14` : `${count} \u7B14` });
-          const arch = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: cat.archived ? "\u53D6\u6D88\u5F52\u6863" : "\u5F52\u6863" });
+          const meta = el("span", { cls: "lg-set-count" + (cat.archived ? " is-archived" : ""), text: cat.archived ? `\u5DF2\u505C\u7528 \xB7 ${count} \u7B14` : `${count} \u7B14` });
+          const arch = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: cat.archived ? "\u6062\u590D\u542F\u7528" : "\u505C\u7528" });
           arch.addEventListener("click", () => {
             store2.updateCategory(cat.id, { archived: !cat.archived });
             this.display();
@@ -12857,7 +13775,7 @@ ${parts}
             "\u5220\u9664\u5206\u7C7B",
             () => {
               if (count > 0) {
-                new Notice(`\u300C${cat.name}\u300D\u4E0B\u6709 ${count} \u7B14\u8BB0\u5F55\uFF0C\u4E0D\u80FD\u76F4\u63A5\u5220\u9664\u3002\u5148\u7528\u300C\u8FC1\u79FB\u300D\u628A\u8BB0\u5F55\u632A\u8D70\uFF0C\u6216\u8005\u6539\u4E3A\u5F52\u6863\u3002`);
+                new Notice(`\u300C${cat.name}\u300D\u4E0B\u6709 ${count} \u7B14\u8BB0\u5F55\uFF0C\u4E0D\u80FD\u76F4\u63A5\u5220\u9664\u3002\u5148\u7528\u300C\u8FC1\u79FB\u300D\u628A\u8BB0\u5F55\u632A\u8D70\uFF0C\u6216\u8005\u6539\u4E3A\u505C\u7528\u3002`);
                 return;
               }
               new ConfirmModal(this.app, {
@@ -12882,7 +13800,7 @@ ${parts}
                 type: "button",
                 title: "\u8FD9\u4E2A\u5206\u7C7B\u7684\u6536\u5165\u7B97\u8FDB\u5E74\u5EA6\u9884\u7B97\u6C60 \u2014\u2014 \u82B1\u8D85\u4E86\u7684\u6708\u4EFD\u80FD\u9760\u5B83\u62B5\u56DE\u6765\u3002\u5DE5\u8D44\u522B\u6253\u5F00"
               },
-              text: cat.extra ? "\u7B97\u8FDB\u6C60\u5B50 \u2713" : "\u7B97\u8FDB\u6C60\u5B50"
+              text: cat.extra ? "\u8BA1\u5165\u603B\u989D \u2713" : "\u8BA1\u5165\u603B\u989D"
             });
             pool.addEventListener("click", () => {
               store2.updateCategory(cat.id, { extra: !cat.extra });
@@ -12931,7 +13849,7 @@ ${parts}
     /** 物品分类和收支分类是两套：只给「物品」页归类，不进账本统计 */
     renderGoodsCategories(containerEl) {
       const store2 = this.plugin.store;
-      containerEl.createEl("h3", { text: "\u7269\u54C1\u5206\u7C7B" });
+      new Setting(containerEl).setName("\u7269\u54C1\u5206\u7C7B").setHeading();
       containerEl.createEl("p", {
         cls: "setting-item-description",
         text: "\u7ED9\u300C\u7269\u54C1\u300D\u9875\u5F52\u7C7B\uFF1A\u5BA0\u7269\u3001\u62A4\u80A4\u3001\u65E5\u7528\u3001\u98DF\u54C1\u2026\u2026 \u548C\u4E0A\u9762\u7684\u6536\u652F\u5206\u7C7B\u4E92\u4E0D\u5F71\u54CD\u3002\u6BCF\u7C7B\u5E26\u4E00\u4E2A\u8BA1\u4EF7\u5355\u4F4D\uFF08\u732B\u7CAE\u6309 g\u3001\u6C34\u4E73\u6309 ml\u3001\u7EB8\u5DFE\u6309\u5305\uFF09\u2014\u2014 \u540C\u7C7B\u540C\u5355\u4F4D\u624D\u6BD4\u5F97\u4E86\uFF0C\u8BB0\u7269\u54C1\u65F6\u5355\u4F4D\u5C31\u9501\u6210\u8FD9\u91CC\u7684\u3002\u6539\u540D\u4F1A\u540C\u6B65\u5230\u5DF2\u6709\u8BB0\u5F55\uFF1B\u5220\u6389\u5206\u7C7B\u65F6\uFF0C\u5B83\u4E0B\u9762\u7684\u7269\u54C1\u4F1A\u53D8\u56DE\u300C\u672A\u5206\u7C7B\u300D\uFF0C\u8BB0\u5F55\u672C\u8EAB\u4E0D\u5220\u3002"
@@ -12980,9 +13898,9 @@ ${parts}
         const count = store2.countGoodsOfCategory(cat.id);
         const meta = el("span", {
           cls: "lg-set-count" + (cat.archived ? " is-archived" : ""),
-          text: cat.archived ? `\u5DF2\u5F52\u6863 \xB7 ${count} \u6B21` : `${count} \u6B21`
+          text: cat.archived ? `\u5DF2\u505C\u7528 \xB7 ${count} \u6B21` : `${count} \u6B21`
         });
-        const arch = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: cat.archived ? "\u53D6\u6D88\u5F52\u6863" : "\u5F52\u6863" });
+        const arch = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: cat.archived ? "\u6062\u590D\u542F\u7528" : "\u505C\u7528" });
         arch.addEventListener("click", () => {
           store2.updateGoodsCategory(cat.id, { archived: !cat.archived });
           this.display();
@@ -13039,13 +13957,13 @@ ${parts}
     }
     renderDataActions(containerEl) {
       const store2 = this.plugin.store;
-      containerEl.createEl("h3", { text: "\u5BFC\u5165 / \u5BFC\u51FA" });
+      new Setting(containerEl).setName(t("\u5BFC\u5165\u4E0E\u5BFC\u51FA")).setHeading();
       new Setting(containerEl).setName("\u4ECE CSV \u5BFC\u5165").setDesc("\u652F\u6301 Notion / Excel \u5BFC\u51FA\u7684 CSV\u3002\u9700\u8981\u300C\u65E5\u671F\u300D\u548C\u300C\u91D1\u989D\u300D\u4E24\u5217\uFF0C\u5176\u4F59\u5217\u4F1A\u81EA\u52A8\u8BC6\u522B\u3002").addButton(
         (btn) => btn.setButtonText("\u9009\u62E9\u6587\u4EF6").onClick(() => {
           const input = document.createElement("input");
           input.type = "file";
           input.accept = ".csv,text/csv,.txt";
-          input.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
+          input.className = "lg-file-input";
           document.body.appendChild(input);
           const cleanup2 = () => window.setTimeout(() => input.remove(), 1e3);
           input.addEventListener("change", async () => {
@@ -13865,7 +14783,7 @@ ${parts}
     },
     category: (id) => data.categories.find((c) => c.id === id),
     /* 出差单：预览里只需要够用的那几招 */
-    tripOfEntry: (entryId) => (data.trips || []).find((t) => t.entryIds.includes(entryId) || t.incomeEntryIds.includes(entryId)),
+    tripOfEntry: (entryId) => (data.trips || []).find((t2) => t2.entryIds.includes(entryId) || t2.incomeEntryIds.includes(entryId)),
     addTrip: (input) => {
       const trip = { id: `tp-${(data.trips || []).length + 1}`, entryIds: [], incomeEntryIds: [], createdAt: Date.now(), ...input };
       (data.trips = data.trips || []).push(trip);
@@ -13873,37 +14791,37 @@ ${parts}
       return trip;
     },
     updateTrip: (id, patch) => {
-      const t = (data.trips || []).find((x) => x.id === id);
-      if (t) {
-        Object.assign(t, patch);
+      const t2 = (data.trips || []).find((x) => x.id === id);
+      if (t2) {
+        Object.assign(t2, patch);
         store.notify();
       }
-      return t;
+      return t2;
     },
     setTripEntries: (id, ids) => {
-      const t = (data.trips || []).find((x) => x.id === id);
-      if (t) {
-        t.entryIds = ids;
+      const t2 = (data.trips || []).find((x) => x.id === id);
+      if (t2) {
+        t2.entryIds = ids;
         store.notify();
       }
       return ids.length;
     },
     setTripIncomes: (id, ids) => {
-      const t = (data.trips || []).find((x) => x.id === id);
-      if (t) {
-        t.incomeEntryIds = ids;
+      const t2 = (data.trips || []).find((x) => x.id === id);
+      if (t2) {
+        t2.incomeEntryIds = ids;
         store.notify();
       }
       return ids.length;
     },
     deleteTrip: (id) => {
-      data.trips = (data.trips || []).filter((t) => t.id !== id);
+      data.trips = (data.trips || []).filter((t2) => t2.id !== id);
       store.notify();
     },
     removeFromTrip: (entryId) => {
-      for (const t of data.trips || []) {
-        t.entryIds = t.entryIds.filter((x) => x !== entryId);
-        t.incomeEntryIds = t.incomeEntryIds.filter((x) => x !== entryId);
+      for (const t2 of data.trips || []) {
+        t2.entryIds = t2.entryIds.filter((x) => x !== entryId);
+        t2.incomeEntryIds = t2.incomeEntryIds.filter((x) => x !== entryId);
       }
       store.notify();
     },
@@ -14574,7 +15492,7 @@ ${parts}
     if (viewName === "service" && params.get("filter")) view.filter = params.get("filter");
     if (viewName === "service" && params.get("sort")) view.sort = params.get("sort");
     if (viewName === "trip" && params.get("tripopen") === "1") {
-      for (const t of data.trips || []) view.expanded?.add(t.id);
+      for (const t2 of data.trips || []) view.expanded?.add(t2.id);
     }
     if (viewName === "trip" && params.get("tripfilter")) view.filter = params.get("tripfilter");
     try {
@@ -14588,6 +15506,18 @@ ${parts}
     }
     root.appendChild(view.containerEl);
     currentView = view;
+    if (params.get("modal") === "new") {
+      new EntryModal({}, plugin, {}).open();
+      if (params.get("scroll") === "1") {
+        window.setTimeout(() => {
+          const box = document.querySelector(".modal-content");
+          if (box) box.scrollTop = box.scrollHeight;
+        }, 200);
+      }
+    } else if (params.get("modal") === "demo") {
+      const demo = (data.entries || []).find((e) => e.kind === "expense");
+      if (demo) new EntryModal({}, plugin, { entry: demo }).open();
+    }
     window.lgPlugin = plugin;
     window.lgView = view;
     if (viewName === "list" && params.get("selmerge") === "1") {
@@ -14813,9 +15743,9 @@ ${parts}
       openTrip();
     }
     if (params.get("modal") === "trip-edit" || params.get("modal") === "trip-seed") {
-      const t = (data.trips || [])[0];
+      const t2 = (data.trips || [])[0];
       const seed2 = params.get("modal") === "trip-seed" ? data.entries.find((e) => e.id === params.get("seed")) : void 0;
-      openTrip(params.get("modal") === "trip-edit" ? t : void 0, seed2);
+      openTrip(params.get("modal") === "trip-edit" ? t2 : void 0, seed2);
     }
     if (params.get("modal") === "trip-draft") {
       openTripDraft({
@@ -15673,7 +16603,7 @@ ${parts}
           const u = r.querySelector(".lg-batch-unit");
           return {
             name: (r.querySelector(".lg-batch-name")?.textContent || "").trim(),
-            tags: [...r.querySelectorAll(".lg-batch-tag")].map((t) => (t.textContent || "").trim()),
+            tags: [...r.querySelectorAll(".lg-batch-tag")].map((t2) => (t2.textContent || "").trim()),
             cat: r.querySelector(".lg-batch-cat")?.value ?? null,
             qty: r.querySelector(".lg-batch-qty")?.value ?? null,
             unit: u?.value ?? null,

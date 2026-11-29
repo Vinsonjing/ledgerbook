@@ -282,3 +282,23 @@ if (!proto.addClass) {
 		return this.createEl("div", opts);
 	};
 }
+
+/** 菜单：预览页里只要不报错就行，点不出来也没关系 */
+export class Menu {
+	addItem(cb: (item: any) => void): this {
+		cb({
+			setTitle: () => this,
+			setIcon: () => this,
+			setSection: () => this,
+			setDisabled: () => this,
+			onClick: () => this,
+			setChecked: () => this
+		});
+		return this;
+	}
+	addSeparator(): this { return this; }
+	showAtMouseEvent(): void {}
+	showAtPosition(): void {}
+}
+export const Platform = { isMobile: false, isDesktop: true, isMacOS: false };
+export class App {}
