@@ -6,7 +6,7 @@ import { el, iconBtn } from "./dom";
 export type TabKey = "month" | "year" | "stats" | "saving" | "goods" | "trip" | "list" | "service";
 
 /**
- * 「大物」不在这里 —— 它不是并列的一页，而是月历顶上的一张卡片，
+ * 「大件」不在这里 —— 它不是并列的一页，而是月历顶上的一张卡片，
  * 点「全部 N 件」才进独立视图。所以 TABS 里没有它。
  *
  * 训练也不在这里：打卡在「训练日志」插件里，账本不给自己留第二个打卡入口。

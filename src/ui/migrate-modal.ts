@@ -6,7 +6,7 @@ import { clear, el } from "./dom";
 
 /**
  * 把一个分类下的记录整批挪到另一个分类。
- * 迁完如果原分类空了，可以顺手删掉 —— 这就是「合并两个分类」。
+ * 迁完如果原分类空了，可以顺手删掉 —— 这就是「并入两个分类」。
  */
 export class MigrateCategoryModal extends Modal {
 	private targetId: string | null = null;

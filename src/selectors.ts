@@ -905,7 +905,7 @@ export function highlights(data: LedgerData): Highlights {
 	};
 }
 
-/* ---------------- 大物 ---------------- */
+/* ---------------- 大件 ---------------- */
 
 export function daysBetween(start: string, end: string): number {
 	const a = new Date(start + "T00:00:00").getTime();
@@ -914,7 +914,7 @@ export function daysBetween(start: string, end: string): number {
 	return Math.floor((b - a) / 86400000);
 }
 
-/** 没有配区间的大物 = 买了就一直在用，摊到退役日、卡到期日或今天，取最早的那个 */
+/** 没有配区间的大件 = 买了就一直在用，摊到退役日、卡到期日或今天，取最早的那个 */
 export function effectivePeriods(item: ServiceItem, entry: Entry, today = todayISO()): UsagePeriod[] {
 	const from = entry.date.slice(0, 10);
 	if (item.periods && item.periods.length) return item.periods;
@@ -924,7 +924,7 @@ export function effectivePeriods(item: ServiceItem, entry: Entry, today = todayI
 }
 
 /**
- * 大物什么时候「结束」了。
+ * 大件什么时候「结束」了。
  *
  * 手动退役优先。其次是分次记录自带的到期日 —— 网球班的卡上写着到 12/22，
  * 那天之后它不可能再用，再挂在「在役」里只会让「每天合计」虚高。
@@ -1003,7 +1003,7 @@ function lastUseDate(data: LedgerData, item: ServiceItem, entry: Entry, today: s
 }
 
 /**
- * 大物的真实成本。
+ * 大件的真实成本。
  *
  * 公式和衣橱/户外圈用的 cost per use 是一回事：
  *   净成本 = 原价 + 维护配件 − 转手卖出的钱
@@ -1452,7 +1452,7 @@ export function subscriptionBoard(data: LedgerData): SubBoard {
  *
  * 和订阅放同一块，因为它们是同一类事 —— 钱先出去，之后抵回来一部分，
  * 不算清楚就会以为这个月真花了这么多。每笔独立一行：
- * 同名买过两次是两笔买卖，合并只会让人对不上数。
+ * 同名买过两次是两笔买卖，并入只会让人对不上数。
  *
  * 只列**还没出掉**的（回收价空着）：这一栏是待办，不是历史。
  * 填了回收价就说明这笔买卖结清了，明细里照样查得到。
@@ -1600,16 +1600,16 @@ export interface BudgetRow {
 	/** 当月预算（没单独设就是设置里的默认预算） */
 	budget: number;
 	expense: number;
-	/** 当月「兼职」类收入的钱（分类上标了算进池子的那种） */
+	/** 当月「兼职」类收入的钱（分类上标了计入总额的那种） */
 	extra: number;
-	/** 预算 − 支出：正数 = 省下，负数 = 超支。外快不进这个数，它在池子那层抵 */
+	/** 预算 − 支出：正数 = 省下，负数 = 超支。外快不进这个数，它在总额那层抵 */
 	diff: number;
 	over: boolean;
 	/** 这个月还有没有到（未来月份不参与结算） */
 	future: boolean;
 	/** 有预算而且已经走到 → 参与结算 */
 	counted: boolean;
-	/** 手动勾了「这个月不算」：不算超支、不进池子 */
+	/** 手动勾了「这个月不算」：不算超支、不计入总额 */
 	skip: boolean;
 	/** 超支原因，没填就是空串 */
 	note: string;
@@ -1618,17 +1618,17 @@ export interface BudgetRow {
 /**
  * 年度结余池：
  * 每个月「预算 − 实际」累加起来，省下的那些月就能抵掉超支的那些月。
- * 池子是正的 = 今年还留着可以花的钱；是负的 = 已经透支了，接下来得省。
+ * 总额是正的 = 今年还留着可以花的钱；是负的 = 已经透支了，接下来得省。
  *
- * 兼职收入在池子的最后一步加成：这些钱不是「这个月没花超」，
+ * 兼职收入在总额的最后一步加成：这些钱不是「这个月没花超」，
  * 而是「这个月花超了，但兜回来了」。所以月份的差额照旧按纯支出算、超支原因照旧要写，
- * 只有池子余额会把它们加回去 —— 池子回答的是「今年到底还剩多少能花」，那笔钱确实进来了。
+ * 只有总额余额会把它们加回去 —— 总额回答的是「今年到底还剩多少能花」，那笔钱确实进来了。
  *
  * 哪算是兼职不看记录、看分类：收入分类上标了 extra 的都算（默认只有「兼职」）。
- * 记一笔工资时不会因为手滑勾了某个标记就把池子撑起来。
+ * 记一笔工资时不会因为手滑勾了某个标记就把总额撑起来。
  *
  * 口径上只算「已经走到」的月份（未来月份的预算还没花，算进去会虚高），
- * 没设预算的月份不参与 —— 拿不准的钱不往池子里放。
+ * 没设预算的月份不参与 —— 拿不准的钱不往总额里放。
  * 兼职收入是个例外：它不看有没有设预算（没设预算的月，钱也进了兜），
  * 只排掉还没到的月和勾了「不算」的月。
  */
@@ -1643,7 +1643,7 @@ export interface BudgetPool {
 	expense: number;
 	/** 参与结算的兼职收入合计 */
 	extra: number;
-	/** 池子余额 = budget + extra − expense。正 = 还能花，负 = 已经超了 */
+	/** 总额余额 = budget + extra − expense。正 = 还能花，负 = 已经超了 */
 	balance: number;
 	/**
 	 * **抵兼职之前**的余额 = budget − expense。
@@ -1675,7 +1675,7 @@ export function budgetPool(data: LedgerData, year: number): BudgetPool {
 	const lastMonth = state === "past" ? 11 : state === "current" ? curMonth : -1;
 
 	// 一次遍历把这一年的支出按月摊完，比调 12 次 monthAgg 便宜得多 ——
-	// 月视图每次重绘都要算这个池子
+	// 月视图每次重绘都要算这个总额
 	const spent = new Map<string, number>();
 	const prefix = String(year);
 	for (const sh of entryShares(data)) {
@@ -1684,8 +1684,8 @@ export function budgetPool(data: LedgerData, year: number): BudgetPool {
 	}
 	const fallbackBudget = data.settings.defaultBudget || 0;
 
-	// 兼职收入按月归集：标了「算进池子」的收入分类（默认只有「兼职」）里的钱。
-	// 它不进支出、也不改预算，只在算池子余额时加回去 —— 花冒了的月能靠它拉平。
+	// 兼职收入按月归集：标了「计入总额」的收入分类（默认只有「兼职」）里的钱。
+	// 它不进支出、也不改预算，只在算总额余额时加回去 —— 花冒了的月能靠它拉平。
 	// 收入按月记（precision = month），没有摊分的概念，直接按 month 归堆就行。
 	const poolCats = new Set(data.categories.filter((c) => c.kind === "income" && c.extra === true).map((c) => c.id));
 	const extraByMonth = new Map<string, number>();
@@ -1704,7 +1704,7 @@ export function budgetPool(data: LedgerData, year: number): BudgetPool {
 		const budget = round2(monthBudget);
 		const extra = round2(extraByMonth.get(key) || 0);
 		const future = m > lastMonth;
-		// 勾了「这个月不管预算」：不算超支、不进池子，预算数字留着但不生效
+		// 勾了「这个月不管预算」：不算超支、不计入总额，预算数字留着但不生效
 		const skip = data.budgetSkip?.[key] === true;
 		const diff = round2(budget - expense);
 		rows.push({
@@ -1715,7 +1715,7 @@ export function budgetPool(data: LedgerData, year: number): BudgetPool {
 			extra,
 			diff,
 			// 超没超还是看纯支出：兼职补回来的是「钱」，不是「这个月没花超」。
-			// 想让它抵，池子里会抵 —— 但超支原因该写还是得写
+			// 想让它抵，总额里会抵 —— 但超支原因该写还是得写
 			over: !skip && budget > 0 && expense > budget,
 			future,
 			counted: !future && !skip && budget > 0,
@@ -1728,7 +1728,7 @@ export function budgetPool(data: LedgerData, year: number): BudgetPool {
 	const budget = round2(counted.reduce((s, r) => s + r.budget, 0));
 	const expense = round2(counted.reduce((s, r) => s + r.expense, 0));
 	// 外快不按「这个月有没有设预算」筛：钱是真进了兜的。
-	// 只有「还没到」和「你自己说这个月不算」才排掉 —— 前者还没发生，后者是整个月都不进池子。
+	// 只有「还没到」和「你自己说这个月不算」才排掉 —— 前者还没发生，后者是整个月都不计入总额。
 	const extra = round2(rows.filter((r) => !r.future && !r.skip).reduce((s, r) => s + r.extra, 0));
 	const saved = round2(counted.reduce((s, r) => s + Math.max(0, r.diff), 0));
 	const over = round2(counted.reduce((s, r) => s + Math.max(0, -r.diff), 0));
@@ -2065,7 +2065,7 @@ export function goodsSummary(data: LedgerData, month = todayISO().slice(0, 7)): 
 	};
 }
 
-/* ---------------- 事项（跨天的一串支出 + 报销） ---------------- */
+/* ---------------- 项目（跨天的一串支出 + 报销） ---------------- */
 
 /**
  * 一件事的账：成员记录按净额加总，报销从里面抵掉。
@@ -2082,7 +2082,7 @@ export interface ProjectRow {
 	expenseTotal: number;
 	/** 归进来的收入记录合计 —— 也当回收 */
 	incomeTotal: number;
-	/** 事项上填的报销 / 退回来的钱 */
+	/** 项目上填的报销 / 退回来的钱 */
 	refund: number;
 	/** 一共收回多少 = 报销 + 收入记录 */
 	recovered: number;

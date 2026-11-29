@@ -344,11 +344,11 @@ export class EntryModal extends Modal {
 		/* 分次：网球班、房租、年卡这种「一次付掉、按次摊」的 */
 		if (this.kind === "expense") c.appendChild(this.buildSpreadBlock());
 
-		/* 顺手勾一下的几个记号：大物 / 糟糕的支出 / 好运多多 */
+		/* 顺手勾一下的几个记号：大件 / 糟糕的支出 / 好运多多 */
 		const checkRow = el("div", { cls: "lg-check-row" });
 		if (this.kind === "expense") {
 			checkRow.appendChild(
-				this.buildCheckChip("🧰", "大物", this.wantService, "收编为耐用品，按天/按次摊本钱", (v) => (this.wantService = v))
+				this.buildCheckChip("🧰", "大件", this.wantService, "收编为耐用品，按天/按次摊本钱", (v) => (this.wantService = v))
 			);
 			checkRow.appendChild(
 				this.buildCheckChip(
@@ -580,15 +580,20 @@ export class EntryModal extends Modal {
 		const catBlock = el("div", { cls: "lg-field lg-field-block" });
 		const catHead = el("div", { cls: "lg-field-head" });
 		catHead.appendChild(el("label", { cls: "lg-field-label", text: this.kind === "expense" ? t("支出分类") : t("收入分类") }));
-		// 组右侧的铅笔：这一组的管理入口。**不再走「打开设置 + 关掉弹窗」** ——
+		// 组右侧的「管理」：这一组分类的唯一明确入口。**不再走「打开设置 + 关掉弹窗」** ——
 		// 那样会把填了一半的金额、多项表格整个丢掉。这里是同层浮层，回来接着填。
 		catHead.appendChild(
-			iconBtn("pencil", "管理这一组分类：改名、颜色、图标、排序、归档、合并", () => this.openCategoryManager(), "lg-group-edit")
+			el("button", {
+				cls: "lg-group-manage",
+				attr: { type: "button", title: "改名、颜色、图标、排序、停用、并入其他分类" },
+				text: "管理",
+				on: { click: () => this.openCategoryManager() }
+			})
 		);
 		catBlock.appendChild(catHead);
 
 		const grid = el("div", { cls: "lg-cat-grid" });
-		// 归档的分类平时不出现在记账弹窗里；但这条记录本来就在那一类时得露出来，
+		// 停用的分类平时不出现在记账弹窗里；但这条记录本来就在那一类时得露出来，
 		// 否则打开一条老记录会看见「一个都没选中」，像是分类丢了
 		const list = this.plugin.store
 			.categoriesOf(this.kind, true)
@@ -616,7 +621,7 @@ export class EntryModal extends Modal {
 			});
 			chip.appendChild(el("span", { cls: "lg-cat-emoji", text: cat.icon || "•" }));
 			chip.appendChild(el("span", { cls: "lg-cat-name", text: cat.name }));
-			chip.setAttribute("title", `${cat.name}${cat.archived ? "（已归档）" : ""} · 双击编辑 · 右键换图标`);
+			chip.setAttribute("title", `${cat.name}${cat.archived ? "（已停用）" : ""} · 选它记账；改名或换色点上面「管理」`);
 			chip.addEventListener("dblclick", (ev) => {
 				ev.preventDefault();
 				ev.stopPropagation();
@@ -671,7 +676,7 @@ export class EntryModal extends Modal {
 		new CategoryManagerModal(this.app, this.plugin, {
 			kind: this.kind,
 			focusId,
-			// 关掉浮层之后把芯片重画一遍：改名、换色、归档、排序都在那边改的
+			// 关掉浮层之后把芯片重画一遍：改名、换色、停用、排序都在那边改的
 			onChange: () => this.renderForm()
 		}).open();
 	}
@@ -1549,7 +1554,7 @@ export class EntryModal extends Modal {
 					this.temp = false;
 					this.sub = o.v;
 				}
-				// 会出掉要顺手把「大物」摘掉，勾选框状态也得跟着变 —— 直接重绘最省事
+				// 会出掉要顺手把「大件」摘掉，勾选框状态也得跟着变 —— 直接重绘最省事
 				if (o.v === "temp" && this.wantService) this.renderForm();
 				else paint();
 			});
@@ -1805,7 +1810,7 @@ export class EntryModal extends Modal {
 		if (raw && /[+\-*/]/.test(raw) && value !== null) parts.push(`= ${fmtMoney(value, this.plugin.store.data.settings.currency)}`);
 		const cat = this.plugin.store.category(this.categoryId);
 		if (cat) {
-			// 分类本身会解释「这笔钱进不进池子」—— 标了兼职的分类，记完就能抵超支
+			// 分类本身会解释「这笔钱进不计入总额」—— 标了兼职的分类，记完就能抵超支
 			parts.push(cat.kind === "income" && cat.extra ? `${cat.name}（算进预算池）` : cat.name);
 		}
 		if (this.savedHint) parts.push(this.savedHint);
@@ -1903,9 +1908,9 @@ export class EntryModal extends Modal {
 			custom: this.custom
 		});
 		if (this.kind === "expense") {
-			// 分次记录也能当大物：它自己就知道「一共 16 次」，收编后直接按次计价（网球班就是这种情况）。
-			// 以前这里写了 !this.spreadOn 才收编，结果勾了「大物」的分次记录反而被 removeService 掉，
-			// 表现就是「网球怎么都加不进大物」。
+			// 分次记录也能当大件：它自己就知道「一共 16 次」，收编后直接按次计价（网球班就是这种情况）。
+			// 以前这里写了 !this.spreadOn 才收编，结果勾了「大件」的分次记录反而被 removeService 掉，
+			// 表现就是「网球怎么都加不进大件」。
 			if (this.wantService) this.plugin.store.addServices([saved.id]);
 			else this.plugin.store.removeService(saved.id);
 		}

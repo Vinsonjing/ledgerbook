@@ -12,12 +12,12 @@ const FREQ_LABEL: Record<SpreadFreq, string> = {
 };
 
 /**
- * 把已经拆开的一堆记录合并成一笔「分次」。
+ * 把已经拆开的一堆记录并入成一笔「分次」。
  *
  * 典型场景：网球班 2600 分 16 次，当初一条一条记成 160，
  * 现在想把它当成一整笔看（顶部「糟糕的支出」里就是 2560，而不是 160）。
  *
- * 合并只做两件事：金额改成合计、日期改成第一次，其余记录删掉。
+ * 并入只做两件事：金额改成合计、日期改成第一次，其余记录删掉。
  * 之后日历仍按次出现、月度统计仍按月摊 —— 账面感觉几乎没变，只是「笔」变回一笔。
  */
 export class MergeSpreadModal extends Modal {
@@ -50,7 +50,7 @@ export class MergeSpreadModal extends Modal {
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal");
 		this.modalEl.addClass("lg-modal-merge");
-		this.titleEl.setText("合并成一笔分次支出");
+		this.titleEl.setText("并入成一笔分次支出");
 		this.render();
 	}
 
@@ -168,7 +168,7 @@ export class MergeSpreadModal extends Modal {
 		cancel.addEventListener("click", () => this.close());
 		footer.appendChild(cancel);
 		footer.appendChild(el("div", { cls: "lg-spacer" }));
-		const ok = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "合并成一笔" });
+		const ok = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "并入成一笔" });
 		ok.addEventListener("click", () => {
 			const n = this.count();
 			const total = evalAmount(this.totalRaw);
@@ -185,10 +185,10 @@ export class MergeSpreadModal extends Modal {
 				{ count: n, freq: this.freq, from: this.from, total }
 			);
 			if (!made) {
-				new Notice("合并失败：需要至少 2 笔支出");
+				new Notice("并入失败：需要至少 2 笔支出");
 				return;
 			}
-			new Notice(`已合并成一笔，分 ${n} 次`);
+			new Notice(`已并入成一笔，分 ${n} 次`);
 			this.onDone?.();
 			this.close();
 		});

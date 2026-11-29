@@ -18,7 +18,7 @@ interface Draft {
 	note: string;
 	/** 这个月已经花了多少（摊完的），只用来判断超没超、算差额 */
 	expense: number;
-	/** 这个月「兼职」类收入的合计：算池子余额时补进来，抵掉超支 */
+	/** 这个月「兼职」类收入的合计：算总额余额时补进来，抵掉超支 */
 	extra: number;
 	/** 留空时回落到这个数（设置里的默认预算） */
 	fallback: number;
@@ -195,7 +195,7 @@ export class BudgetTableModal extends Modal {
 		this.refs.clear();
 		clear(this.body);
 
-		// 每个月的「已花」由池子一次算完，别再逐月 monthAgg（12 次全表扫描）
+		// 每个月的「已花」由总额一次算完，别再逐月 monthAgg（12 次全表扫描）
 		for (const row of budgetPool(data, this.year).rows) {
 			const key = row.key;
 			const had = typeof data.budgets[key] === "number" ? data.budgets[key] : 0;
@@ -322,7 +322,7 @@ export class BudgetTableModal extends Modal {
 		const refs = this.refs.get(d.key);
 		if (!refs) return;
 		const budget = this.effective(d);
-		// 差额还是纯支出：兼职收入不改变「这个月花超了没有」，只在池子里抵
+		// 差额还是纯支出：兼职收入不改变「这个月花超了没有」，只在总额里抵
 		const over = !d.skip && budget > 0 && d.expense > budget;
 		const diff = budget > 0 ? budget - d.expense : 0;
 
@@ -332,12 +332,12 @@ export class BudgetTableModal extends Modal {
 
 		// 跳过结算的月份不写差额：写了「+2,500」会让人以为这钱还真省下了
 		refs.diff.setText(d.skip ? "不计入" : budget > 0 ? (diff >= 0 ? `+${fmtMoney(diff, this.cur(), this.dec())}` : `−${fmtMoney(-diff, this.cur(), this.dec())}`) : "—");
-		// 池子里掺了兼职收入，得能查账：不然「已花 4000、预算 3500、结余 4300」会像算错
+		// 总额里掺了兼职收入，得能查账：不然「已花 4000、预算 3500、结余 4300」会像算错
 		refs.diff.setAttribute(
 			"title",
 			budget > 0
 				? `预算 ${fmtMoney(budget, this.cur(), this.dec())} − 支出 ${fmtMoney(d.expense, this.cur(), this.dec())}${
-						d.extra > 0 ? `；另有兼职收入 ${fmtMoney(d.extra, this.cur(), this.dec())}，会补进年度池子` : ""
+						d.extra > 0 ? `；另有兼职收入 ${fmtMoney(d.extra, this.cur(), this.dec())}，会补进年度总额` : ""
 					}`
 				: ""
 		);
@@ -373,7 +373,7 @@ export class BudgetTableModal extends Modal {
 				skipped++;
 				continue;
 			}
-			// 兼职收入不看这个月有没有设预算：钱已经进兜了，池子就得认（和 budgetPool 一个口径）
+			// 兼职收入不看这个月有没有设预算：钱已经进兜了，总额就得认（和 budgetPool 一个口径）
 			if (d.key <= nowKey) extra += d.extra;
 			const b = this.effective(d);
 			if (b <= 0) continue;

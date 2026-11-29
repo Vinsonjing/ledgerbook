@@ -449,7 +449,7 @@ export class GoodsModal extends Modal {
 		head.appendChild(
 			iconBtn(
 				"pencil",
-				"管理物品分类：改名、颜色、图标、单位、排序、归档",
+				"管理物品分类：改名、颜色、图标、单位、排序、停用",
 				() =>
 					new CategoryManagerModal(this.app, this.plugin, {
 						goods: true,
@@ -481,7 +481,7 @@ export class GoodsModal extends Modal {
 		// 「未分类」永远在第一个：分类是可选的，别逼人二选一
 		this.catChip("", "•", "未分类", "#9AA0A6", !this.categoryId);
 
-		// 归档的分类只在「这条记录本来就在那一类」时露出来，否则选不回自己
+		// 停用的分类只在「这条记录本来就在那一类」时露出来，否则选不回自己
 		const cats = this.plugin.store.goodsCategoriesOf(true).filter((c) => !c.archived || c.id === this.categoryId);
 		for (const cat of cats) this.catChip(cat.id, cat.icon || "•", cat.name, cat.color, this.categoryId === cat.id, cat);
 
@@ -508,7 +508,7 @@ export class GoodsModal extends Modal {
 			this.paintCalc();
 		});
 		if (cat) {
-			chip.setAttribute("title", `${cat.name}${cat.unit ? ` · 按${cat.unit}` : ""}${cat.archived ? "（已归档）" : ""} · 双击编辑 · 右键换图标`);
+			chip.setAttribute("title", `${cat.name}${cat.unit ? ` · 按${cat.unit}` : ""}${cat.archived ? "（已停用）" : ""} · 选它记账；改名或换色点「管理物品分类」`);
 			chip.addEventListener("dblclick", (ev) => {
 				ev.preventDefault();
 				ev.stopPropagation();

@@ -13,7 +13,7 @@ interface Row {
 	amount: string;
 	/** 这次新加的：名称可以改，存下来就是一个新账户 */
 	isNew?: boolean;
-	/** 老账户后来归档了：这次仍然摆出来，好让历史能改 */
+	/** 老账户后来停用了：这次仍然摆出来，好让历史能改 */
 	archived?: boolean;
 }
 
@@ -62,7 +62,7 @@ export class SavingModal extends Modal {
 		this.rows = [];
 		for (const a of store.data.accounts) {
 			const line = snap?.lines.find((l) => l.accountId === a.id);
-			// 归档的账户：新建时不问，编辑时只要这次有数就摆出来
+			// 停用的账户：新建时不问，编辑时只要这次有数就摆出来
 			if (a.archived && !line) continue;
 			const amount = snap ? (line ? String(line.amount) : "") : prevLine(a.id);
 			this.rows.push({
@@ -282,7 +282,7 @@ export class SavingModal extends Modal {
 				this.rowEls[i] = { ...(this.rowEls[i] || {}), name };
 			} else {
 				nameWrap.appendChild(el("span", { cls: "lg-sav-name", text: row.name }));
-				if (row.archived) nameWrap.appendChild(el("span", { cls: "lg-sav-tag", text: "已归档" }));
+				if (row.archived) nameWrap.appendChild(el("span", { cls: "lg-sav-tag", text: "已停用" }));
 			}
 
 			const amount = el("input", {
@@ -455,7 +455,7 @@ function parseAmount(raw: string): number | null {
 }
 
 /**
- * 账户管理：加、改名、改图标、在「卡里 / 投资」之间换、归档、删除。
+ * 账户管理：加、改名、改图标、在「卡里 / 投资」之间换、停用、删除。
  *
  * 账户是**所有快照共用**的一份清单 —— 改名会作用到历史快照（它只存 id 和金额），
  * 这正是想要的：把「中行」改成「招行」不该让去年的曲线断掉。
@@ -551,7 +551,7 @@ export class AccountsModal extends Modal {
 		const arch = el("button", {
 			cls: "lg-link-btn lg-acc-arch",
 			attr: { type: "button" },
-			text: a.archived ? "恢复" : "归档"
+			text: a.archived ? "恢复" : "停用"
 		});
 		arch.setAttribute("title", a.archived ? "以后又要在快照里填它" : "以后新快照不再问它，历史那几次的数照旧算");
 		arch.addEventListener("click", () => {

@@ -86,7 +86,7 @@ export default class FinanceLedgerPlugin extends Plugin {
 		this.addCommand({ id: "open-ledger", name: t("打开财务账本"), callback: () => void this.activateView(VIEW_TYPE_MONTH) });
 		this.addCommand({ id: "open-year", name: t("打开年度汇总"), callback: () => void this.activateView(VIEW_TYPE_YEAR) });
 		this.addCommand({ id: "open-list", name: t("打开明细（筛选 / 批量修改）"), callback: () => void this.activateView(VIEW_TYPE_LIST) });
-		this.addCommand({ id: "open-service", name: t("打开大物（服役中的耐用品）"), callback: () => void this.activateView(VIEW_TYPE_SERVICE) });
+		this.addCommand({ id: "open-service", name: t("打开大件（服役中的耐用品）"), callback: () => void this.activateView(VIEW_TYPE_SERVICE) });
 		this.addCommand({ id: "open-saving", name: t("打开储蓄（每月抄一次余额）"), callback: () => void this.activateView(VIEW_TYPE_SAVING) });
 		this.addCommand({ id: "open-goods", name: t("打开物品（比单价）"), callback: () => void this.activateView(VIEW_TYPE_GOODS) });
 		this.addCommand({ id: "open-trip", name: t("打开出差报销单（总览）"), callback: () => void this.activateView(VIEW_TYPE_TRIP) });
@@ -121,7 +121,7 @@ export default class FinanceLedgerPlugin extends Plugin {
 			})
 		);
 
-		// 训练日志改了打卡，账本的大物单价要跟着变。
+		// 训练日志改了打卡，账本的大件单价要跟着变。
 		// 插件改名后叫「生活日志」，新旧事件名都听 —— 旧版生活日志发 fit-log:changed，新版两个都发
 		const ws = this.app.workspace as unknown as { on(name: string, cb: () => void): import("obsidian").EventRef };
 		for (const evt of ["life-log:changed", "fit-log:changed"]) {
@@ -157,7 +157,7 @@ export default class FinanceLedgerPlugin extends Plugin {
 	/**
 	 * 只读地接上「生活日志」（原训练日志）的打卡。
 	 *
-	 * 大物按「活跃天」算均价，分母得是真实练过的天数 —— 那个数现在住在 life-log 里。
+	 * 大件按「活跃天」算均价，分母得是真实练过的天数 —— 那个数现在住在 life-log 里。
 	 * 没装、或者用户还没迁移，就继续用账本文件里那份老记录，历史不会因为搬家消失。
 	 */
 	private syncWorkouts(): void {
@@ -272,13 +272,13 @@ export default class FinanceLedgerPlugin extends Plugin {
 		new SearchModal(this.app, this).open();
 	}
 
-	/** 新建 / 编辑一件事。事项只引用记录，自己不存支出和日期 */
+	/** 新建 / 编辑一件事。项目只引用记录，自己不存支出和日期 */
 	openProject(project?: Project): void {
 		new ProjectModal(this.app, this, project).open();
 	}
 
 	/**
-	 * 一条记录「归到事项」的入口：还没有任何事项时直接去新建，
+	 * 一条记录「归到项目」的入口：还没有任何项目时直接去新建，
 	 * 否则先让他挑一件已有的事 —— 大多数人是从记录这边开始归的。
 	 */
 	openProjectPicker(entry: Entry): void {

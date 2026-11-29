@@ -11,10 +11,10 @@ const BASIS_OPTIONS: { key: ServiceBasis; title: string; desc: string }[] = [
 ];
 
 /**
- * 大物的计价设置。
+ * 大件的计价设置。
  *
  * 这里最要紧的是「使用区间」：它决定分母什么时候停止增长。
- * 老账本里的大物是「买了就一直在摊」，如果某件东西其实早就搁置了，
+ * 老账本里的大件是「买了就一直在摊」，如果某件东西其实早就搁置了，
  * 把最后一段的结束日填成搁置那天，均价立刻回到真实的水平。
  */
 export class ServiceConfigModal extends Modal {
@@ -38,7 +38,7 @@ export class ServiceConfigModal extends Modal {
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal");
 		this.modalEl.addClass("lg-modal-service");
-		this.titleEl.setText(`设置 · ${this.row.entry.note || "大物"}`);
+		this.titleEl.setText(`设置 · ${this.row.entry.note || "大件"}`);
 		this.render();
 	}
 
@@ -148,7 +148,7 @@ export class ServiceConfigModal extends Modal {
 		two.appendChild(soldRow);
 		c.appendChild(two);
 
-		/* 额外支出：配件、维修、加装 —— 从账本里挑，合并进净成本 */
+		/* 额外支出：配件、维修、加装 —— 从账本里挑，并入进净成本 */
 		c.appendChild(el("div", { cls: "lg-cfg-label", text: "额外支出（配件 / 维修 / 加装）" }));
 		const extraList = el("div", { cls: "lg-extra-list" });
 		this.extras.forEach((id, i) => {

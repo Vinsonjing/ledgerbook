@@ -1,3 +1,4 @@
+import { resolveUiLang } from "./i18n";
 import type { Account, Activity, Category, Habit, LedgerData, LedgerSettings } from "./types";
 
 export const EXPENSE_CATEGORIES: Omit<Category, "kind">[] = [
@@ -99,8 +100,8 @@ export const DEFAULT_SETTINGS: LedgerSettings = {
  * 用户点开账本.md 会把 Obsidian 卡死。升版本号可以让插件在下次启动时
  * 自动备份 + 重写成紧凑格式。
  *
- * 5 = 大物换成「计价基准 + 使用区间」的新结构，并新增运动打卡、习惯、日签。
- * 老的大物只有 {entryId, retiredAt}，升级时补成日历天基准，语义不变。
+ * 5 = 大件换成「计价基准 + 使用区间」的新结构，并新增运动打卡、习惯、日签。
+ * 老的大件只有 {entryId, retiredAt}，升级时补成日历天基准，语义不变。
  *
  * 6 = 新增「储蓄快照」和「放钱的地方」。老账本没有这两层，
  * 升级时建一份默认账户，快照留空 —— 不会凭空多出余额。
@@ -114,7 +115,7 @@ export const DEFAULT_SETTINGS: LedgerSettings = {
  * 10 = 单位挪到物品分类上（猫粮按 g、水乳按 ml）。老账本升级时按每一类最近一次
  * 记过的单位补上，记录本身的单位原样留着 —— 历史单价不会因为升级就变。
  *
- * 11 = 新增「事项」：跨天的几笔支出归成一件事，报销记在事项上而不是记一笔收入。
+ * 11 = 新增「项目」：跨天的几笔支出归成一件事，报销记在项目上而不是记一笔收入。
  * 老账本没有这一层，读进来是空表。
  *
  * 12 = 新增「出差报销单」：一张单子里有多段行程、垫付的交通住宿、到账的收入。
@@ -123,29 +124,86 @@ export const DEFAULT_SETTINGS: LedgerSettings = {
  */
 export const DATA_VERSION = 13;
 
+/**
+ * 新装用户看到的默认名字。英文界面下给英文，中文界面原样 ——
+ * 只是「初始值」，已有账本里的名字是用户数据，一律不动。
+ */
+const DEFAULT_NAME_EN: Record<string, string> = {
+	餐饮: "Food",
+	交通: "Transport",
+	购物: "Shopping",
+	日用: "Daily",
+	住房: "Housing",
+	娱乐: "Fun",
+	医疗: "Health",
+	学习: "Learning",
+	人情: "Gifts",
+	旅行: "Travel",
+	通讯: "Phone",
+	其他: "Other",
+	工资: "Salary",
+	奖金: "Bonus",
+	理财: "Investing",
+	兼职: "Side job",
+	红包: "Red packet",
+	其他收入: "Other income",
+	喝够水: "Drink water",
+	早点睡: "Sleep early",
+	看书: "Read",
+	力量训练: "Weights",
+	哑铃课: "Dumbbells",
+	器械: "Machines",
+	核心: "Core",
+	爬坡: "Incline walk",
+	游泳: "Swim",
+	跑步: "Run",
+	单车: "Cycle",
+	网球: "Tennis",
+	羽毛球: "Badminton",
+	篮球: "Basketball",
+	散步: "Walk",
+	瑜伽: "Yoga",
+	中行: "BOC",
+	支付宝: "Alipay",
+	天猫: "Tmall",
+	黄金基金: "Gold fund",
+	支付宝积存: "Alipay gold",
+	京东积存金: "JD gold",
+	基金: "Funds"
+};
+
+function nameForDefault(name: string): string {
+	return resolveUiLang() === "en" ? DEFAULT_NAME_EN[name] ?? name : name;
+}
+
+/** 复制一份并把 name 换成当前界面语言的默认名 */
+function localizeDefaults<T extends { name: string }>(list: T[]): T[] {
+	return list.map((x) => ({ ...x, name: nameForDefault(x.name) }));
+}
+
 export function createDefaultData(): LedgerData {
 	return {
 		version: DATA_VERSION,
 		entries: [],
-		categories: [
+		categories: localizeDefaults([
 			...EXPENSE_CATEGORIES.map((c) => ({ ...c, kind: "expense" as const })),
 			...INCOME_CATEGORIES.map((c) => ({ ...c, kind: "income" as const }))
-		],
+		]),
 		budgets: {},
 		budgetNotes: {},
 		budgetSkip: {},
 		services: [],
 		projects: [],
 		trips: [],
-		activities: DEFAULT_ACTIVITIES.map((a) => ({ ...a })),
+		activities: localizeDefaults(DEFAULT_ACTIVITIES),
 		workouts: [],
 		attributableEntryIds: [],
 		cards: [],
-		accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a, createdAt: Date.now() })),
+		accounts: DEFAULT_ACCOUNTS.map((a) => ({ ...a, name: nameForDefault(a.name), createdAt: Date.now() })),
 		savings: [],
 		goods: [],
 		goodsCategories: [],
-		habits: DEFAULT_HABITS.map((h) => ({ ...h })),
+		habits: localizeDefaults(DEFAULT_HABITS),
 		habitLogs: [],
 		daily: [],
 		customFields: [],

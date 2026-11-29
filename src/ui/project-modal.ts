@@ -9,8 +9,8 @@ import { ConfirmModal } from "./modals";
 /**
  * 新建 / 编辑一件事。
  *
- * 事项自己不存支出：成员是账本里的记录，合计按净额现算。
- * 报销填在事项上 —— 那是这件事的成本降了，不是这个月多赚了，
+ * 项目自己不存支出：成员是账本里的记录，合计按净额现算。
+ * 报销填在项目上 —— 那是这件事的成本降了，不是这个月多赚了，
  * 所以不进收入统计，也不用为了它单独记一笔。
  */
 export class ProjectModal extends Modal {
@@ -40,7 +40,7 @@ export class ProjectModal extends Modal {
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal");
 		this.modalEl.addClass("lg-modal-project");
-		this.titleEl.setText(this.project ? `事项 · ${this.project.name}` : "新建事项");
+		this.titleEl.setText(this.project ? `项目 · ${this.project.name}` : "新建项目");
 		this.render();
 	}
 
@@ -131,16 +131,16 @@ export class ProjectModal extends Modal {
 		/* footer */
 		const footer = el("div", { cls: "lg-modal-footer" });
 		if (this.project) {
-			const del = el("button", { cls: "lg-btn lg-btn-danger", attr: { type: "button" }, text: "删除事项" });
+			const del = el("button", { cls: "lg-btn lg-btn-danger", attr: { type: "button" }, text: "删除项目" });
 			del.addEventListener("click", () => {
 				new ConfirmModal(this.app, {
-					title: "删除这个事项？",
-					message: `「${this.project?.name || "这个事项"}」会被删掉，里面的记录**不会**跟着删，只是不再归在一起。报销金额也会一起没。`,
+					title: "删除这个项目？",
+					message: `「${this.project?.name || "这个项目"}」会被删掉，里面的记录**不会**跟着删，只是不再归在一起。报销金额也会一起没。`,
 					confirmText: "删除",
 					danger: true,
 					onConfirm: () => {
 						if (this.project) this.plugin.store.deleteProject(this.project.id);
-						new Notice("已删除事项");
+						new Notice("已删除项目");
 						this.onDone?.();
 						this.close();
 					}
@@ -182,7 +182,7 @@ export class ProjectModal extends Modal {
 					text: (e.kind === "income" ? "+" : "−") + fmtMoney(e.kind === "income" ? e.amount : netOf(e), cur, dec)
 				})
 			);
-			const rm = el("button", { cls: "lg-link-btn", attr: { type: "button", title: "移出这个事项（记录本身不删）" }, text: "移出" });
+			const rm = el("button", { cls: "lg-link-btn", attr: { type: "button", title: "移出这个项目（记录本身不删）" }, text: "移出" });
 			rm.addEventListener("click", () => {
 				this.entryIds = this.entryIds.filter((id) => id !== e.id);
 				this.paintMembers(cur, dec);
@@ -233,15 +233,15 @@ export class ProjectModal extends Modal {
 			: this.plugin.store.addProject(patch);
 		if (!project) return;
 		this.plugin.store.setProjectEntries(project.id, this.entryIds);
-		new Notice(this.project ? "已保存事项" : `已归到「${project.name}」`);
+		new Notice(this.project ? "已保存项目" : `已归到「${project.name}」`);
 		this.onDone?.();
 		this.close();
 	}
 }
 
 /**
- * 右键「归到事项」之后的那一步：挑一件已有的事，或者新建。
- * 这条记录已经在某个事项里的话，先把它标出来，再给一条「移出」的路。
+ * 右键「归到项目」之后的那一步：挑一件已有的事，或者新建。
+ * 这条记录已经在某个项目里的话，先把它标出来，再给一条「移出」的路。
  */
 export class ProjectPickerModal extends Modal {
 	constructor(
@@ -256,7 +256,7 @@ export class ProjectPickerModal extends Modal {
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal");
 		this.modalEl.addClass("lg-modal-project-pick");
-		this.titleEl.setText(`归到事项 · ${this.entry.note || "这笔"}`);
+		this.titleEl.setText(`归到项目 · ${this.entry.note || "这笔"}`);
 		this.render();
 	}
 
@@ -275,11 +275,11 @@ export class ProjectPickerModal extends Modal {
 		c.appendChild(
 			el("div", {
 				cls: "lg-field-note is-block",
-				text: "一笔记录只归一个事项。挑一件已有的事，它就从原来的地方挪过来。"
+				text: "一笔记录只归一个项目。挑一件已有的事，它就从原来的地方挪过来。"
 			})
 		);
 
-		const create = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "+ 新建一个事项" });
+		const create = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "+ 新建一个项目" });
 		create.addEventListener("click", () => {
 			this.close();
 			new ProjectModal(this.app, this.plugin, undefined, this.entry, this.onDone).open();
@@ -289,7 +289,7 @@ export class ProjectPickerModal extends Modal {
 		const list = el("div", { cls: "lg-pick-list" });
 		c.appendChild(list);
 		if (!rows.length) {
-			list.appendChild(el("div", { cls: "lg-field-note is-block", text: "还没有事项。上面新建一个，这笔就归进去了。" }));
+			list.appendChild(el("div", { cls: "lg-field-note is-block", text: "还没有项目。上面新建一个，这笔就归进去了。" }));
 			return;
 		}
 		rows.forEach((r) => {
@@ -313,10 +313,10 @@ export class ProjectPickerModal extends Modal {
 		});
 
 		if (current) {
-			const out = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "移出事项" });
+			const out = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "移出项目" });
 			out.addEventListener("click", () => {
 				this.plugin.store.removeFromProject(this.entry.id);
-				new Notice("已移出事项");
+				new Notice("已移出项目");
 				this.onDone?.();
 				this.close();
 			});

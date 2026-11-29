@@ -12,7 +12,7 @@ export const EN: Record<string, string> = {
 	"打开财务账本": "Open Ledgerbook",
 	"打开年度汇总": "Open yearly summary",
 	"打开明细（筛选 / 批量修改）": "Open details (filter / bulk edit)",
-	"打开大物（服役中的耐用品）": "Open durable items",
+	"打开大件（服役中的耐用品）": "Open durable items",
 	"打开储蓄（每月抄一次余额）": "Open savings (monthly balance)",
 	"打开物品（比单价）": "Open goods (unit price)",
 	"打开出差报销单（总览）": "Open trip reimbursements",
@@ -26,7 +26,7 @@ export const EN: Record<string, string> = {
 
 	// ---- 首页卡片 ----
 	"年度目标": "Yearly goal",
-	"大物": "Durable items",
+	"大件": "Durable items",
 	"糟糕的支出": "Bad spending",
 	"好运多多": "Lucky money",
 	"卡片标题": "Card title",
@@ -39,7 +39,7 @@ export const EN: Record<string, string> = {
 	// ---- 记账弹窗 ----
 	"支出分类": "Expense category",
 	"收入分类": "Income category",
-	"管理这一组分类：改名、颜色、图标、排序、归档、合并": "Manage this group: rename, color, icon, order, archive, merge",
+	"管理这一组分类：改名、颜色、图标、排序、停用、并入": "Manage this group: rename, color, icon, order, archive, merge",
 	"备注": "Note",
 	"可以空着。写点细节：和谁、在哪、为什么": "Optional. Add detail: with whom, where, why",
 	"自定义属性": "Custom fields",
@@ -64,9 +64,9 @@ export const EN: Record<string, string> = {
 	"取消": "Cancel",
 	"上移": "Move up",
 	"下移": "Move down",
-	"归档": "Archive",
-	"取消归档": "Unarchive",
-	"合并": "Merge",
+	"停用": "Archive",
+	"恢复启用": "Unarchive",
+	"并入": "Merge",
 	"已经有叫「{name}」的分类了": "A category named “{name}” already exists",
 	"已经有叫「{name}」的分类了，直接用那个就行": "“{name}” already exists — using that one",
 
@@ -81,7 +81,7 @@ export const EN: Record<string, string> = {
 	"界面语言": "Interface language",
 	"跟随 Obsidian": "Follow Obsidian",
 	"界面语言。跟随 Obsidian 走；英文目前只翻了外壳、首页卡片和记账表单。": "Interface language. “Follow Obsidian” tracks the app language; English currently covers the shell, cards, and the entry form.",
-	"记账时点「支出分类」右边的铅笔就能改名、换色、归档；这里适合批量收拾和调整顺序。": "Use the pencil next to a category while recording to rename, recolor or archive it. This page is for bulk cleanup and reordering.",
-	"「算进池子」在这里改 —— 勾上之后，这类收入会拿去抵当月超支。": "“Counts toward the pool” lives here: income flagged this way offsets this month's overspending.",
+	"记账时点「支出分类」右边的铅笔就能改名、换色、停用；这里适合批量收拾和调整顺序。": "Use the pencil next to a category while recording to rename, recolor or archive it. This page is for bulk cleanup and reordering.",
+	"「计入总额」在这里改 —— 勾上之后，这类收入会拿去抵当月超支。": "“Counts toward the pool” lives here: income flagged this way offsets this month's overspending.",
 	"单位决定物品页怎么比价：同类同单位才比得了。": "The unit decides how goods are compared: only the same category and unit are comparable."
 };

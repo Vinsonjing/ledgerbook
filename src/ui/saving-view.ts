@@ -58,7 +58,7 @@ export class SavingView extends ItemView {
 		const dec = data.settings.decimal;
 		const s = savingSummary(data);
 
-		const accountsBtn = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button", title: "加账户、改名、归档" }, text: "账户" });
+		const accountsBtn = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button", title: "加账户、改名、停用" }, text: "账户" });
 		accountsBtn.addEventListener("click", () => new AccountsModal(this.app, this.plugin).open());
 
 		c.appendChild(

@@ -7,10 +7,10 @@ import { clear, el } from "./dom";
 /**
  * 「可归属的支出」的范围。
  *
- * 训练打卡的归属不直接铺开成全部大物 —— 大物可能有几十上百件，跟健身没关系的（熨斗、耳机）
- * 混在里面只是噪音。所以先在这里圈一个池子，打卡时只从池子里选。
+ * 训练打卡的归属不直接铺开成全部大件 —— 大件可能有几十上百件，跟健身没关系的（熨斗、耳机）
+ * 混在里面只是噪音。所以先在这里圈一个总额，打卡时只从总额里选。
  *
- * 池子里的东西会自动收编成大物（分次=按次，其余=按活跃天），因为能被「练一次摊一次」的，
+ * 总额里的东西会自动收编成大件（分次=按次，其余=按活跃天），因为能被「练一次摊一次」的，
  * 本来就是按次/按天用的东西；不收编的话它在账本里没有单价，归属就白归了。
  */
 export class AttributablePickerModal extends Modal {
@@ -118,7 +118,7 @@ export class AttributablePickerModal extends Modal {
 			row.appendChild(el("span", { cls: "lg-pick-name", text: e.note || cat?.name || "支出" }));
 			row.appendChild(el("span", { cls: "lg-pick-cat", text: cat?.name || "未分类" }));
 			row.appendChild(el("span", { cls: "lg-pick-amt", text: fmtMoney(e.amount, cur, dec) }));
-			if (this.plugin.store.isService(e.id)) row.appendChild(el("span", { cls: "lg-pick-tag", text: "已是大物" }));
+			if (this.plugin.store.isService(e.id)) row.appendChild(el("span", { cls: "lg-pick-tag", text: "已是大件" }));
 			list.appendChild(row);
 		}
 
@@ -144,7 +144,7 @@ export class AttributablePickerModal extends Modal {
 	private save(): void {
 		const res = this.plugin.store.setAttributable([...this.selected]);
 		const parts: string[] = [];
-		if (res.madeService.length) parts.push(`顺手收编成 ${res.madeService.length} 件大物`);
+		if (res.madeService.length) parts.push(`顺手收编成 ${res.madeService.length} 件大件`);
 		if (res.switched.length) parts.push(`${res.switched.join("、")} 改成按活跃天`);
 		new Notice(parts.length ? `已保存 · ${parts.join("，")}` : "已保存", 6000);
 		this.onDone?.();

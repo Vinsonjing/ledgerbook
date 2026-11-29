@@ -13,7 +13,7 @@ import { t } from "../i18n";
  */
 export const CARD_DEFAULTS: Record<CardKey, Required<CardLabel>> = {
 	goal: { title: "年度目标", icon: "🎯" },
-	service: { title: "大物", icon: "🧰" },
+	service: { title: "大件", icon: "🧰" },
 	bad: { title: "糟糕的支出", icon: "💸" },
 	lucky: { title: "好运多多", icon: "🍀" }
 };

@@ -8,7 +8,7 @@ import { clear, el } from "./dom";
 /**
  * 把选中的几条并成**一条**带明细的记录。
  *
- * 和「合并为分次」是两条路，别混：
+ * 和「并入为分次」是两条路，别混：
  * - 分次：一笔钱一次付掉、按次摊到日历上（网球班 16 次）。日历上还是会出现 16 次。
  * - 这里：几条零碎其实是同一件事，收进一条记录里，明细里只占一行（点开能看到每一项）。
  *
@@ -131,14 +131,14 @@ export class MergeItemsModal extends Modal {
 			if (cat.id === this.categoryId) opt.selected = true;
 			sel.appendChild(opt);
 		});
-		// 默认分类被归档 / 删掉时，至少别留一个空选中
+		// 默认分类被停用 / 删掉时，至少别留一个空选中
 		if (!sel.value && sel.options.length) sel.selectedIndex = 0;
 		this.categoryId = sel.value;
 		sel.addEventListener("change", () => {
 			this.categoryId = sel.value;
 		});
 		catField.appendChild(sel);
-		// 跨分类合并时把话说清楚：并完就只有这一个分类了（收入尤其要紧 —— 兼职分类会进预算池）
+		// 跨分类并入时把话说清楚：并完就只有这一个分类了（收入尤其要紧 —— 兼职分类会进预算池）
 		const catIds = new Set(this.entries.map((e) => e.categoryId));
 		if (catIds.size > 1) {
 			catField.appendChild(
@@ -148,9 +148,9 @@ export class MergeItemsModal extends Modal {
 		meta.appendChild(catField);
 		c.appendChild(meta);
 
-		/* 说完就丢的那些信息：说清楚，别让人合并完才发现记号没了 */
+		/* 说完就丢的那些信息：说清楚，别让人并入完才发现记号没了 */
 		const lost: string[] = [];
-		if (this.entries.some((e) => this.plugin.store.isService(e.id))) lost.push("大物收编");
+		if (this.entries.some((e) => this.plugin.store.isService(e.id))) lost.push("大件收编");
 		if (this.entries.some((e) => e.temp)) lost.push("会出掉（按实际支出并进来）");
 		if (this.entries.some((e) => e.sub)) lost.push("订阅标记");
 		if (this.entries.some((e) => e.spread)) lost.push("分次的摊法");
@@ -184,7 +184,7 @@ export class MergeItemsModal extends Modal {
 			{ note: this.note, date: this.date, categoryId: this.categoryId }
 		);
 		if (!made) {
-			new Notice("合并失败：要至少 2 笔、同一类型，而且合起来的方向不能和原来相反");
+			new Notice("并入失败：要至少 2 笔、同一类型，而且合起来的方向不能和原来相反");
 			return;
 		}
 		new Notice(`已并成一条 · ${made.items?.length || 0} 项明细`);

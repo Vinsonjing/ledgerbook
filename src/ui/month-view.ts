@@ -552,7 +552,7 @@ export class MonthView extends ItemView {
 		return card;
 	}
 
-	/** 「大物」：从账本里的支出中挑出来的耐用品，这里只看每天摊多少钱 */
+	/** 「大件」：从账本里的支出中挑出来的耐用品，这里只看每天摊多少钱 */
 	private buildWuCard(): HTMLElement {
 		const data = this.plugin.store.data;
 		const cur = data.settings.currency;

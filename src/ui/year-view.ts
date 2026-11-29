@@ -106,8 +106,8 @@ export class YearView extends ItemView {
 		const gridCard = el("div", { cls: "lg-card" });
 		const head = el("div", { cls: "lg-card-head" });
 		head.appendChild(el("h3", { text: "月度明细" }));
-		// 预算写在标题右边，但口径要跟池子一致：未到的月份、勾了「不算」的月份都不进去，
-		// 否则标题写 ¥47,000、池子只认 ¥40,000，看着像算错了
+		// 预算写在标题右边，但口径要跟总额一致：未到的月份、勾了「不算」的月份都不进去，
+		// 否则标题写 ¥47,000、总额只认 ¥40,000，看着像算错了
 		const pendingCount = pool.rows.filter((r) => r.future && !r.skip && r.budget > 0).length;
 		const budgetBits: string[] = [];
 		if (pool.setCount) budgetBits.push(`已过 ${pool.setCount} 个月 · 预算 ${fmtMoney(pool.budget, cur, dec)}`);
@@ -155,7 +155,7 @@ export class YearView extends ItemView {
 
 		const top = el("div", { cls: "lg-month-top" });
 		top.appendChild(el("span", { cls: "lg-month-name", text: `${m.month + 1}月` }));
-		// 兼职收入只用来解释池子为什么还有钱，不参与「超没超」—— 超支原因该写还是得写
+		// 兼职收入只用来解释总额为什么还有钱，不参与「超没超」—— 超支原因该写还是得写
 		const extra = row?.extra || 0;
 		if (row?.skip) top.appendChild(el("span", { cls: "lg-badge is-skip", text: "不算" }));
 		else if (m.budget > 0 && m.expense > m.budget) top.appendChild(el("span", { cls: "lg-badge is-over", text: "超预算" }));
@@ -172,7 +172,7 @@ export class YearView extends ItemView {
 			const over = m.expense > m.budget;
 			const diff = m.budget - m.expense;
 			bud.appendChild(el("span", { cls: "lg-month-budget-label", text: `预算 ${fmtMoney(m.budget, cur, dec)}` }));
-			// 兼职收入补进来才没超的月份，得把这条线写出来，否则「超 ¥800」看着像池子算错了。
+			// 兼职收入补进来才没超的月份，得把这条线写出来，否则「超 ¥800」看着像总额算错了。
 			// 紧跟预算后面，别被 margin-left:auto 的右侧数字推到一起去
 			if (extra > 0 && !row?.skip) {
 				const tag = el("span", { cls: "lg-month-extra", text: `+兼职 ${fmtMoney(extra, cur, dec)}` });

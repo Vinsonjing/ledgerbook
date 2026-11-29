@@ -29,7 +29,7 @@ export function openEntryMenu(plugin: FinanceLedgerPlugin, entry: Entry, x: numb
 		{ label: "编辑这一笔", onClick: () => plugin.openEntry({ entry }) },
 		{
 			// 拔牙、装修这种一趟趟花钱的事：一笔一笔归进去，看的是整件事的净支出
-			label: project ? `事项：${project.name}` : "归到事项…",
+			label: project ? `项目：${project.name}` : "归到项目…",
 			hint: project ? "改归属" : "一串支出放一起",
 			onClick: () => plugin.openProjectPicker(entry)
 		},

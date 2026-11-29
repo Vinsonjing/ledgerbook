@@ -32,7 +32,7 @@ export class ServiceView extends ItemView {
 	}
 
 	getDisplayText(): string {
-		return "大物";
+		return "大件";
 	}
 
 	getIcon(): string {
@@ -106,7 +106,7 @@ export class ServiceView extends ItemView {
 			this.render();
 		});
 
-		// 大物不是并列的一页，没有页签可以点回去，所以这里给个返回按钮
+		// 大件不是并列的一页，没有页签可以点回去，所以这里给个返回按钮
 		const back = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: "← 月历" });
 		back.addEventListener("click", () => void this.plugin.switchView(this.leaf, VIEW_TYPE_MONTH));
 
@@ -167,7 +167,7 @@ export class ServiceView extends ItemView {
 			page.appendChild(
 				el("div", {
 					cls: "lg-empty-desc",
-					text: this.filter === "retired" ? "还没有结束的大物" : this.filter === "idle" ? "没有看起来闲置的东西 —— 都还在用" : "没有符合条件的记录"
+					text: this.filter === "retired" ? "还没有结束的大件" : this.filter === "idle" ? "没有看起来闲置的东西 —— 都还在用" : "没有符合条件的记录"
 				})
 			);
 		} else {
@@ -189,13 +189,13 @@ export class ServiceView extends ItemView {
 	private buildEmpty(): HTMLElement {
 		const box = el("div", { cls: "lg-empty-state" });
 		box.appendChild(el("div", { cls: "lg-empty-emoji", text: "🧰" }));
-		box.appendChild(el("h3", { text: "还没有大物" }));
+		box.appendChild(el("h3", { text: "还没有大件" }));
 		box.appendChild(
 			el("p", {
 				text: "把「一次买、天天用」的支出收编进来——手机、耳机、投影仪、球拍。\n不另存价格和日期，直接勾选已有的支出记录。"
 			})
 		);
-		const btn = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "挑几个大物" });
+		const btn = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "挑几个大件" });
 		btn.addEventListener("click", () => this.openPicker());
 		box.appendChild(btn);
 		return box;
@@ -351,7 +351,7 @@ export class ServiceView extends ItemView {
 		remove.addEventListener("click", (ev) => {
 			ev.stopPropagation();
 			this.plugin.store.removeService(r.entry.id);
-			new Notice("已移出大物（支出记录还在）");
+			new Notice("已移出大件（支出记录还在）");
 		});
 		actions.appendChild(remove);
 		card.appendChild(actions);

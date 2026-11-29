@@ -60,7 +60,7 @@ export class TrainView extends ItemView {
 			el("div", {
 				cls: "lg-moved-meta",
 				text: legacy
-					? `账本里还有 ${legacy} 条旧打卡记录，只读：大物「按活跃天」的分母还在用它们。`
+					? `账本里还有 ${legacy} 条旧打卡记录，只读：大件「按活跃天」的分母还在用它们。`
 					: "这本账里没有旧打卡记录。"
 			})
 		);
@@ -82,7 +82,7 @@ export class TrainView extends ItemView {
 		back.addEventListener("click", () => void this.plugin.activateView("finance-ledger-month"));
 		actions.appendChild(back);
 
-		const svc = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "看大物单价" });
+		const svc = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "看大件单价" });
 		svc.addEventListener("click", () => void this.plugin.activateView("finance-ledger-service"));
 		actions.appendChild(svc);
 		card.appendChild(actions);

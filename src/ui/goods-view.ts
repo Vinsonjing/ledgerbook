@@ -195,7 +195,7 @@ export class GoodsView extends ItemView {
 		chip("all", "全部", "🗂", "#9AA0A6", total);
 		for (const cat of store.goodsCategoriesOf(true)) {
 			const n = counts.get(cat.id) || 0;
-			// 归档的分类不再占筛选条；正在筛它的话留着，不然会突然失去落点
+			// 停用的分类不再占筛选条；正在筛它的话留着，不然会突然失去落点
 			if (cat.archived && this.filter !== cat.id) continue;
 			if (n === 0 && this.filter !== cat.id) continue;
 			chip(cat.id, cat.name, cat.icon || "•", cat.color, n);

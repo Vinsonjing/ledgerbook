@@ -20,7 +20,7 @@ export class ServicePickerModal extends Modal {
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal");
 		this.modalEl.addClass("lg-modal-picker");
-		this.titleEl.setText("挑几个大物");
+		this.titleEl.setText("挑几个大件");
 		this.render();
 	}
 
@@ -98,7 +98,7 @@ export class ServicePickerModal extends Modal {
 				return;
 			}
 			const n = this.plugin.store.addServices([...this.selected]);
-			new Notice(`收编了 ${n} 个大物`);
+			new Notice(`收编了 ${n} 个大件`);
 			this.close();
 		});
 		footer.appendChild(ok);

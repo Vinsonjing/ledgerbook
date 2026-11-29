@@ -107,7 +107,7 @@ export class CategoryManagerModal extends Modal {
 			cls: "lg-catm-lead",
 			text: this.isGoods
 				? "这里的单位决定「物品」页怎么比价：同类同单位才比得了。改完回原页面继续填，不会丢。"
-				: "改完回原页面继续填，不会丢。双击分类芯片也能直接进到这里。"
+				: "改完回原页面继续填，不会丢。"
 		});
 		this.contentEl.appendChild(lead);
 
@@ -191,7 +191,7 @@ export class CategoryManagerModal extends Modal {
 			row.appendChild(
 				el("span", {
 					cls: "lg-set-count" + (cat.archived ? " is-archived" : ""),
-					text: cat.archived ? `已归档 · ${count}` : `${count}`
+					text: cat.archived ? `已停用 · ${count}` : `${count}`
 				})
 			);
 
@@ -204,8 +204,8 @@ export class CategoryManagerModal extends Modal {
 
 			const arch = el("button", {
 				cls: "lg-link-btn",
-				attr: { type: "button", title: cat.archived ? "取消归档，记账时重新出现" : "归档：保留历史，记账时不再出现" },
-				text: cat.archived ? t("取消归档") : t("归档")
+				attr: { type: "button", title: cat.archived ? "恢复启用，记账时重新出现" : "停用：保留历史，记账时不再出现" },
+				text: cat.archived ? t("恢复启用") : t("停用")
 			});
 			arch.addEventListener("click", () => {
 				this.patch(cat.id, { archived: !cat.archived });
@@ -214,7 +214,7 @@ export class CategoryManagerModal extends Modal {
 			row.appendChild(arch);
 
 			if (!this.isGoods && count > 0) {
-				const move = el("button", { cls: "lg-link-btn", attr: { type: "button", title: "把这个分类下的记录整批挪到另一个分类" }, text: t("合并") });
+				const move = el("button", { cls: "lg-link-btn", attr: { type: "button", title: "把这个分类下的记录整批挪到另一个分类" }, text: t("并入") });
 				move.addEventListener("click", () => {
 					const full = this.plugin.store.category(cat.id);
 					if (!full) return;
@@ -337,7 +337,7 @@ export class CategoryManagerModal extends Modal {
 			return;
 		}
 		if (count > 0) {
-			new Notice(`「${name}」下有 ${count} 笔记录，不能直接删除。先用「合并」把记录挪走，或者改成归档。`);
+			new Notice(`「${name}」下有 ${count} 笔记录，不能直接删除。先用「并入」把记录挪走，或者改成停用。`);
 			return;
 		}
 		new AskDeleteModal(this.app, `确定删除「${name}」吗？`, () => {

@@ -45,7 +45,7 @@ export class ListView extends ItemView {
 	private pendingRender = false;
 	private listHost: HTMLElement | null = null;
 	private statEl: HTMLElement | null = null;
-	/** 明细页顶部的「事项」：哪几件是展开的。只存在内存里，切走再回来恢复原样 */
+	/** 明细页顶部的「项目」：哪几件是展开的。只存在内存里，切走再回来恢复原样 */
 	private expandedProjects = new Set<string>();
 
 	private bodyEl: HTMLElement | null = null;
@@ -243,7 +243,7 @@ export class ListView extends ItemView {
 				el("span", { cls: "lg-lnote-tag " + (e.mark === "bad" ? "is-bad" : "is-lucky"), text: e.mark === "bad" ? "糟糕" : "好运" })
 			);
 		}
-		// 兼职：分类上标了「算进池子」的收入，和「好运」分开标 —— 这是辛苦钱，不是天上掉的
+		// 兼职：分类上标了「计入总额」的收入，和「好运」分开标 —— 这是辛苦钱，不是天上掉的
 		if (e.kind === "income" && cat?.extra) nameLine.appendChild(el("span", { cls: "lg-lnote-tag is-extra", text: "兼职" }));
 		nameLine.appendChild(document.createTextNode((e.icon ? e.icon + " " : "") + (e.note || "—")));
 		nameCell.appendChild(nameLine);
@@ -265,7 +265,7 @@ export class ListView extends ItemView {
 		const project = this.plugin.store.projectOfEntry(e.id);
 		if (project) {
 			nameCell.appendChild(
-				el("span", { cls: "lg-lnote-project", attr: { title: "归在事项里，右上角「事项」栏可以看整件事的净支出" }, text: `🏷 ${project.name}` })
+				el("span", { cls: "lg-lnote-project", attr: { title: "归在项目里，右上角「项目」栏可以看整件事的净支出" }, text: `🏷 ${project.name}` })
 			);
 		}
 		// 出差单上的记录：垫付在到账后不算支出，到账只算净收入，这里标一下免得对不上。
@@ -398,20 +398,20 @@ export class ListView extends ItemView {
 		return row;
 	}
 
-	/* ---------------- 事项 ---------------- */
+	/* ---------------- 项目 ---------------- */
 
 	/**
 	 * 明细页顶上那一栏：跨天的几笔支出归成一件事，报销抵在净支出里。
-	 * 没有事项时也留着一条说明和「新建」—— 否则这个功能只藏在右键菜单里，没人会发现。
+	 * 没有项目时也留着一条说明和「新建」—— 否则这个功能只藏在右键菜单里，没人会发现。
 	 */
 	private buildProjects(cur: string, dec: number): HTMLElement {
 		const box = el("div", { cls: "lg-projects" });
 		const head = el("div", { cls: "lg-projects-head" });
 		const title = el("div", { cls: "lg-projects-title" });
-		title.appendChild(el("span", { text: "事项" }));
+		title.appendChild(el("span", { text: "项目" }));
 		title.appendChild(el("span", { cls: "lg-projects-sub", text: "跨天的几笔归在一起 · 报销从净支出里抵" }));
 		head.appendChild(title);
-		const add = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: "+ 新建事项" });
+		const add = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: "+ 新建项目" });
 		add.addEventListener("click", () => new ProjectModal(this.app, this.plugin).open());
 		head.appendChild(add);
 		box.appendChild(head);
@@ -421,7 +421,7 @@ export class ListView extends ItemView {
 			box.appendChild(
 				el("div", {
 					cls: "lg-projects-empty",
-					text: "还没有事项。拍片、复诊这种分几次花的钱可以归到一起；报销记在事项上，不用再记一笔收入。"
+					text: "还没有项目。拍片、复诊这种分几次花的钱可以归到一起；报销记在项目上，不用再记一笔收入。"
 				})
 			);
 			return box;
@@ -756,7 +756,7 @@ export class ListView extends ItemView {
 		mergeItemsBtn.addEventListener("click", () => this.openMergeItems());
 		bar.appendChild(mergeItemsBtn);
 
-		const mergeBtn = el("button", { cls: "lg-btn lg-btn-sm", attr: { type: "button", title: "把选中的几笔合成一笔分次支出" }, text: "合并为分次" });
+		const mergeBtn = el("button", { cls: "lg-btn lg-btn-sm", attr: { type: "button", title: "把选中的几笔合成一笔分次支出" }, text: "并入为分次" });
 		mergeBtn.addEventListener("click", () => this.openMerge());
 		bar.appendChild(mergeBtn);
 
@@ -819,7 +819,7 @@ export class ListView extends ItemView {
 	}
 
 	/**
-	 * 合并为分次：把选中的一堆「网球 160」收成一笔 2560。
+	 * 并入为分次：把选中的一堆「网球 160」收成一笔 2560。
 	 * 只认支出；收入没有「第几次」这回事。
 	 */
 	private openMerge(): void {
@@ -828,7 +828,7 @@ export class ListView extends ItemView {
 			.map((id) => this.plugin.store.getEntry(id))
 			.filter((e): e is Entry => !!e && e.kind === "expense");
 		if (picked.length < 2) {
-			new Notice("至少选 2 笔支出才能合并");
+			new Notice("至少选 2 笔支出才能并入");
 			return;
 		}
 		new MergeSpreadModal(this.app, this.plugin, picked, () => {

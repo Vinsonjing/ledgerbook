@@ -68,11 +68,11 @@ export class LedgerSettingTab extends PluginSettingTab {
 			"金额框支持 12+8 这种算式，不用自己算。",
 			"收入只需要选月份，不用精确到某一天。",
 			"分类是独立对象，改名后所有历史记录自动跟着变（相当于 Notion 的 relation）。",
-			"「大物」摊大件有三种基准：买了就一直用的按天，有打卡记录的按活跃天，一次买多次的按次。",
-			"东西搁置了就去「大物」设置里暂停，并补上那段闲置区间 —— 那段时间不进分母，均价不会被稀释得虚低。",
-			"大物按「活跃天」算均价时，分母来自「训练日志」插件的打卡天数 —— 练得越多越便宜。",
+			"「大件」摊大件有三种基准：买了就一直用的按天，有打卡记录的按活跃天，一次买多次的按次。",
+			"东西搁置了就去「大件」设置里暂停，并补上那段闲置区间 —— 那段时间不进分母，均价不会被稀释得虚低。",
+			"大件按「活跃天」算均价时，分母来自「训练日志」插件的打卡天数 —— 练得越多越便宜。",
 			"想看「这个月花了多少、练了几天」的那种一屏总览，装另一个插件「生活大盘」——账本只记账。",
-			"有记录的分类不能删除，但可以归档，归档后不再出现在记账弹窗里。"
+			"有记录的分类不能删除，但可以停用，停用后不再出现在记账弹窗里。"
 		].forEach((t) => tips.createDiv({ cls: "lg-set-tip", text: "· " + t }));
 	}
 
@@ -269,7 +269,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 	/**
 	 * 分类只剩入口，不再是设置项。
 	 *
-	 * 名字、颜色、图标、单位、排序、归档、合并、删除全在浮层里 ——
+	 * 名字、颜色、图标、单位、排序、停用、并入、删除全在浮层里 ——
 	 * 和记账弹窗里那把铅笔是同一个界面，学一次就够。
 	 */
 	private renderTaxonomySection(containerEl: HTMLElement): void {
@@ -282,10 +282,10 @@ export class LedgerSettingTab extends PluginSettingTab {
 				.addButton((btn) => btn.setButtonText(t("管理")).onClick(open));
 		};
 
-		link(t("支出分类"), t("记账时点「支出分类」右边的铅笔就能改名、换色、归档；这里适合批量收拾和调整顺序。"), () =>
+		link(t("支出分类"), t("记账时点「支出分类」右边的铅笔就能改名、换色、停用；这里适合批量收拾和调整顺序。"), () =>
 			new CategoryManagerModal(this.app, this.plugin, { kind: "expense" }).open()
 		);
-		link(t("收入分类"), t("「算进池子」在这里改 —— 勾上之后，这类收入会拿去抵当月超支。"), () =>
+		link(t("收入分类"), t("「计入总额」在这里改 —— 勾上之后，这类收入会拿去抵当月超支。"), () =>
 			new CategoryManagerModal(this.app, this.plugin, { kind: "income" }).open()
 		);
 		link(t("物品分类"), t("单位决定物品页怎么比价：同类同单位才比得了。"), () =>
@@ -298,7 +298,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		new Setting(containerEl).setName("收支分类").setHeading();
 		containerEl.createEl("p", {
 			cls: "setting-item-description",
-			text: "分类决定颜色和图标，改名会自动同步到所有历史记录。收入分类可以标成「算进池子」：里面的钱会拿去抵超支（默认只打开了「兼职」）。"
+			text: "分类决定颜色和图标，改名会自动同步到所有历史记录。收入分类可以标成「计入总额」：里面的钱会拿去抵超支（默认只打开了「兼职」）。"
 		});
 
 		(["expense", "income"] as Kind[]).forEach((kind) => {
@@ -338,9 +338,9 @@ export class LedgerSettingTab extends PluginSettingTab {
 				});
 
 				const count = store.countEntriesOfCategory(cat.id);
-				const meta = el("span", { cls: "lg-set-count" + (cat.archived ? " is-archived" : ""), text: cat.archived ? `已归档 · ${count} 笔` : `${count} 笔` });
+				const meta = el("span", { cls: "lg-set-count" + (cat.archived ? " is-archived" : ""), text: cat.archived ? `已停用 · ${count} 笔` : `${count} 笔` });
 
-				const arch = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: cat.archived ? "取消归档" : "归档" });
+				const arch = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: cat.archived ? "恢复启用" : "停用" });
 				arch.addEventListener("click", () => {
 					store.updateCategory(cat.id, { archived: !cat.archived });
 					this.display();
@@ -351,7 +351,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 					"删除分类",
 					() => {
 						if (count > 0) {
-							new Notice(`「${cat.name}」下有 ${count} 笔记录，不能直接删除。先用「迁移」把记录挪走，或者改为归档。`);
+							new Notice(`「${cat.name}」下有 ${count} 笔记录，不能直接删除。先用「迁移」把记录挪走，或者改为停用。`);
 							return;
 						}
 						new ConfirmModal(this.app, {
@@ -370,7 +370,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 				row.appendChild(color);
 				row.appendChild(name);
 				row.appendChild(meta);
-				// 收入分类才有「算进池子」这一说：支出分类不产生收入，工资也不该拿来抵超支
+				// 收入分类才有「计入总额」这一说：支出分类不产生收入，工资也不该拿来抵超支
 				if (cat.kind === "income") {
 					const pool = el("button", {
 						cls: "lg-link-btn lg-pool-toggle" + (cat.extra ? " is-on" : ""),
@@ -378,7 +378,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 							type: "button",
 							title: "这个分类的收入算进年度预算池 —— 花超了的月份能靠它抵回来。工资别打开"
 						},
-						text: cat.extra ? "算进池子 ✓" : "算进池子"
+						text: cat.extra ? "计入总额 ✓" : "计入总额"
 					});
 					pool.addEventListener("click", () => {
 						// 明确写 true / false：读盘时「没有这个字段」会被当成没设过，又默认打开
@@ -490,10 +490,10 @@ export class LedgerSettingTab extends PluginSettingTab {
 			const count = store.countGoodsOfCategory(cat.id);
 			const meta = el("span", {
 				cls: "lg-set-count" + (cat.archived ? " is-archived" : ""),
-				text: cat.archived ? `已归档 · ${count} 次` : `${count} 次`
+				text: cat.archived ? `已停用 · ${count} 次` : `${count} 次`
 			});
 
-			const arch = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: cat.archived ? "取消归档" : "归档" });
+			const arch = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: cat.archived ? "恢复启用" : "停用" });
 			arch.addEventListener("click", () => {
 				store.updateGoodsCategory(cat.id, { archived: !cat.archived });
 				this.display();

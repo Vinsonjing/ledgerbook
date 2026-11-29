@@ -6,10 +6,10 @@ import { el } from "./dom";
  * 「预算池」横幅：把 12 个月省下的、超掉的加在一起，给一句人话。
  *
  * 单月的「还可花 ¥X」看不出全局：这个月省了 2000、上个月超了 1800，
- * 到底还剩多少能花？池子回答的就是这个。它也是唯一会「夸你」的地方 ——
+ * 到底还剩多少能花？总额回答的就是这个。它也是唯一会「夸你」的地方 ——
  * 账本平时只记账，不评价你怎么花，攒下来的钱得有个地方被看见。
  *
- * 没有预算的月份不进池子，所以一个月都没设就返回 null，别占着版面说废话。
+ * 没有预算的月份不计入总额，所以一个月都没设就返回 null，别占着版面说废话。
  */
 export function buildPoolBanner(pool: BudgetPool, cur: string, dec: number, onClick?: () => void): HTMLElement | null {
 	if (!pool.setCount) return null;
@@ -24,7 +24,7 @@ export function buildPoolBanner(pool: BudgetPool, cur: string, dec: number, onCl
 	box.appendChild(el("span", { cls: "lg-pool-ico", text: saved ? "🎁" : "🫙" }));
 
 	const body = el("div", { cls: "lg-pool-main" });
-	// 池子里掺了副业挣的钱就得说清，不然「这个月明明超了，怎么还有钱」说不通。
+	// 总额里掺了副业挣的钱就得说清，不然「这个月明明超了，怎么还有钱」说不通。
 	// 而且要把「抵消前」和「抵消后」两个数都写出来：只有一个数时，
 	// 三千多是「花超了」还是「补完还剩三千多」全靠猜 —— 这一句负责消掉这个歧义。
 	const bits: string[] = [];
@@ -70,7 +70,7 @@ function offsetText(pool: BudgetPool, money: (n: number) => string): string {
 			? `抵消前多花 ${money(-before)} · 兼职补了 ${money(pool.extra)}，抵完还${say(pool.balance)}`
 			: `抵消前多花 ${money(-before)} · 兼职补了 ${money(pool.extra)}，正好抵平`;
 	}
-	// 本来就没超，兼职只是让池子更宽 —— 别把「攒下多少」说成「抵了多少」
+	// 本来就没超，兼职只是让总额更宽 —— 别把「攒下多少」说成「抵了多少」
 	return `抵消前${say(before)} · 兼职 ${money(pool.extra)} 也算了进来`;
 }
 

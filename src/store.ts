@@ -44,14 +44,14 @@ const ACTIVITY_KINDS: ActivityKind[] = ["strength", "cardio", "ball", "other"];
 const isDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 /**
- * 事项：老账本没有这一层；读进来只清理明显不合法的成员引用，
+ * 项目：老账本没有这一层；读进来只清理明显不合法的成员引用，
  * 指向已删记录的会在 records 重建完之后统一摘掉。
  */
 function normalizeProject(raw: Partial<Project> & { id: string }): Project {
 	const refund = Math.round(Number(raw.refund) * 100) / 100;
 	return {
 		id: raw.id,
-		name: (raw.name || "").trim() || "未命名事项",
+		name: (raw.name || "").trim() || "未命名项目",
 		entryIds: Array.isArray(raw.entryIds) ? raw.entryIds.filter((x): x is string => typeof x === "string") : [],
 		refund: Number.isFinite(refund) && refund > 0 ? refund : undefined,
 		refundDate: isDate(raw.refundDate) ? raw.refundDate : undefined,
@@ -96,7 +96,7 @@ function normalizeTrip(raw: Partial<Trip> & { id: string }): Trip {
 }
 
 /**
- * 把盘上的大物配置收敛成当前结构。
+ * 把盘上的大件配置收敛成当前结构。
  * 老版本只存了 {entryId, retiredAt}，那时候的语义就是「买了就一直摊」，所以升级成日历天基准，
  * periods 留空表示「从购买日到退役日/今天」，聚合时兜底，不用在这里反查记录日期。
  */
@@ -122,7 +122,7 @@ function normalizeService(raw: Partial<ServiceItem> & { entryId: string }): Serv
 }
 
 /**
- * 老数据里的大物没有 basis。如果它对应的记录本来就是「分次买的」（比如 2560 分 16 次的网球班），
+ * 老数据里的大件没有 basis。如果它对应的记录本来就是「分次买的」（比如 2560 分 16 次的网球班），
  * 那它的天然基准就是按次 —— 升级时直接认下来，省得每件都手动改一遍。
  */
 function migrateServices(raw: unknown, entries: Entry[]): ServiceItem[] {
@@ -253,7 +253,7 @@ function normalizeNetEntry(input: EntryInput): EntryInput {
 
 /**
  * 一条「攒起来」的记录该叫什么：自己写了就用自己写的，没写就拿第一项顶上。
- * 弹窗和合并都用这一套，免得同一件事在三个地方三种叫法。
+ * 弹窗和并入都用这一套，免得同一件事在三个地方三种叫法。
  */
 export function autoNoteOf(items: EntryItem[]): string {
 	const named = items.filter((it) => (it.note || "").trim());
@@ -303,6 +303,10 @@ export class LedgerStore {
 	private writing = false;
 	/** load() 成功读到磁盘内容后置 true。没置 true 之前一律不许写盘 —— 防止拿空数据盖掉真账本 */
 	private hydrated = false;
+	/** 文件在，但解析不了：进只读模式，绝不让一次保存把坏文件换成空账本 */
+	private degraded = false;
+	/** 我们自己最后写进磁盘的原文，用来分辨「盘上的变化是不是别人改的」 */
+	private lastWritten: string | null = null;
 
 	constructor(private app: App, private plugin: FinanceLedgerPlugin) {
 		this.data = createDefaultData();
@@ -336,14 +340,16 @@ export class LedgerStore {
 		if (parsed) {
 			const migrated = this.migrate(parsed);
 			this.data = migrated;
+			this.lastWritten = raw;
 			if ((parsed.version || 0) !== DATA_VERSION) {
 				await this.backup("升级前");
 				await this.writeNow();
 			}
 		} else if (raw.trim().length > 0) {
-			// 解析不了：备份一份，但**绝不写空账本覆盖原文件**
+			// 解析不了：备份一份，进只读模式 —— **绝不写空账本覆盖原文件**
+			this.degraded = true;
 			await this.backup("无法解析");
-			new Notice("账本文件读不出来，已另存为「账本备份-无法解析」，原文件保持不动。", 12000);
+			new Notice("账本文件读不出来，已另存一份备份，原文件保持不动。当前为只读模式，改动不会写盘。", 12000);
 			this.data = createDefaultData();
 		} else {
 			// 空文件：也只渲染空账本，不写盘（同上，能少一次写就少一次风险）
@@ -378,7 +384,7 @@ export class LedgerStore {
 			// 已经跳过结算的月份，老账本没有这一层
 			budgetSkip: raw.budgetSkip && typeof raw.budgetSkip === "object" ? raw.budgetSkip : {},
 			services: Array.isArray(raw.services) ? migrateServices(raw.services, raw.entries || []) : [],
-			// 事项：老账本没有这一层。指向已删记录的成员引用在下面统一清
+			// 项目：老账本没有这一层。指向已删记录的成员引用在下面统一清
 			projects: Array.isArray(raw.projects)
 				? raw.projects.filter((p) => p && typeof p.id === "string").map((p) => normalizeProject(p))
 				: [],
@@ -558,11 +564,11 @@ export class LedgerStore {
 					updatedAt: e.updatedAt || e.createdAt || Date.now()
 				} as Entry;
 			});
-		// 清掉指向已不存在记录的「大物」
+		// 清掉指向已不存在记录的「大件」
 		const alive = new Set(data.entries.map((e) => e.id));
 		const entryById = new Map(data.entries.map((e) => [e.id, e]));
 		data.services = data.services.filter((s) => alive.has(s.entryId));
-		// 事项成员：只留还在的记录；一笔只归一个事项（手改账本写重了，以先出现的为准）
+		// 项目成员：只留还在的记录；一笔只归一个项目（手改账本写重了，以先出现的为准）
 		const claimed = new Set<string>();
 		data.projects = data.projects.map((p) => {
 			const ids = p.entryIds.filter((id) => alive.has(id) && !claimed.has(id));
@@ -778,6 +784,18 @@ export class LedgerStore {
 			console.warn("[finance-ledger] 账本还没载入完成，跳过这次写入以免覆盖数据");
 			return;
 		}
+		if (this.degraded) {
+			new Notice("账本文件读不出来，当前是只读模式，这次改动没有保存。先修好文件（或从备份恢复）再记。", 12000);
+			return;
+		}
+		// 盘上的内容如果既不是我们上次写的、也不是这次要写的 → 有别的程序（同步盘、另一个窗口）动过它。
+		// 这种情况宁可停下来让人看一眼，也不要两边互相覆盖。
+		const onDisk = await this.readRaw();
+		if (onDisk != null && this.lastWritten != null && onDisk !== this.lastWritten) {
+			console.error("[finance-ledger] 磁盘内容被外部修改，取消这次写入");
+			new Notice("账本文件被其他程序改过了（可能是同步盘或另一个窗口）。为免覆盖，这次没有保存。重开一下这个库再记。", 12000);
+			return;
+		}
 		// 最后一道保险：不许用「0 条记录」覆盖一个本来有记录的文件
 		if (!this.data.entries.length) {
 			const existing = await this.readRaw();
@@ -801,6 +819,7 @@ export class LedgerStore {
 				await this.ensureFolder();
 				await this.app.vault.create(this.path, content);
 			}
+			this.lastWritten = content;
 		} catch (err) {
 			console.error("[finance-ledger] 写入失败", err);
 			new Notice("账本保存失败，请检查数据文件路径");
@@ -835,6 +854,8 @@ export class LedgerStore {
 		const parsed = this.parseContent(raw);
 		if (parsed) {
 			this.data = this.migrate(parsed);
+			this.lastWritten = raw;
+			this.degraded = false;
 			this.notify();
 		}
 	}
@@ -1655,7 +1676,7 @@ export class LedgerStore {
 		return cat;
 	}
 
-	/** 改名 / 换色 / 换图标 / 归档。记录挂的是 id，改名自动同步 */
+	/** 改名 / 换色 / 换图标 / 停用。记录挂的是 id，改名自动同步 */
 	updateGoodsCategory(id: string, patch: Partial<GoodsCategory>): void {
 		const cat = this.goodsCategory(id);
 		if (!cat) return;
@@ -1752,11 +1773,11 @@ export class LedgerStore {
 	}
 
 	/**
-	 * 把一堆拆开的记录合并成一笔「分次」。
+	 * 把一堆拆开的记录并入成一笔「分次」。
 	 *
 	 * 保留日期最早的那条当壳子（id 不变，图标、备注、记号都留着），金额改成合计，
 	 * spread 按传进来的次数/频率写上去，其余的记录删掉。
-	 * 合并后总额不变 —— 这是这个操作唯一的硬要求。
+	 * 并入后总额不变 —— 这是这个操作唯一的硬要求。
 	 */
 	mergeIntoSpread(ids: string[], opts: { count: number; freq: Spread["freq"]; from?: string; total?: number }): Entry | null {
 		const picked = this.data.entries.filter((e) => ids.includes(e.id) && e.kind === "expense");
@@ -1788,7 +1809,7 @@ export class LedgerStore {
 	/**
 	 * 把选中的几条并成**一条**带明细的记录（不是分成次，也不是保住几条）。
 	 *
-	 * 载体是日期最早的那条 —— 留着它的 id，大物、可归属支出这些引用不至于断掉；
+	 * 载体是日期最早的那条 —— 留着它的 id，大件、可归属支出这些引用不至于断掉；
 	 * 其余几条删掉，它们的名字和钱变成这条的 items。
 	 * 本来是「多项」记录的就把它里面的项摊开，不会多出一层「某某 等 3 项」。
 	 *
@@ -1845,8 +1866,8 @@ export class LedgerStore {
 
 		const gone = new Set(rest.map((e) => e.id));
 		this.data.entries = this.data.entries.filter((e) => !gone.has(e.id));
-		// 大物 / 可归属也一起解除：这条现在是「一串零碎并成的一笔」，不是一件耐用品了。
-		// 只留那些指向还在的记录的关联，别让「大物」卡片里出现一条早被并掉的账
+		// 大件 / 可归属也一起解除：这条现在是「一串零碎并成的一笔」，不是一件耐用品了。
+		// 只留那些指向还在的记录的关联，别让「大件」卡片里出现一条早被并掉的账
 		this.data.services = this.data.services.filter((s) => s.entryId !== keep.id && !gone.has(s.entryId));
 		this.data.attributableEntryIds = this.data.attributableEntryIds.filter((id) => id !== keep.id && !gone.has(id));
 		this.absorbProjects(keep.id, gone);
@@ -1884,7 +1905,7 @@ export class LedgerStore {
 		const idx = this.data.entries.findIndex((x) => x.id === id);
 		this.data.entries.splice(idx, 1, ...made);
 		this.data.services = this.data.services.filter((s) => s.entryId !== id);
-		// 拆出来的是同一件事的 N 笔，事项归属跟着转过去，不然拆完事项里就空了
+		// 拆出来的是同一件事的 N 笔，项目归属跟着转过去，不然拆完项目里就空了
 		const owner = this.projectOfEntry(id);
 		if (owner) {
 			owner.entryIds.splice(owner.entryIds.indexOf(id), 1, ...made.map((m) => m.id));
@@ -1893,7 +1914,7 @@ export class LedgerStore {
 		return made.length;
 	}
 
-	/* ---------------- 大物（服役中的耐用品） ---------------- */
+	/* ---------------- 大件（服役中的耐用品） ---------------- */
 
 	isService(entryId: string): boolean {
 		return this.data.services.some((s) => s.entryId === entryId);
@@ -1919,14 +1940,14 @@ export class LedgerStore {
 		return n;
 	}
 
-	/* ---------------- 事项（跨天的一串支出 + 报销） ---------------- */
+	/* ---------------- 项目（跨天的一串支出 + 报销） ---------------- */
 
-	/** 这笔记录归在哪个事项里。一笔最多一个 */
+	/** 这笔记录归在哪个项目里。一笔最多一个 */
 	projectOfEntry(entryId: string): Project | undefined {
 		return this.data.projects.find((p) => p.entryIds.includes(entryId));
 	}
 
-	/** 从所有事项里摘掉这些记录（删记录、并账、拆账之后调用） */
+	/** 从所有项目里摘掉这些记录（删记录、并账、拆账之后调用） */
 	private detachFromProjects(ids: Iterable<string>): void {
 		const gone = new Set(ids);
 		for (const p of this.data.projects) {
@@ -1935,9 +1956,9 @@ export class LedgerStore {
 	}
 
 	/**
-	 * 几条并成一条之后，事项的归属跟着并过去：
-	 * 载体本来就在某个事项里就不动；不在的话，被并掉的几笔如果同属一个事项，就把它归进去。
-	 * 分属多个事项时不猜 —— 只把已经删掉的成员摘掉，免得一条记录同时挂在两件事上。
+	 * 几条并成一条之后，项目的归属跟着并过去：
+	 * 载体本来就在某个项目里就不动；不在的话，被并掉的几笔如果同属一个项目，就把它归进去。
+	 * 分属多个项目时不猜 —— 只把已经删掉的成员摘掉，免得一条记录同时挂在两件事上。
 	 */
 	private absorbProjects(keepId: string, goneIds: Iterable<string>): void {
 		const gone = new Set(goneIds);
@@ -1953,7 +1974,7 @@ export class LedgerStore {
 	addProject(input: { name: string; entryIds?: string[]; refund?: number; refundDate?: string; note?: string }): Project {
 		const project: Project = {
 			id: uid("pj"),
-			name: (input.name || "").trim() || "未命名事项",
+			name: (input.name || "").trim() || "未命名项目",
 			entryIds: [],
 			refund: typeof input.refund === "number" && input.refund > 0 ? Math.round(input.refund * 100) / 100 : undefined,
 			refundDate: isDate(input.refundDate) ? input.refundDate : undefined,
@@ -1966,7 +1987,7 @@ export class LedgerStore {
 		return project;
 	}
 
-	/** 保存事项本身。成员单独用 setProjectEntries，免得一次改备注把挑好的记录冲掉 */
+	/** 保存项目本身。成员单独用 setProjectEntries，免得一次改备注把挑好的记录冲掉 */
 	updateProject(
 		id: string,
 		patch: { name: string; refund?: number; refundDate?: string; note?: string }
@@ -1982,7 +2003,7 @@ export class LedgerStore {
 	}
 
 	/**
-	 * 整份替换成员。一笔记录只归一个事项 —— 挑中了别的事项里的记录就挪过来，不复制。
+	 * 整份替换成员。一笔记录只归一个项目 —— 挑中了别的项目里的记录就挪过来，不复制。
 	 * 不存在的记录直接丢掉，顺序按传进来的来。
 	 */
 	setProjectEntries(projectId: string, entryIds: string[], opts: { silent?: boolean } = {}): number {
@@ -2004,7 +2025,7 @@ export class LedgerStore {
 		if (this.data.projects.length !== before) this.touch();
 	}
 
-	/** 把一笔记录从它所在的事项里摘出来（记录本身留着） */
+	/** 把一笔记录从它所在的项目里摘出来（记录本身留着） */
 	removeFromProject(entryId: string): void {
 		if (!this.projectOfEntry(entryId)) return;
 		this.detachFromProjects([entryId]);
@@ -2143,7 +2164,7 @@ export class LedgerStore {
 	/**
 	 * 整份替换「可归属的支出」。
 	 *
-	 * 新进去的那几笔会顺手收编成大物：能选作训练归属的支出，本来就是「一次买、按次/按天用」的东西，
+	 * 新进去的那几笔会顺手收编成大件：能选作训练归属的支出，本来就是「一次买、按次/按天用」的东西，
 	 * 收编之后单价才看得到。基准的落法：分次记录 = 按次，其余 = 按活跃天 —— 它的成本要跟着
 	 * 你真的去练的那些天数走，而不是拿自然日去除。
 	 * 返回被改动的东西，让界面能说清楚发生了什么。
@@ -2179,7 +2200,7 @@ export class LedgerStore {
 		return this.data.services.find((s) => s.entryId === entryId);
 	}
 
-	/** 改大物的计价配置。只传要改的字段，其余保持原样 */
+	/** 改大件的计价配置。只传要改的字段，其余保持原样 */
 	updateService(entryId: string, patch: Partial<Omit<ServiceItem, "entryId" | "createdAt">>): void {
 		const item = this.service(entryId);
 		if (!item) return;
@@ -2310,7 +2331,7 @@ export class LedgerStore {
 		if (this.data.workouts.length !== before) this.touch();
 	}
 
-	/** 某件大物上，真实练过的那些天（去重，升序）—— 大物的「活跃天」分母就是它 */
+	/** 某件大件上，真实练过的那些天（去重，升序）—— 大件的「活跃天」分母就是它 */
 	activeDaysOf(entryId: string): string[] {
 		const set = new Set<string>();
 		for (const w of allWorkouts(this.data)) if (w.serviceEntryId === entryId) set.add(w.date);
@@ -2331,7 +2352,7 @@ export class LedgerStore {
 		this.touch();
 	}
 
-	/** 已经打过卡的项目只归档不删除：历史训练不能变成找不到项目的孤儿 */
+	/** 已经打过卡的项目只停用不删除：历史训练不能变成找不到项目的孤儿 */
 	removeActivity(id: string): boolean {
 		const used = allWorkouts(this.data).some((w) => w.activityId === id);
 		if (used) {
@@ -2743,7 +2764,7 @@ function compactJson(d: LedgerData): string {
 		// 跳过结算的月份：同样忘了写就重载即丢
 		`  "budgetSkip": ${JSON.stringify(d.budgetSkip || {})},`,
 		`  "services": ${list(d.services)},`,
-		// 事项：漏了这一行，记完事项重载就变成空表
+		// 项目：漏了这一行，记完项目重载就变成空表
 		`  "projects": ${list(d.projects || [])},`,
 		// 出差单：漏了就是「记完报销、重载变空」，而且统计口径会跟着变回去
 		`  "trips": ${list(d.trips || [])},`,
