@@ -56,7 +56,6 @@ export const EN: Record<string, string> = {
 	// ---- 分类管理浮层 ----
 	"分类": "Categories",
 	"物品分类": "Goods categories",
-	"改完回原页面继续填，不会丢。": "Your form stays open — go back and keep typing. Double-click a chip to come back here.",
 	"这里的单位决定「物品」页怎么比价：同类同单位才比得了。改完回原页面继续填，不会丢。": "Units decide how goods are compared: same category, same unit. Your form stays open.",
 	"还没有分类。下面起个名字就能加一个。": "No categories yet. Type a name below to add one.",
 	"删除分类": "Delete category",
