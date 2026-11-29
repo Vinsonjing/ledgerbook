@@ -102,7 +102,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 			.setName("数据文件")
 			.setDesc("账本存放在 vault 里的相对路径，切换后会读取新文件（不会删除旧文件）。改完按回车或点别处生效。")
 			.addText((text) => {
-				text.setPlaceholder("_data/finance-ledger/账本.md").setValue(this.plugin.settings.dataPath);
+				text.setPlaceholder("Ledgerbook/Ledger.md").setValue(this.plugin.settings.dataPath);
 				const commit = async () => {
 					const next = text.getValue().trim();
 					if (!next || next === this.plugin.settings.dataPath) return;
@@ -140,7 +140,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 			.setName("备份放在哪")
 			.setDesc("留空就跟账本放一起。建议单独一个文件夹，数据归数据、历史归历史，翻起来不打架。")
 			.addText((text) => {
-				text.setPlaceholder("_data/_backups/finance-ledger").setValue(this.plugin.settings.backupFolder || "");
+				text.setPlaceholder("Ledgerbook/_backups").setValue(this.plugin.settings.backupFolder || "");
 				const commit = async () => {
 					const next = text.getValue().trim();
 					if (next === (this.plugin.settings.backupFolder || "")) return;

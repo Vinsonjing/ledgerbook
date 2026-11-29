@@ -1,6 +1,6 @@
 import { ItemView, Notice, WorkspaceLeaf } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
-import { VIEW_TYPE_TRAIN } from "../constants";
+import { VIEW_TYPE_MONTH, VIEW_TYPE_SERVICE, VIEW_TYPE_TRAIN } from "../constants";
 import { allWorkouts } from "../workout-bridge";
 import { AttributablePickerModal } from "./attributable-modal";
 import { el } from "./dom";
@@ -79,11 +79,11 @@ export class TrainView extends ItemView {
 		actions.appendChild(open);
 
 		const back = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "回账本" });
-		back.addEventListener("click", () => void this.plugin.activateView("finance-ledger-month"));
+		back.addEventListener("click", () => void this.plugin.activateView(VIEW_TYPE_MONTH));
 		actions.appendChild(back);
 
 		const svc = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "看大件单价" });
-		svc.addEventListener("click", () => void this.plugin.activateView("finance-ledger-service"));
+		svc.addEventListener("click", () => void this.plugin.activateView(VIEW_TYPE_SERVICE));
 		actions.appendChild(svc);
 		card.appendChild(actions);
 
