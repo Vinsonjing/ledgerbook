@@ -7,6 +7,8 @@ import type {
 	Activity,
 	ActivityKind,
 	Category,
+	CardKey,
+	CardLabel,
 	CustomField,
 	CustomFieldType,
 	CustomValue,
@@ -2663,6 +2665,22 @@ export class LedgerStore {
 	}
 
 	/* ---------------- 目标 / 设置 ---------------- */
+
+	/**
+	 * 改首页卡片的标题 / 图标。
+	 *
+	 * 传空值 = 恢复默认：键会被删掉，而不是存一个空串 ——
+	 * 存空串的话以后想换默认名字，这批人永远跟着旧名字。
+	 */
+	setCardLabel(key: CardKey, label: CardLabel): void {
+		if (!this.data.settings.cards) this.data.settings.cards = {};
+		const next: CardLabel = {};
+		if (label.title && label.title.trim()) next.title = label.title.trim();
+		if (label.icon && label.icon.trim()) next.icon = label.icon.trim();
+		if (next.title || next.icon) this.data.settings.cards[key] = next;
+		else delete this.data.settings.cards[key];
+		this.touch();
+	}
 
 	setGoal(year: number, text: string): void {
 		// 老账本里可能根本没有 goals 字段，别让一次写入把整个视图弄崩

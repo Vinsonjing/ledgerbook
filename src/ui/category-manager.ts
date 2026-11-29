@@ -54,7 +54,7 @@ class AskDeleteModal extends Modal {
 		this.modalEl.addClass("lg-modal");
 		this.titleEl.setText("删除分类");
 		this.contentEl.createEl("p", { text: this.message });
-		const row = el("div", { cls: "lg-modal-actions" });
+		const row = el("div", { cls: "lg-modal-footer" });
 		const no = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: "取消" });
 		no.addEventListener("click", () => this.close());
 		const yes = el("button", { cls: "lg-btn lg-btn-danger", attr: { type: "button" }, text: "删除" });
@@ -346,3 +346,4 @@ export class CategoryManagerModal extends Modal {
 		}).open();
 	}
 }
+

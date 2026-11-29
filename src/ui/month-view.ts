@@ -6,6 +6,7 @@ import type { CardRow, DayItem, SubBoard, SubItem, TempRow } from "../selectors"
 import { BudgetTableModal } from "./budget-table";
 import { CardModal } from "./card-modal";
 import { CardDetailModal } from "./card-detail";
+import { CardTitleModal, cardLabel } from "./card-title-modal";
 import type { Entry, Mark, MonthAgg } from "../types";
 import {
 	daysInMonth,
@@ -508,10 +509,18 @@ export class MonthView extends ItemView {
 
 		const head = el("div", { cls: "lg-goal-head" });
 		const title = el("div", { cls: "lg-goal-title" });
-		title.appendChild(el("span", { cls: "lg-goal-ico", text: "🎯" }));
-		title.appendChild(el("span", { text: `${year} 年度目标` }));
+		const label = cardLabel(this.plugin, "goal");
+		title.appendChild(el("span", { cls: "lg-goal-ico", text: label.icon }));
+		title.appendChild(el("span", { text: `${year} ${label.title}` }));
 		head.appendChild(title);
-		head.appendChild(iconBtn("pencil", "编辑", open, "lg-icon-btn lg-icon-btn-sm lg-goal-edit"));
+		head.appendChild(
+			iconBtn(
+				"pencil",
+				"改这张卡片的标题和图标",
+				() => new CardTitleModal(this.app, this.plugin, "goal", () => this.render(), { withYear: year }).open(),
+				"lg-icon-btn lg-icon-btn-sm lg-goal-edit"
+			)
+		);
 		card.appendChild(head);
 
 		card.appendChild(
@@ -553,9 +562,18 @@ export class MonthView extends ItemView {
 		const card = el("div", { cls: "lg-wu-card" });
 		const head = el("div", { cls: "lg-wu-head" });
 		const title = el("div", { cls: "lg-wu-title" });
-		title.appendChild(el("span", { cls: "lg-wu-ico", text: "🧰" }));
-		title.appendChild(el("span", { text: "大物" }));
+		const label = cardLabel(this.plugin, "service");
+		title.appendChild(el("span", { cls: "lg-wu-ico", text: label.icon }));
+		title.appendChild(el("span", { text: label.title }));
 		head.appendChild(title);
+		head.appendChild(
+			iconBtn(
+				"pencil",
+				"改这张卡片的标题和图标",
+				() => new CardTitleModal(this.app, this.plugin, "service", () => this.render()).open(),
+				"lg-icon-btn lg-icon-btn-sm"
+			)
+		);
 
 		const all = el("button", {
 			cls: "lg-link-btn",
@@ -624,9 +642,18 @@ export class MonthView extends ItemView {
 		const card = el("div", { cls: "lg-flag-card" + (bad ? " is-bad" : " is-lucky") });
 		const head = el("div", { cls: "lg-flag-head" });
 		const title = el("div", { cls: "lg-flag-title" });
-		title.appendChild(el("span", { cls: "lg-flag-ico", text: bad ? "💸" : "🍀" }));
-		title.appendChild(el("span", { text: bad ? "糟糕的支出" : "好运多多" }));
+		const label = cardLabel(this.plugin, bad ? "bad" : "lucky");
+		title.appendChild(el("span", { cls: "lg-flag-ico", text: label.icon }));
+		title.appendChild(el("span", { text: label.title }));
 		head.appendChild(title);
+		head.appendChild(
+			iconBtn(
+				"pencil",
+				"改这张卡片的标题和图标",
+				() => new CardTitleModal(this.app, this.plugin, bad ? "bad" : "lucky", () => this.render()).open(),
+				"lg-icon-btn lg-icon-btn-sm"
+			)
+		);
 		head.appendChild(el("span", { cls: "lg-flag-count", text: rows.length ? `${rows.length} 笔` : "还没有" }));
 		card.appendChild(head);
 

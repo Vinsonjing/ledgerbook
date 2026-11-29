@@ -9,6 +9,7 @@ import { clear, el, iconBtn } from "./dom";
 import { ConfirmModal, CsvPasteModal } from "./modals";
 import { SkippedRowsModal } from "./skipped-modal";
 import { MigrateCategoryModal } from "./migrate-modal";
+import { CategoryManagerModal } from "./category-manager";
 import { openIconPicker } from "./icon-picker";
 
 const MAP_LABEL: Record<string, string> = {
@@ -53,8 +54,9 @@ export class LedgerSettingTab extends PluginSettingTab {
 
 		this.renderDataSection(containerEl);
 		this.renderPrefsSection(containerEl);
-		this.renderCategories(containerEl);
-		this.renderGoodsCategories(containerEl);
+		// 分类不再占设置页：它们已经能在记账 / 物品弹窗里点铅笔就地改，
+		// 这里只留两个入口，需要批量收拾的时候再进浮层
+		this.renderTaxonomySection(containerEl);
 		this.renderDataActions(containerEl);
 
 		new Setting(containerEl).setName("使用提示").setHeading();
@@ -242,6 +244,33 @@ export class LedgerSettingTab extends PluginSettingTab {
 					this.plugin.store.save();
 				})
 			);
+	}
+
+	/**
+	 * 分类只剩入口，不再是设置项。
+	 *
+	 * 名字、颜色、图标、单位、排序、归档、合并、删除全在浮层里 ——
+	 * 和记账弹窗里那把铅笔是同一个界面，学一次就够。
+	 */
+	private renderTaxonomySection(containerEl: HTMLElement): void {
+		new Setting(containerEl).setName("分类与单位").setHeading();
+
+		const link = (name: string, desc: string, open: () => void): void => {
+			new Setting(containerEl)
+				.setName(name)
+				.setDesc(desc)
+				.addButton((btn) => btn.setButtonText("管理").onClick(open));
+		};
+
+		link("支出分类", "记账时点「支出分类」右边的铅笔就能改名、换色、归档；这里适合批量收拾和调整顺序。", () =>
+			new CategoryManagerModal(this.app, this.plugin, { kind: "expense" }).open()
+		);
+		link("收入分类", "「算进池子」在这里改 —— 勾上之后，这类收入会拿去抵当月超支。", () =>
+			new CategoryManagerModal(this.app, this.plugin, { kind: "income" }).open()
+		);
+		link("物品分类", "单位决定物品页怎么比价：同类同单位才比得了。", () =>
+			new CategoryManagerModal(this.app, this.plugin, { goods: true }).open()
+		);
 	}
 
 	private renderCategories(containerEl: HTMLElement): void {

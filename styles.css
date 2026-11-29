@@ -8570,3 +8570,7 @@ body.lg-dragging-chip * {
 .lg-custom-creator .lg-input:first-child { flex: 1 1 12rem; }
 
 .lg-custom-creator .is-hidden { display: none; }
+
+/* 卡片标题编辑 */
+.lg-card-title-row { display: flex; gap: 6px; align-items: center; margin: 10px 0 14px; }
+.lg-card-title-row .lg-input { flex: 1 1 auto; }

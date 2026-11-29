@@ -343,6 +343,22 @@ export interface LedgerSettings {
 	travelPerDay: number;
 	/** 年度目标，key 是年份（"2026"），值是一段自由文本 */
 	goals: Record<string, string>;
+	/**
+	 * 首页卡片的标题和图标。
+	 *
+	 * 「大物」「糟糕的支出」这些名字是我起的，别人不一定想这么叫 ——
+	 * 存在设置里，实心值是用户自己改过的，取的时候「改过的」优先，没改的用默认。
+	 */
+	cards?: Partial<Record<CardKey, CardLabel>>;
+}
+
+export type CardKey = "goal" | "service" | "bad" | "lucky";
+
+export interface CardLabel {
+	/** 卡片标题。goal 卡片会在前面自动带上年份 */
+	title?: string;
+	/** 一个 emoji */
+	icon?: string;
 }
 
 /** 「大物」的分母按什么算 —— 这是整个计价模型的核心 */
