@@ -1,0 +1,8 @@
+node_modules/
+dist/
+_build-backup/
+*.log
+test/.chrome*/
+test/*.png
+test/*.html
+

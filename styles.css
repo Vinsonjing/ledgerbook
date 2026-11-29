@@ -1,0 +1,8570 @@
+/* ============ 财务账本 finance-ledger ============ */
+
+.lg-container .view-header {
+	display: none;
+}
+
+.lg-view,
+.lg-modal,
+.lg-settings {
+	/* 按国内习惯：进账（收入）红，出账（支出）绿 */
+	--lg-expense: #2f9e72;
+	--lg-income: #d9644f;
+	/* 危险/超支/删除这些「警告」语义的地方仍用红，不跟收支走 */
+	--lg-danger: #d9644f;
+	--lg-warn: #d99a2b;
+	--lg-border: var(--background-modifier-border);
+	--lg-muted: var(--text-muted);
+	--lg-radius: 10px;
+}
+
+.theme-dark .lg-view,
+.theme-dark .lg-modal,
+.theme-dark .lg-settings {
+	--lg-expense: #5cc79b;
+	--lg-income: #f0897a;
+	--lg-danger: #f0897a;
+	--lg-warn: #e5b45c;
+}
+
+.lg-view {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	padding: 0 !important;
+	overflow: hidden;
+	background: var(--background-primary);
+}
+
+/* ---------- 工具栏 ---------- */
+
+.lg-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--lg-border);
+	flex-wrap: wrap;
+	flex-shrink: 0;
+}
+
+.lg-nav {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.lg-title {
+	font-size: 15px;
+	font-weight: 600;
+	min-width: 104px;
+	text-align: center;
+	letter-spacing: 0.2px;
+}
+
+.lg-tabs {
+	display: inline-flex;
+	gap: 2px;
+	padding: 2px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+}
+
+.lg-tab {
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 12px;
+	padding: 4px 14px;
+	border-radius: 6px;
+	cursor: pointer;
+	box-shadow: none;
+	height: 24px;
+	line-height: 1;
+}
+
+.lg-tab:hover {
+	color: var(--text-normal);
+	background: transparent;
+}
+
+.lg-tab.is-active {
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-weight: 600;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.lg-actions {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.lg-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 30px;
+	padding: 0 12px;
+	border-radius: 7px;
+	border: 1px solid var(--lg-border);
+	background: transparent;
+	color: var(--text-normal);
+	font-size: 12.5px;
+	cursor: pointer;
+	box-shadow: none;
+	white-space: nowrap;
+}
+
+.lg-btn:hover {
+	background: var(--background-modifier-hover);
+	border-color: var(--background-modifier-border-hover);
+}
+
+.lg-btn-ghost {
+	border-color: transparent;
+	color: var(--text-muted);
+}
+
+.lg-btn-ghost:hover {
+	color: var(--text-normal);
+}
+
+.lg-btn-primary {
+	background: var(--interactive-accent);
+	border-color: transparent;
+	color: var(--text-on-accent);
+	font-weight: 600;
+}
+
+.lg-btn-primary:hover {
+	background: var(--interactive-accent-hover);
+	border-color: transparent;
+}
+
+.lg-btn-danger {
+	color: var(--lg-danger);
+	border-color: color-mix(in srgb, var(--lg-danger) 40%, transparent);
+}
+
+.lg-btn-danger:hover {
+	background: color-mix(in srgb, var(--lg-danger) 10%, transparent);
+}
+
+.lg-btn-block {
+	width: 100%;
+	justify-content: center;
+}
+
+.lg-plus {
+	font-size: 14px;
+	line-height: 1;
+}
+
+.lg-btn-ico {
+	display: inline-flex;
+	width: 14px;
+	height: 14px;
+}
+
+.lg-btn-ico svg {
+	width: 14px;
+	height: 14px;
+}
+
+.lg-icon-btn {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	border-radius: 6px;
+	cursor: pointer;
+	box-shadow: none;
+}
+
+.lg-icon-btn:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.lg-icon-btn svg {
+	width: 15px;
+	height: 15px;
+}
+
+.lg-icon-btn-sm {
+	width: 24px;
+	height: 24px;
+}
+
+.lg-icon-btn-sm svg {
+	width: 14px;
+	height: 14px;
+}
+
+.lg-link-btn {
+	border: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 11.5px;
+	cursor: pointer;
+	padding: 0 4px;
+	box-shadow: none;
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-underline-offset: 3px;
+}
+
+.lg-link-btn:hover {
+	color: var(--text-normal);
+	text-decoration-color: currentColor;
+	background: transparent;
+}
+
+/* 设置里那种「开着 / 关着」的链接按钮：开着的时候用收入的红色点一下 */
+.lg-pool-toggle.is-on {
+	color: var(--lg-income);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* ---------- 主体 ---------- */
+
+.lg-body {
+	flex: 1;
+	display: flex;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.lg-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	padding: 10px 12px 12px;
+	overflow: auto;
+}
+
+.lg-filter-bar {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	padding: 6px 10px;
+	margin-bottom: 8px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+	color: var(--text-muted);
+}
+
+.lg-filter-bar .lg-link-btn {
+	margin-left: auto;
+}
+
+.lg-week-head {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 6px;
+	padding-bottom: 6px;
+	flex-shrink: 0;
+}
+
+.lg-week-cell {
+	font-size: 11px;
+	color: var(--text-muted);
+	text-align: center;
+	letter-spacing: 0.5px;
+}
+
+.lg-week-cell.is-weekend {
+	color: color-mix(in srgb, var(--text-muted) 70%, var(--lg-danger));
+}
+
+.lg-grid {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 6px;
+	flex: 1;
+	grid-auto-rows: minmax(96px, 1fr);
+}
+
+.lg-cell {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 96px;
+	padding: 5px 6px;
+	border: 1px solid var(--lg-border);
+	border-radius: 8px;
+	background: var(--background-primary);
+	cursor: pointer;
+	overflow: hidden;
+	transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.lg-cell:hover {
+	background: var(--background-modifier-hover);
+	border-color: var(--background-modifier-border-hover);
+}
+
+.lg-cell.is-out {
+	opacity: 0.4;
+	border-color: transparent;
+	background: transparent;
+}
+
+.lg-cell.is-weekend:not(.is-out) {
+	background: color-mix(in srgb, var(--background-secondary) 60%, var(--background-primary));
+}
+
+.lg-cell.is-future:not(.is-out) {
+	opacity: 0.72;
+}
+
+.lg-cell.is-current-week:not(.is-out):not(.is-today) {
+	background: color-mix(in srgb, var(--interactive-accent) 3.5%, var(--background-primary));
+}
+
+.lg-cell.is-today {
+	border-color: var(--interactive-accent);
+	box-shadow: inset 0 0 0 1px var(--interactive-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 4%, var(--background-primary));
+}
+
+.lg-cell-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+	flex-shrink: 0;
+}
+
+.lg-daynum {
+	font-size: 11.5px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-cell.is-today .lg-daynum {
+	color: var(--interactive-accent);
+	font-weight: 700;
+}
+
+.lg-daytotal {
+	font-size: 10.5px;
+	color: var(--text-muted);
+	opacity: 0.85;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.lg-daytotal.is-over {
+	color: var(--lg-danger);
+	font-weight: 600;
+}
+
+.lg-daytotal.is-income {
+	color: var(--lg-income);
+}
+
+/* 这天只有待报销的垫付：合计位写「待报 ¥688」，淡一点，不跟真花掉的钱抢 */
+.lg-daytotal.is-pending {
+	font-size: 9.5px;
+	color: color-mix(in srgb, var(--lg-warn, #c08a2e) 82%, var(--text-muted));
+	opacity: 1;
+}
+
+.lg-cell-items {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	margin-top: 3px;
+	overflow-y: auto;
+	overflow-x: hidden;
+	scrollbar-width: thin;
+}
+
+.lg-cell-items::-webkit-scrollbar {
+	width: 3px;
+}
+
+.lg-cell-items::-webkit-scrollbar-thumb {
+	background: var(--background-modifier-border);
+	border-radius: 3px;
+}
+
+.lg-chip {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 5px;
+	border-radius: 5px;
+	font-size: 10.5px;
+	line-height: 1.5;
+	background: color-mix(in srgb, var(--chip, #9aa0a6) 12%, transparent);
+	color: var(--text-normal);
+	cursor: pointer;
+	flex-shrink: 0;
+	min-width: 0;
+}
+
+.lg-chip:hover {
+	background: color-mix(in srgb, var(--chip, #9aa0a6) 24%, transparent);
+}
+
+.lg-chip-dot {
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--chip, #9aa0a6);
+	flex-shrink: 0;
+}
+
+.lg-chip-name {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-chip-amt {
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+	flex-shrink: 0;
+}
+
+/* 窄一点时，格子只有 80 来像素：圆点让位给文字，别让名字只剩一个字 + 省略号 */
+@media (max-width: 1080px) {
+	.lg-chip {
+		gap: 3px;
+		padding: 2px 4px;
+	}
+
+	.lg-chip-dot {
+		display: none;
+	}
+
+	.lg-chip-amt {
+		font-size: 10px;
+	}
+}
+
+.lg-chip.is-income .lg-chip-amt {
+	color: var(--lg-income);
+}
+
+/* 净额账里方向反过来的那一场：支出 chip 上出现负数（这天赢了），颜色得跟着翻，
+   否则负号挤在支出色里，看着像记错了 */
+.lg-chip-amt.is-credit {
+	color: var(--lg-income);
+}
+
+.lg-chip.is-income .lg-chip-amt.is-credit {
+	color: var(--lg-expense);
+}
+
+.lg-cell-add {
+	position: absolute;
+	right: 4px;
+	bottom: 4px;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	border: none;
+	border-radius: 5px;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-size: 12px;
+	line-height: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 0.12s ease;
+	box-shadow: none;
+}
+
+.lg-cell:hover .lg-cell-add {
+	opacity: 1;
+}
+
+.lg-cal-foot {
+	padding-top: 8px;
+	font-size: 11px;
+	color: var(--text-faint);
+	text-align: right;
+	flex-shrink: 0;
+}
+
+/* ---------- 右侧 ---------- */
+
+.lg-side {
+	width: 292px;
+	flex-shrink: 0;
+	padding: 10px 12px 12px 0;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.lg-card {
+	border: 1px solid var(--lg-border);
+	border-radius: var(--lg-radius);
+	padding: 11px 12px;
+	background: var(--background-primary);
+}
+
+.lg-card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.lg-card-head h3 {
+	margin: 0;
+	font-size: 12.5px;
+	font-weight: 600;
+	letter-spacing: 0.2px;
+}
+
+.lg-card-sub {
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+.lg-stat-list {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.lg-stat-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	font-size: 12.5px;
+	padding: 2px 0;
+}
+
+.lg-stat-row.is-strong {
+	border-top: 1px dashed var(--lg-border);
+	margin-top: 4px;
+	padding-top: 6px;
+	font-weight: 600;
+}
+
+.lg-stat-label {
+	color: var(--text-muted);
+}
+
+.lg-stat-value {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+.is-expense {
+	color: var(--lg-expense);
+}
+
+.is-income {
+	color: var(--lg-income);
+}
+
+.lg-budget {
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-budget-top {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	font-size: 11.5px;
+	color: var(--text-muted);
+	margin-bottom: 5px;
+}
+
+.lg-budget-label b {
+	color: var(--text-normal);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-budget-pct {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.lg-budget-pct.is-over {
+	color: var(--lg-danger);
+}
+
+.lg-bar {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--background-modifier-border);
+	overflow: hidden;
+}
+
+.lg-bar > i {
+	display: block;
+	height: 100%;
+	border-radius: 3px;
+	background: var(--interactive-accent);
+	transition: width 0.25s ease;
+}
+
+.lg-bar > i.is-warn {
+	background: var(--lg-warn);
+}
+
+.lg-bar > i.is-over {
+	background: var(--lg-danger);
+}
+
+.lg-budget-foot {
+	font-size: 11px;
+	color: var(--text-muted);
+	margin-top: 5px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-budget-hint {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	margin-top: 2px;
+}
+
+.lg-budget-hint.is-over {
+	color: var(--lg-danger);
+}
+
+.lg-meta {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	margin-top: 8px;
+	padding-top: 8px;
+	border-top: 1px dashed var(--lg-border);
+}
+
+.lg-cat-list,
+.lg-inc-list {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.lg-cat-row {
+	display: grid;
+	grid-template-columns: 7px 1fr auto;
+	align-items: center;
+	gap: 7px;
+	padding: 4px 5px;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.lg-cat-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-cat-row.is-active {
+	background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+}
+
+.lg-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--dot, #9aa0a6);
+	flex-shrink: 0;
+	display: inline-block;
+}
+
+.lg-cat-main {
+	min-width: 0;
+}
+
+.lg-cat-top {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.lg-cat-name {
+	font-size: 11.5px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-cat-amount {
+	font-size: 11.5px;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+	flex-shrink: 0;
+}
+
+.lg-cat-bar {
+	height: 3px;
+	border-radius: 2px;
+	background: var(--background-modifier-border);
+	margin-top: 4px;
+	overflow: hidden;
+}
+
+.lg-cat-bar > i {
+	display: block;
+	height: 100%;
+	border-radius: 2px;
+}
+
+.lg-cat-pct {
+	font-size: 10px;
+	color: var(--text-faint);
+	width: 32px;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-inc-row {
+	display: grid;
+	grid-template-columns: 7px 1fr auto;
+	align-items: center;
+	gap: 7px;
+	padding: 4px 5px;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: 11.5px;
+}
+
+.lg-inc-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-inc-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-inc-amt {
+	color: var(--lg-income);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-empty-desc {
+	font-size: 11.5px;
+	color: var(--text-faint);
+	padding: 6px 2px;
+	line-height: 1.6;
+}
+
+/* ---------- 年视图 / 统计 ---------- */
+
+.lg-page {
+	flex: 1;
+	overflow-y: auto;
+	padding: 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.lg-kpi-row {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.lg-kpi-row-5 {
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.lg-kpi {
+	border: 1px solid var(--lg-border);
+	border-radius: var(--lg-radius);
+	padding: 10px 12px;
+	background: var(--background-primary);
+}
+
+.lg-kpi-label {
+	font-size: 10.5px;
+	color: var(--text-muted);
+	letter-spacing: 0.3px;
+}
+
+.lg-kpi-value {
+	font-size: 19px;
+	font-weight: 650;
+	margin-top: 3px;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.3px;
+}
+
+.lg-kpi-sub {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	margin-top: 3px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-month-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 9px;
+}
+
+.lg-month-card {
+	border: 1px solid var(--lg-border);
+	border-radius: 9px;
+	padding: 9px 10px;
+	cursor: pointer;
+	background: var(--background-primary);
+	transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.lg-month-card:hover {
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+}
+
+.lg-month-card.is-current {
+	border-color: color-mix(in srgb, var(--interactive-accent) 60%, transparent);
+	background: color-mix(in srgb, var(--interactive-accent) 5%, var(--background-primary));
+}
+
+.lg-month-card.is-empty {
+	opacity: 0.55;
+}
+
+.lg-month-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.lg-month-name {
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.lg-month-count {
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+.lg-badge {
+	font-size: 9.5px;
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--lg-danger) 14%, transparent);
+	color: var(--lg-danger);
+}
+
+.lg-month-amount {
+	margin-top: 4px;
+}
+
+.lg-month-exp {
+	font-size: 15.5px;
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.3px;
+}
+
+.lg-month-sub {
+	display: flex;
+	justify-content: space-between;
+	gap: 6px;
+	font-size: 10px;
+	color: var(--text-faint);
+	margin-top: 2px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* 预算：明细卡里的一行「预算 ¥5,000 ／ 72%」。没设就明说一声，空着容易被当成没超 */
+.lg-month-budget {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 6px;
+	margin-top: 3px;
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-month-budget-label.is-none {
+	opacity: 0.6;
+}
+
+.lg-month-budget-pct {
+	color: var(--text-muted);
+}
+
+.lg-month-budget-pct.is-over {
+	color: var(--lg-danger);
+	font-weight: 600;
+}
+
+.lg-month-bar {
+	position: relative;
+}
+
+.lg-month-bar {
+	height: 3px;
+	border-radius: 2px;
+	background: var(--background-modifier-border);
+	margin-top: 7px;
+	overflow: hidden;
+}
+
+.lg-month-bar > i {
+	display: block;
+	height: 100%;
+	border-radius: 2px;
+	background: color-mix(in srgb, var(--lg-danger) 75%, transparent);
+}
+
+/* 预算刻度：条形越过这条线就是超了 */
+.lg-month-mark {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 1.5px;
+	background: var(--text-normal);
+	opacity: 0.85;
+	pointer-events: none;
+}
+
+.lg-rank {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.lg-rank-row {
+	display: grid;
+	grid-template-columns: 16px 7px 76px 1fr 76px 34px;
+	align-items: center;
+	gap: 8px;
+	font-size: 11.5px;
+}
+
+.lg-rank-idx {
+	color: var(--text-faint);
+	font-size: 10px;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-rank-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-rank-bar {
+	height: 6px;
+	border-radius: 3px;
+	background: var(--background-modifier-border);
+	overflow: hidden;
+}
+
+.lg-rank-bar > i {
+	display: block;
+	height: 100%;
+	border-radius: 3px;
+}
+
+.lg-rank-amount {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}
+
+.lg-rank-pct {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-faint);
+	font-size: 10px;
+}
+
+.lg-chart {
+	display: flex;
+	align-items: flex-end;
+	gap: 5px;
+	height: 150px;
+	padding-top: 8px;
+	border-bottom: 1px solid var(--lg-border);
+}
+
+.lg-chart-col {
+	flex: 1 1 0;
+	height: 100%;
+	display: flex;
+	align-items: flex-end;
+	min-width: 0;
+}
+
+.lg-chart-bars {
+	flex: 1;
+	height: 100%;
+	display: flex;
+	align-items: flex-end;
+	gap: 2px;
+	min-width: 0;
+}
+
+.lg-chart-bar {
+	flex: 1 1 0;
+	min-width: 0;
+	border-radius: 2px 2px 0 0;
+	transition: height 0.25s ease;
+}
+
+.lg-chart-bar.is-expense {
+	background: color-mix(in srgb, var(--lg-expense) 85%, transparent);
+}
+
+.lg-chart-bar.is-income {
+	background: color-mix(in srgb, var(--lg-income) 85%, transparent);
+}
+
+.lg-chart-labels {
+	display: flex;
+	gap: 5px;
+	padding-top: 4px;
+}
+
+.lg-chart-label {
+	flex: 1 1 0;
+	text-align: center;
+	font-size: 9.5px;
+	color: var(--text-faint);
+}
+
+.lg-chart-foot {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	padding-top: 8px;
+}
+
+.lg-legend {
+	display: flex;
+	gap: 10px;
+	font-size: 10px;
+	color: var(--text-muted);
+}
+
+.lg-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.lg-legend-item::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-radius: 2px;
+	background: var(--text-faint);
+}
+
+.lg-legend-item.is-expense::before {
+	background: var(--lg-expense);
+}
+
+.lg-legend-item.is-income::before {
+	background: var(--lg-income);
+}
+
+.lg-table {
+	font-size: 11.5px;
+	max-width: 760px;
+}
+
+.lg-table-row {
+	display: grid;
+	grid-template-columns: 52px 1fr 1fr 1fr 46px;
+	gap: 8px;
+	padding: 6px 4px;
+	border-bottom: 1px solid var(--lg-border);
+	align-items: center;
+}
+
+.lg-table-row:last-child {
+	border-bottom: none;
+}
+
+.lg-table-row.is-head {
+	font-size: 10px;
+	color: var(--text-faint);
+	border-bottom: 1px solid var(--lg-border);
+}
+
+.lg-table-row.is-current {
+	background: color-mix(in srgb, var(--interactive-accent) 6%, transparent);
+	border-radius: 5px;
+}
+
+.lg-table-row .is-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 弹窗 ---------- */
+
+.lg-modal {
+	/* 宽度的百分比得算上 modal 自己的 padding，否则窄屏会顶出屏幕右边 */
+	box-sizing: border-box;
+	width: min(520px, 94vw);
+}
+
+.lg-modal .modal-content {
+	padding-top: 4px;
+}
+
+.lg-seg {
+	display: flex;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+	margin-bottom: 4px;
+}
+
+.lg-seg-btn {
+	flex: 1;
+	height: 28px;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 12.5px;
+	cursor: pointer;
+	box-shadow: none;
+}
+
+.lg-seg-btn:hover {
+	background: transparent;
+	color: var(--text-normal);
+}
+
+.lg-seg-btn.is-active {
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-weight: 600;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.lg-amount-wrap {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	padding: 10px 2px 6px;
+	border-bottom: 1px solid var(--lg-border);
+}
+
+.lg-amount-cur {
+	font-size: 20px;
+	color: var(--text-faint);
+	font-weight: 500;
+}
+
+.lg-amount-input {
+	flex: 1;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	font-size: 32px;
+	font-weight: 650;
+	padding: 0 !important;
+	height: 44px;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.5px;
+}
+
+.lg-amount-input.is-error {
+	color: var(--lg-danger);
+}
+
+.lg-amount-input::placeholder {
+	color: var(--text-faint);
+	opacity: 0.6;
+}
+
+.lg-amount-hint {
+	font-size: 11px;
+	color: var(--text-faint);
+	height: 16px;
+	line-height: 16px;
+	padding-top: 2px;
+}
+
+.lg-amount-hint.is-saved {
+	color: var(--lg-income);
+}
+
+/* ---------- 名称 + 金额同一行 ---------- */
+
+/* 习惯是先写「叫什么」再写「多少钱」，所以名称在左、金额在右，共用一条底线 */
+.lg-hero {
+	display: flex;
+	align-items: flex-end;
+	gap: 10px;
+	padding: 12px 2px 4px;
+	border-bottom: 1px solid var(--lg-border);
+}
+
+.lg-hero-name {
+	flex: 1 1 auto;
+	min-width: 0;
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	font-size: 16px;
+	font-weight: 500;
+	height: 30px;
+	padding: 0 0 5px !important;
+}
+
+.lg-hero-name::placeholder {
+	color: var(--text-faint);
+	opacity: 0.75;
+}
+
+.lg-hero .lg-amount-wrap {
+	flex: 0 0 auto;
+	padding: 0 0 2px;
+	border-bottom: none;
+}
+
+.lg-hero .lg-amount-input {
+	flex: 0 0 auto;
+	width: 124px;
+	height: 40px;
+	font-size: 28px;
+	text-align: right;
+}
+
+/* ---------- 多项录入 ---------- */
+
+/* 多项里的总额：和单笔的金额同一个位置、同一个字号，只是它是下面几行加出来的、不给改 */
+.lg-hero-sum {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: baseline;
+	gap: 2px;
+	/* 右边留出表格里「删除」那一列的宽度，好让合计和下面每项金额的右边缘对齐 */
+	padding: 0 34px 6px 2px;
+	color: var(--text-normal);
+	font-variant-numeric: tabular-nums;
+}
+
+/* 多了「日期」那一列，合计得往左让出它的宽度，否则和下面金额的右边缘对不上 */
+.lg-hero.is-dated .lg-hero-sum {
+	padding-right: 127px;
+}
+
+.lg-hero-sum-cur {
+	font-size: 14px;
+	color: var(--text-muted);
+}.lg-hero-sum-num {
+	font-size: 28px;
+	line-height: 1.2;
+	font-weight: 600;
+}
+
+.lg-multi-toggle {
+	flex-shrink: 0;
+	height: 28px;
+	padding: 0 10px;
+	border: 1px solid var(--lg-border);
+	border-radius: 7px;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 12px;
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: none;
+}
+
+.lg-multi-toggle:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.lg-multi-toggle.is-on {
+	color: var(--text-normal);
+	border-color: color-mix(in srgb, var(--text-muted) 45%, var(--lg-border));
+	background: var(--background-modifier-hover);
+}
+
+.lg-multi {
+	margin-top: 10px;
+	border: 1px solid var(--lg-border);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.lg-multi-head,
+.lg-multi-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 92px 22px;
+	align-items: center;
+	gap: 6px;
+	padding: 0 8px;
+}
+
+.lg-multi-head {
+	height: 26px;
+	font-size: 11px;
+	color: var(--text-faint);
+	background: var(--background-secondary);
+}
+
+.lg-multi-head-amt {
+	text-align: right;
+}
+
+.lg-multi-rows {
+	max-height: 252px;
+	overflow-y: auto;
+}
+
+.lg-multi-row {
+	height: 34px;
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-multi-row:first-child {
+	border-top: none;
+}
+
+/* 支出多一列「这一项是哪天的」：选填，留空就跟整条那天走。
+   收入按月记，说不到哪一天，所以不加这一列 */
+.lg-multi.is-dated .lg-multi-head,
+.lg-multi.is-dated .lg-multi-row {
+	grid-template-columns: minmax(0, 1fr) 92px 86px 22px;
+}
+
+.lg-multi-head-date {
+	color: var(--text-faint);
+}
+
+.lg-multi-date {
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	height: 30px;
+	padding: 0 2px !important;
+	font-size: 11.5px;
+	min-width: 0;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-multi-date::placeholder {
+	color: var(--text-faint);
+	opacity: 0.5;
+}
+
+.lg-multi-date.is-error {
+	color: var(--lg-danger);
+}
+
+/* 窄屏：日期那列收窄一点，名称别被挤成一条缝 */
+@media (max-width: 480px) {
+	.lg-multi.is-dated .lg-multi-head,
+	.lg-multi.is-dated .lg-multi-row {
+		grid-template-columns: minmax(0, 1fr) 84px 74px 22px;
+		gap: 4px;
+	}
+
+	.lg-hero.is-dated .lg-hero-sum {
+		padding-right: 111px;
+	}
+}
+
+/* 表格里的输入框不该长得像输入框，一格一行才像在填表 */
+.lg-multi-name,
+.lg-multi-amt {
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	height: 30px;
+	padding: 0 2px !important;
+	font-size: 13px;
+	min-width: 0;
+}
+
+.lg-multi-name::placeholder,
+.lg-multi-amt::placeholder {
+	color: var(--text-faint);
+	opacity: 0.7;
+}
+
+.lg-multi-amt {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+.lg-multi-amt.is-error {
+	color: var(--lg-danger);
+}
+
+/* 负数的金额 = 这一项是进账（打牌赢的那场、退回来的钱）。用收入色，
+   跟真正的支出行一眼分开 —— 否则一串数字里看不出哪几行是赢的 */
+.lg-multi-amt.is-credit {
+	color: var(--lg-income);
+}
+
+/* 合计是「净赢」的时候整条会记成收入，数字跟着换色，别让人以为方向错了 */
+.lg-hero-sum-num.is-credit {
+	color: var(--lg-income);
+}
+
+.lg-multi-del {
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-faint);
+	font-size: 11px;
+	line-height: 1;
+	cursor: pointer;
+	border-radius: 4px;
+	opacity: 0;
+}
+
+.lg-multi-row:hover .lg-multi-del,
+.lg-multi-del:focus-visible {
+	opacity: 1;
+}
+
+.lg-multi-del:hover {
+	color: var(--lg-danger);
+	background: var(--background-modifier-hover);
+}
+
+/* 触屏没有 hover，删除按钮得一直露着，否则根本点不到 */
+@media (hover: none) {
+	.lg-multi-del {
+		opacity: 0.5;
+	}
+}
+
+.lg-multi-foot {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 8px;
+	border-top: 1px solid var(--lg-border);
+	background: var(--background-secondary);
+	font-size: 12px;
+}
+
+.lg-multi-total {
+	margin-left: auto;
+	text-align: right;
+	line-height: 1.35;
+	font-weight: 600;
+	color: var(--text-normal);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-week-strip {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 4px;
+	margin: 8px 0 4px;
+}
+
+.lg-week-pill {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1px;
+	padding: 4px 0;
+	border: 1px solid var(--lg-border);
+	border-radius: 6px;
+	background: transparent;
+	cursor: pointer;
+	box-shadow: none;
+	height: auto;
+}
+
+.lg-week-pill:hover {
+	background: var(--background-modifier-hover);
+	border-color: var(--background-modifier-border-hover);
+}
+
+.lg-week-pill-label {
+	font-size: 9.5px;
+	color: var(--text-faint);
+	line-height: 1.2;
+}
+
+.lg-week-pill-day {
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+	line-height: 1.2;
+}
+
+.lg-week-pill.is-today .lg-week-pill-day {
+	color: var(--interactive-accent);
+	font-weight: 700;
+}
+
+.lg-week-pill.is-active {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+}
+
+.lg-week-pill.is-active .lg-week-pill-label,
+.lg-week-pill.is-active .lg-week-pill-day {
+	color: var(--text-on-accent);
+}
+
+.lg-field {
+	display: grid;
+	grid-template-columns: 72px 1fr;
+	align-items: center;
+	gap: 10px;
+	margin: 8px 0;
+}
+
+.lg-field-block {
+	display: block;
+}
+
+.lg-field-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 6px;
+}
+
+.lg-field-label {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+/* 标签长一点的字段（比如「练了多久（分钟）」）改成上下排，别在 72px 里折成两行 */
+.lg-field.is-stack {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 6px;
+	align-items: start;
+}
+
+.lg-quick-line {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.lg-field-note {
+	font-size: 11px;
+	color: var(--text-faint);
+	line-height: 1.6;
+	margin: 2px 0 4px;
+}
+
+.lg-input {
+	width: 100%;
+	height: 30px;
+	font-size: 12.5px;
+}
+
+/* 填得不对的输入框（比如日期框里那个 0002 的年份） */
+.lg-input.is-error {
+	border-color: color-mix(in srgb, var(--lg-danger) 55%, transparent) !important;
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--lg-danger) 25%, transparent) !important;
+}
+
+.lg-cat-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	max-height: 264px;
+	overflow-y: auto;
+	padding-right: 2px;
+}
+
+.lg-cat-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 9px;
+	border: 1px solid var(--lg-border);
+	border-radius: 999px;
+	background: transparent;
+	font-size: 11.5px;
+	cursor: pointer;
+	box-shadow: none;
+	height: auto;
+	color: var(--text-muted);
+}
+
+.lg-cat-chip:hover {
+	border-color: var(--chip, var(--background-modifier-border-hover));
+	color: var(--text-normal);
+	background: color-mix(in srgb, var(--chip, #999) 8%, transparent);
+}
+
+.lg-cat-chip.is-active {
+	border-color: var(--chip, var(--interactive-accent));
+	background: color-mix(in srgb, var(--chip, #999) 16%, transparent);
+	color: var(--text-normal);
+	font-weight: 600;
+}
+
+.lg-cat-emoji {
+	font-size: 11px;
+	line-height: 1;
+}
+
+.lg-cat-add {
+	border-style: dashed;
+	color: var(--text-faint);
+}
+
+.lg-cat-creator {
+	padding: 2px 8px;
+	border-style: dashed;
+}
+
+.lg-cat-creator-input {
+	border: none;
+	background: transparent;
+	width: 80px;
+	font-size: 11.5px;
+	padding: 0;
+	height: 22px;
+}
+
+.lg-modal-footer {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 14px;
+	padding-top: 12px;
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-spacer {
+	flex: 1;
+}
+
+.lg-modal-tip {
+	font-size: 10px;
+	color: var(--text-faint);
+	margin-top: 8px;
+	text-align: center;
+}
+
+.lg-confirm-msg {
+	font-size: 13px;
+	line-height: 1.7;
+	color: var(--text-muted);
+	white-space: pre-line;
+}
+
+.lg-modal-wide {
+	width: min(680px, 94vw);
+}
+
+.lg-btn-link {
+	border-color: transparent;
+	color: var(--text-accent);
+	padding: 0 6px;
+}
+
+.lg-btn-link:hover {
+	background: var(--background-modifier-hover);
+}
+
+/* ---------- 被跳过的行 ---------- */
+
+.lg-skip-table {
+	margin-top: 12px;
+	border: 1px solid var(--lg-border);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.lg-skip-head,
+.lg-skip-row {
+	display: grid;
+	grid-template-columns: 44px 116px 108px 100px 1fr;
+	gap: 8px;
+	align-items: center;
+	padding: 0 10px;
+}
+
+.lg-skip-head {
+	height: 30px;
+	background: var(--background-secondary);
+	color: var(--text-faint);
+	font-size: 11px;
+}
+
+.lg-skip-list {
+	max-height: 46vh;
+	overflow-y: auto;
+}
+
+.lg-skip-row {
+	height: 30px;
+	border-top: 1px solid var(--lg-border);
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.lg-skip-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-skip-line {
+	font-size: 11px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-skip-why {
+	font-size: 11.5px;
+	color: var(--lg-warn, #d99b3c);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.lg-skip-cell {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-skip-note {
+	color: var(--text-normal);
+}
+
+.lg-textarea {
+	width: 100%;
+	min-height: 160px;
+	margin-top: 8px;
+	padding: 8px 10px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-family: var(--font-monospace);
+	font-size: 11.5px;
+	line-height: 1.6;
+	resize: vertical;
+	white-space: pre;
+	overflow: auto;
+}
+
+.lg-textarea:focus {
+	border-color: var(--interactive-accent);
+	outline: none;
+	box-shadow: none;
+}
+
+.lg-amount-small .lg-amount-input {
+	font-size: 22px;
+	height: 34px;
+}
+
+/* ---------- 设置页 ---------- */
+
+.lg-settings h3 {
+	margin-top: 26px;
+	font-size: 14px;
+}
+
+.lg-set-block {
+	margin-bottom: 12px;
+}
+
+.lg-set-sub {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--text-muted);
+	margin: 6px 0;
+	letter-spacing: 0.3px;
+}
+
+.lg-set-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.lg-set-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.lg-set-color {
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 1px solid var(--lg-border);
+	border-radius: 6px;
+	background: none;
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.lg-set-name {
+	max-width: 200px;
+	height: 28px;
+	font-size: 12.5px;
+}
+
+/* 分类的单位：比名称窄，填 g / ml / 包 这种短词 */
+.lg-set-unit {
+	width: 116px;
+	height: 28px;
+	font-size: 12.5px;
+}
+
+.lg-set-count {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	min-width: 76px;
+}
+
+.lg-set-count.is-archived {
+	opacity: 0.6;
+}
+
+.lg-set-add {
+	margin-top: 6px;
+}
+
+.lg-set-stats {
+	font-size: 11px;
+	color: var(--text-faint);
+	margin: 10px 0;
+}
+
+.lg-set-tips {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.lg-set-tip {
+	font-size: 11.5px;
+	color: var(--text-muted);
+	line-height: 1.7;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 1080px) {
+	.lg-side {
+		width: 252px;
+	}
+	.lg-kpi-row-5 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 860px) {	.lg-body {
+		flex-direction: column;
+		overflow-y: auto;
+	}
+	.lg-main {
+		min-height: 540px;
+		overflow: visible;
+	}
+	.lg-side {
+		width: auto;
+		padding: 0 12px 16px;
+		overflow: visible;
+	}
+	.lg-kpi-row,
+	.lg-kpi-row-5 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.lg-month-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.lg-rank-row {
+		grid-template-columns: 14px 7px 62px 1fr 66px;
+	}
+	.lg-rank-pct {
+		display: none;
+	}
+	.lg-grid {
+		grid-auto-rows: minmax(84px, auto);
+	}
+	.lg-cell {
+		min-height: 84px;
+	}
+	.lg-tabs {
+		order: 3;
+	}
+}
+
+/* 移动端保留原生视图头部，否则没有返回入口 */
+body.is-mobile .lg-container .view-header {
+	display: flex;
+}
+
+/* ---------- 老伙计（服役中的耐用品） ---------- */
+
+.lg-select {
+	height: 28px;
+	font-size: 11.5px;
+	padding: 0 6px;
+	border-radius: 6px;
+}
+
+.lg-seg-sm {
+	padding: 2px;
+}
+
+.lg-seg-sm .lg-seg-btn {
+	height: 22px;
+	font-size: 11px;
+	padding: 0 9px;
+	flex: 0 0 auto;
+}
+
+.lg-svc-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+	gap: 10px;
+}
+
+.lg-svc-card {
+	position: relative;
+	border: 1px solid var(--lg-border);
+	border-radius: 12px;
+	padding: 12px 13px 10px 15px;
+	background: var(--background-primary);
+	cursor: pointer;
+	overflow: hidden;
+	transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.lg-svc-card::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 3px;
+	background: var(--cat, #9aa0a6);
+	opacity: 0.7;
+}
+
+.lg-svc-card:hover {
+	border-color: var(--background-modifier-border-hover);
+	background: var(--background-modifier-hover);
+}
+
+.lg-svc-card.is-retired {
+	opacity: 0.7;
+}
+
+.lg-svc-top {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+}
+
+.lg-svc-emoji {
+	width: 26px;
+	height: 26px;
+	border-radius: 8px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 14px;
+	line-height: 1;
+	background: color-mix(in srgb, var(--cat, #9aa0a6) 14%, transparent);
+	flex-shrink: 0;
+}
+
+.lg-svc-name {
+	font-size: 13px;
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	flex: 1;
+	min-width: 0;
+}
+
+.lg-svc-badge {
+	font-size: 9.5px;
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--lg-income) 13%, transparent);
+	color: var(--lg-income);
+	flex-shrink: 0;
+}
+
+.lg-svc-badge.is-retired {
+	background: var(--background-secondary);
+	color: var(--text-faint);
+}
+
+.lg-svc-daily {
+	margin-top: 9px;
+	display: flex;
+	align-items: baseline;
+	gap: 4px;
+}
+
+.lg-svc-daily-num {
+	font-size: 23px;
+	font-weight: 650;
+	letter-spacing: -0.5px;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
+}
+
+.lg-svc-unit {
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+.lg-svc-meta {
+	font-size: 11px;
+	color: var(--text-muted);
+	margin-top: 3px;
+}
+
+.lg-svc-sub {
+	font-size: 10px;
+	color: var(--text-faint);
+	margin-top: 3px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-svc-actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 7px;
+	height: 16px;
+	opacity: 0;
+	transition: opacity 0.12s ease;
+}
+
+.lg-svc-card:hover .lg-svc-actions {
+	opacity: 1;
+}
+
+@media (hover: none) {
+	.lg-svc-actions {
+		opacity: 1;
+	}
+}
+
+.lg-svc-foot {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	text-align: center;
+	padding: 8px 0 2px;
+}
+
+.lg-empty-state {
+	margin: 48px auto;
+	max-width: 440px;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+}
+
+.lg-empty-emoji {
+	font-size: 36px;
+	line-height: 1.2;
+}
+
+.lg-empty-state h3 {
+	margin: 4px 0 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.lg-empty-state p {
+	margin: 0 0 6px;
+	font-size: 12px;
+	color: var(--text-muted);
+	line-height: 1.9;
+	white-space: pre-line;
+}
+
+/* ---------- 收编选择器 ---------- */
+
+.lg-modal-picker {
+	width: min(620px, 94vw);
+}
+
+.lg-pick-bar {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin: 10px 0 8px;
+}
+
+.lg-pick-bar .lg-input {
+	flex: 1;
+	height: 30px;
+}
+
+.lg-pick-list {
+	max-height: 44vh;
+	overflow-y: auto;
+	border: 1px solid var(--lg-border);
+	border-radius: 8px;
+	padding: 4px;
+}
+
+.lg-pick-row {
+	display: grid;
+	grid-template-columns: 18px 58px 1fr auto auto auto;
+	gap: 8px;
+	align-items: center;
+	padding: 5px 8px;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: 12px;
+}
+
+.lg-pick-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-pick-row.is-selected {
+	background: color-mix(in srgb, var(--interactive-accent) 9%, transparent);
+}
+
+.lg-pick-row.is-tracked {
+	opacity: 0.55;
+	cursor: default;
+}
+
+/* 挑「额外支出」那一版：没有勾选框和分类，只有日期 / 名字 / 金额 */
+.lg-pick-row.is-extra {
+	grid-template-columns: 58px minmax(0, 1fr) auto;
+	width: 100%;
+	height: auto;
+	text-align: left;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+}
+
+.lg-extra-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 6px 0;
+}
+
+.lg-extra-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 9px;
+	border: 1px solid var(--lg-border);
+	border-radius: 7px;
+	font-size: 12px;
+}
+
+.lg-extra-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-extra-amt {
+	flex-shrink: 0;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-pick-cb {
+	margin: 0;
+}
+
+.lg-pick-date {
+	color: var(--text-faint);
+	font-size: 10.5px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-pick-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-pick-cat {
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+.lg-pick-amt {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-pick-tag {
+	font-size: 9.5px;
+	color: var(--lg-income);
+	white-space: nowrap;
+}
+
+.lg-pick-summary {
+	font-size: 11.5px;
+	color: var(--text-muted);
+	padding: 9px 2px 0;
+}
+
+.lg-pick-summary.is-active {
+	color: var(--text-normal);
+}
+
+.lg-pick-more {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	padding: 7px 8px;
+}
+
+/* 一排勾选胶囊：大物 / 糟糕的支出 / 好运多多 */
+.lg-check-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 10px 0 2px;
+	font-size: 12px;
+	color: var(--text-muted);
+	user-select: none;
+}
+
+.lg-check-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px 4px 8px;
+	border: 1px solid var(--lg-border);
+	border-radius: 999px;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--text-muted);
+	background: transparent;
+	cursor: pointer;
+	user-select: none;
+	transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.lg-check-chip:hover {
+	border-color: color-mix(in srgb, var(--interactive-accent) 45%, var(--lg-border));
+	background: var(--background-modifier-hover);
+}
+
+.lg-check-chip.is-on {
+	color: var(--text-normal);
+	border-color: color-mix(in srgb, var(--interactive-accent) 55%, var(--lg-border));
+	background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+}
+
+.lg-check-chip .lg-checkbox {
+	margin: 0;
+	width: 13px;
+	height: 13px;
+	accent-color: var(--interactive-accent);
+	cursor: pointer;
+}
+
+.lg-check-chip-ico {
+	font-size: 12px;
+	line-height: 1;
+}
+
+.lg-checkbox {
+	margin: 0;
+}
+
+/* ---------- 搜索 ---------- */
+
+.lg-search-modal {
+	width: min(620px, 94vw);
+}
+
+.lg-search-box {
+	margin-bottom: 6px;
+}
+
+.lg-search-input {
+	width: 100%;
+	height: 38px;
+	padding: 0 12px;
+	border-radius: 8px;
+	border: 1px solid var(--lg-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-size: 14px;
+}
+
+.lg-search-input:focus {
+	outline: none;
+	border-color: var(--interactive-accent);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 20%, transparent);
+}
+
+.lg-search-list {
+	margin-top: 8px;
+	max-height: 46vh;
+	overflow-y: auto;
+	border-radius: 8px;
+}
+
+.lg-search-row {
+	display: grid;
+	grid-template-columns: 50px 9px minmax(0, 1fr) auto 74px 22px;
+	gap: 8px;
+	align-items: center;
+	height: 34px;
+	padding: 0 8px;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: 12.5px;
+	color: var(--text-muted);
+}
+
+.lg-search-row.is-active {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.lg-search-date {
+	font-size: 11.5px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-search-note {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--text-normal);
+}
+
+.lg-search-cat {
+	font-size: 11px;
+	color: var(--text-faint);
+	white-space: nowrap;
+}
+
+.lg-search-amt {
+	text-align: right;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-search-amt.is-income {
+	color: var(--lg-income, #3fa37a);
+}
+
+.lg-search-row .is-hit {
+	color: var(--interactive-accent);
+}
+
+.lg-search-note mark {
+	padding: 0 1px;
+	border-radius: 2px;
+	background: color-mix(in srgb, var(--interactive-accent) 26%, transparent);
+	color: var(--text-normal);
+}
+
+.lg-search-edit {
+	opacity: 0;
+	transition: opacity 0.12s ease;
+}
+
+.lg-search-row:hover .lg-search-edit,
+.lg-search-row.is-active .lg-search-edit {
+	opacity: 0.8;
+}
+
+.lg-search-empty {
+	padding: 28px 0;
+	text-align: center;
+	font-size: 12.5px;
+	color: var(--text-faint);
+}
+
+.lg-search-foot {
+	margin-top: 8px;
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+/* 搜索命中：日历上那条记录套一个双层圈，再呼吸两下 */
+.lg-chip.is-hit,
+.lg-inc-row.is-hit {
+	position: relative;
+	z-index: 2;
+	border-radius: 5px;
+	background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+	box-shadow:
+		0 0 0 1.5px var(--background-primary),
+		0 0 0 3px var(--interactive-accent);
+	animation: lg-hit-pulse 1.2s ease-in-out 2;
+}
+
+@keyframes lg-hit-pulse {
+	0%,
+	100% {
+		box-shadow:
+			0 0 0 1.5px var(--background-primary),
+			0 0 0 3px var(--interactive-accent);
+	}
+	50% {
+		box-shadow:
+			0 0 0 1.5px var(--background-primary),
+			0 0 0 6px color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+	}
+}
+
+/* ---------- 分类迁移 ---------- */
+
+.lg-mig-list {
+	margin: 10px 0 6px;
+	max-height: 44vh;
+	overflow-y: auto;
+	border: 1px solid var(--lg-border);
+	border-radius: 8px;
+}
+
+.lg-mig-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 34px;
+	padding: 0 10px;
+	font-size: 12.5px;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.lg-mig-row + .lg-mig-row {
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-mig-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-mig-row.is-active {
+	background: color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+	color: var(--text-normal);
+}
+
+.lg-mig-name {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-mig-count {
+	font-size: 11px;
+	color: var(--text-faint);
+	white-space: nowrap;
+}
+
+.lg-btn:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+/* ---------- 全期看板（统计） ---------- */
+
+.lg-table-6 {
+	max-width: 760px;
+}
+
+.lg-table-6 .lg-table-row {
+	grid-template-columns: 58px 1fr 1fr 1fr 52px 72px;
+}
+
+.lg-table-6 .lg-table-row:not(.is-head) {
+	cursor: pointer;
+}
+
+.lg-table-6 .lg-table-row:not(.is-head):hover {
+	background: var(--background-modifier-hover);
+	border-radius: 5px;
+}
+
+/* 逐年对比：年份少的时候别把柱子拉成城墙 */
+.lg-chart.lg-chart-yearly,
+.lg-chart-labels.lg-chart-yearly {
+	justify-content: space-around;
+}
+
+.lg-chart-yearly .lg-chart-col,
+.lg-chart-labels.lg-chart-yearly .lg-chart-label {
+	flex: 0 1 118px;
+}
+
+/* 分类跨年热力矩阵 */
+.lg-heat {
+	margin-top: 2px;
+	max-width: 820px;
+	overflow-x: auto;
+}
+
+.lg-heat-row {
+	display: grid;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 0;
+	font-size: 12px;
+	min-width: 100%;
+}
+
+.lg-heat-row + .lg-heat-row {
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-heat-row.is-head {
+	padding-bottom: 3px;
+	border-bottom: 1px solid var(--lg-border);
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+.lg-heat-row.is-head .is-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-heat-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--text-normal);
+}
+
+.lg-heat-cell {
+	position: relative;
+	padding: 4px 7px;
+	border-radius: 4px;
+	overflow: hidden;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+}
+
+.lg-heat-cell:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-heat-fill {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	border-radius: 4px;
+	opacity: 0.16;
+	pointer-events: none;
+}
+
+.lg-heat-val {
+	position: relative;
+}
+
+.lg-heat-cell.is-zero {
+	color: var(--text-faint);
+	cursor: default;
+}
+
+.lg-heat-cell.is-zero:hover {
+	background: none;
+}
+
+.lg-heat-total,
+.lg-heat-pct {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-heat-pct {
+	color: var(--text-faint);
+}
+
+/* 季节性 */
+.lg-chart-season,
+.lg-chart-labels-season {
+	max-width: 640px;
+}
+
+.lg-chart-bar.is-peak {
+	background: color-mix(in srgb, var(--lg-expense) 100%, #000 0%);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--lg-expense) 60%, transparent);
+}
+
+/* 全期之最 */
+.lg-stat-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+	margin-top: 4px;
+}
+
+.lg-stat-tile {
+	padding: 10px 12px;
+	border-radius: 8px;
+	border: 1px solid var(--lg-border);
+	background: var(--background-secondary);
+}
+
+.lg-stat-tile-label {
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+.lg-stat-tile-value {
+	margin-top: 4px;
+	font-size: 17px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-stat-tile-sub {
+	margin-top: 3px;
+	font-size: 10.5px;
+	color: var(--text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-empty-icon {
+	font-size: 28px;
+	margin-bottom: 6px;
+}
+
+@media (max-width: 860px) {
+	.lg-stat-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.lg-heat-row {
+		gap: 4px;
+		font-size: 11px;
+	}
+	.lg-heat-cell {
+		padding: 4px 5px;
+	}
+}
+
+/* ---------- 明细（表格 + 筛选 + 批量） ---------- */
+
+.lg-list-page {
+	gap: 10px;
+	padding-bottom: 56px;
+}
+
+/* 表格单独一层：改日期范围时只重画这一层，筛选条（含正在敲的日期框）保持不动 */
+.lg-lhost {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.lg-filter {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-bottom: 2px;
+}
+
+.lg-filter-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.lg-seg-sm {
+	margin-bottom: 0;
+	flex: 0 0 auto;
+	padding: 2px;
+}
+
+.lg-seg-sm .lg-seg-btn {
+	flex: 0 0 auto;
+	height: 24px;
+	padding: 0 10px;
+	font-size: 11.5px;
+}
+
+.lg-filter-range {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.lg-input-date {
+	width: 132px;
+	height: 28px;
+	font-size: 11.5px;
+}
+
+.lg-filter-tilde {
+	color: var(--text-faint);
+	font-size: 11px;
+}
+
+.lg-filter-q {
+	flex: 1 1 150px;
+	min-width: 120px;
+	max-width: 240px;
+	height: 28px;
+	font-size: 12px;
+}
+
+.lg-filter-stat {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 11.5px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.lg-filter-count {
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.lg-filter-cats {
+	gap: 6px;
+}
+
+.lg-fchip {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 24px;
+	padding: 0 8px;
+	border-radius: 12px;
+	border: 1px solid var(--lg-border);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 11.5px;
+	cursor: pointer;
+	box-shadow: none;
+}
+
+.lg-fchip:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.lg-fchip.is-on {
+	border-color: color-mix(in srgb, var(--chip, var(--interactive-accent)) 55%, transparent);
+	background: color-mix(in srgb, var(--chip, var(--interactive-accent)) 14%, transparent);
+	color: var(--text-normal);
+	font-weight: 600;
+}
+
+.lg-fchip-n {
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-fchip.is-on .lg-fchip-n {
+	color: var(--text-muted);
+}
+
+/* 选中栏 */
+
+.lg-selbar {
+	position: absolute;
+	left: 50%;
+	bottom: 16px;
+	transform: translateX(-50%);
+	z-index: 8;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	row-gap: 6px;
+	padding: 6px 10px;
+	border-radius: 999px;
+	border: 1px solid color-mix(in srgb, var(--interactive-accent) 40%, transparent);
+	background: color-mix(in srgb, var(--interactive-accent) 8%, var(--background-primary));
+	box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+	backdrop-filter: blur(6px);
+	font-size: 12px;
+	max-width: calc(100% - 32px);
+}
+
+.lg-selbar.is-empty {
+	display: none;
+}
+
+/* 取消选择：一个小叉，比「取消选择」四个字省地方，选中栏才排得下一行 */
+.lg-selbar-x {
+	flex: 0 0 auto;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: none;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-faint);
+	font-size: 11px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.lg-selbar-x:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.lg-selbar-count {
+	font-weight: 600;
+}
+
+.lg-selbar-sum {
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-btn-sm {
+	height: 26px;
+	padding: 0 10px;
+	font-size: 11.5px;
+}
+
+/* 选中栏里的按钮再紧一点：六颗按钮 + 计数要挤进一个胶囊 */
+.lg-selbar .lg-btn-sm {
+	height: 24px;
+	padding: 0 8px;
+	font-size: 11px;
+}
+
+.lg-btn-danger-ghost {
+	color: var(--lg-danger);
+	border-color: color-mix(in srgb, var(--lg-danger) 35%, transparent);
+}
+
+.lg-btn-danger-ghost:hover {
+	background: color-mix(in srgb, var(--lg-danger) 12%, transparent);
+	color: var(--lg-danger);
+}
+
+/* 表格 */
+
+.lg-ltable {
+	border: 1px solid var(--lg-border);
+	border-radius: 10px;
+	background: var(--background-primary);
+}
+
+.lg-lhead,
+.lg-lrow {
+	display: grid;
+	grid-template-columns: 26px 92px 118px minmax(0, 1fr) 104px 30px;
+	align-items: center;
+	gap: 8px;
+	padding: 0 10px;
+}
+
+.lg-lhead {
+	height: 32px;
+	font-size: 10.5px;
+	color: var(--text-faint);
+	background: var(--background-secondary);
+	border-bottom: 1px solid var(--lg-border);
+	border-radius: 10px 10px 0 0;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+
+.lg-lhead .is-num {
+	text-align: right;
+}
+
+.lg-lsort {
+	border: none;
+	background: transparent;
+	padding: 0;
+	font-size: 10.5px;
+	color: var(--text-faint);
+	cursor: pointer;
+	box-shadow: none;
+	text-align: left;
+}
+
+.lg-lsort.is-num {
+	text-align: right;
+}
+
+.lg-lsort:hover {
+	color: var(--text-normal);
+	background: transparent;
+}
+
+.lg-lrow {
+	height: 34px;
+	border-bottom: 1px solid color-mix(in srgb, var(--lg-border) 60%, transparent);
+	font-size: 12.5px;
+	cursor: default;
+	position: relative;
+}
+
+.lg-lrow:last-child {
+	border-bottom: none;
+	border-radius: 0 0 9px 9px;
+}
+
+.lg-lrow:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-lrow.is-sel {
+	background: color-mix(in srgb, var(--interactive-accent) 11%, transparent);
+}
+
+.lg-lrow.is-sel::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	background: var(--interactive-accent);
+}
+
+.lg-lbody.is-dragging {
+	user-select: none;
+}
+
+.lg-lbody.is-dragging .lg-lrow:hover {
+	background: transparent;
+}
+
+.lg-lbody.is-dragging .lg-lrow.is-sel:hover {
+	background: color-mix(in srgb, var(--interactive-accent) 11%, transparent);
+}
+
+.lg-lcheck {
+	width: 14px;
+	height: 14px;
+	border-radius: 4px;
+	border: 1.5px solid var(--lg-border);
+	position: relative;
+	justify-self: center;
+	flex: none;
+	cursor: pointer;
+}
+
+/* 小方框只有 14px，点击区扩到 30px，不用瞄 */
+.lg-lcheck::before {
+	content: "";
+	position: absolute;
+	inset: -8px;
+}
+
+.lg-lrow:hover .lg-lcheck:not(.is-on) {
+	border-color: var(--text-faint);
+}
+
+.lg-lcheck-all {
+	padding: 0;
+	cursor: pointer;
+	box-shadow: none;
+	background: transparent;
+}
+
+.lg-lcheck.is-on {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+}
+
+.lg-lcheck.is-on::after {
+	content: "";
+	position: absolute;
+	left: 3px;
+	top: 1px;
+	width: 4px;
+	height: 7px;
+	border: solid var(--text-on-accent);
+	border-width: 0 1.5px 1.5px 0;
+	transform: rotate(45deg);
+}
+
+.lg-ldate {
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+	font-size: 11.5px;
+	letter-spacing: -0.1px;
+}
+
+.lg-ldate-m {
+	font-size: 9px;
+	color: var(--text-faint);
+	margin-left: 2px;
+}
+
+.lg-lcat {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.lg-lcat-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-lnote {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--text-normal);
+}
+
+.lg-lamt {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+}
+
+.lg-lamt.is-expense {
+	color: var(--lg-expense);
+}
+
+.lg-lamt.is-income {
+	color: var(--lg-income);
+}
+
+.lg-lrow-edit {
+	width: 24px;
+	height: 24px;
+	opacity: 0;
+}
+
+.lg-lrow:hover .lg-lrow-edit {
+	opacity: 0.6;
+}
+
+.lg-lrow-edit:hover {
+	opacity: 1 !important;
+}
+
+.lg-list-empty {
+	padding: 28px;
+	text-align: center;
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+.lg-list-foot {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	text-align: center;
+	padding: 2px 0 6px;
+}
+
+.lg-load-more {
+	align-self: center;
+}
+
+/* 批量修改弹窗 */
+
+.lg-modal-batch {
+	width: min(560px, 94vw);
+}
+
+.lg-batch-sum {
+	font-size: 11.5px;
+	color: var(--text-muted);
+	margin-bottom: 8px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-cat-hit {
+	font-size: 9.5px;
+	color: var(--text-faint);
+	background: var(--background-modifier-border);
+	border-radius: 6px;
+	padding: 0 4px;
+}
+
+.lg-field-suffix {
+	font-size: 11px;
+	color: var(--text-faint);
+	white-space: nowrap;
+}
+
+.lg-input-num {
+	width: 90px;
+}
+
+.lg-field-note.is-warn {
+	color: var(--lg-warn);
+}
+
+@media (max-width: 900px) {
+	.lg-lhead,
+	.lg-lrow {
+		grid-template-columns: 24px 74px 96px minmax(0, 1fr) 88px 28px;
+		gap: 6px;
+		padding: 0 8px;
+	}
+	.lg-filter-stat {
+		margin-left: 0;
+		width: 100%;
+	}
+}
+
+/* ---------- 顶部五张卡片：年度目标 / 大物 / 订阅 / 糟糕的支出 / 好运多多 ---------- */
+
+.lg-topcards {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+	padding: 10px 12px 0;
+	flex-shrink: 0;
+}
+
+.lg-goal-card,
+.lg-wu-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 86px;
+	padding: 10px 12px 9px;
+	border: 1px solid var(--lg-border);
+	border-radius: var(--lg-radius);
+	overflow: hidden;
+}
+
+/* --- 年度目标 --- */
+
+.lg-goal-card {
+	cursor: pointer;
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--interactive-accent) 9%, var(--background-primary)) 0%,
+		color-mix(in srgb, var(--interactive-accent) 2.5%, var(--background-primary)) 52%,
+		var(--background-primary) 100%
+	);
+	border-color: color-mix(in srgb, var(--interactive-accent) 22%, var(--lg-border));
+	transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.lg-goal-card:hover {
+	border-color: color-mix(in srgb, var(--interactive-accent) 46%, var(--lg-border));
+	box-shadow: 0 1px 8px color-mix(in srgb, var(--interactive-accent) 12%, transparent);
+}
+
+.lg-goal-card.is-empty {
+	border-style: dashed;
+	background: var(--background-primary);
+}
+
+/* 右下角一个很淡的引号，纯装饰 */
+.lg-goal-card::after {
+	content: "”";
+	position: absolute;
+	right: 8px;
+	bottom: -30px;
+	font-family: Georgia, "Songti SC", "Times New Roman", serif;
+	font-size: 78px;
+	line-height: 1;
+	color: var(--interactive-accent);
+	opacity: 0.06;
+	pointer-events: none;
+}
+
+.lg-goal-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 5px;
+	position: relative;
+	z-index: 1;
+}
+
+.lg-goal-title {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.3px;
+	color: var(--text-muted);
+}
+
+.lg-goal-ico {
+	font-size: 12.5px;
+	line-height: 1;
+}
+
+.lg-goal-edit {
+	opacity: 0.45;
+	transition: opacity 0.12s ease;
+}
+
+.lg-goal-card:hover .lg-goal-edit {
+	opacity: 1;
+}
+
+.lg-goal-text {
+	position: relative;
+	z-index: 1;
+	flex: 1;
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--text-normal);
+	white-space: pre-wrap;
+	word-break: break-word;
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+.lg-goal-text.is-placeholder {
+	font-size: 11.5px;
+	color: var(--text-faint);
+	line-height: 1.5;
+}
+
+.lg-goal-foot {
+	position: relative;
+	z-index: 1;
+	margin-top: 6px;
+	font-size: 10.5px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-goal-foot b {
+	font-weight: 600;
+}
+
+/* --- 大物 --- */
+
+.lg-wu-card {
+	background: var(--background-primary);
+}
+
+.lg-wu-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 6px;
+}
+
+.lg-wu-title {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.3px;
+	color: var(--text-muted);
+}
+
+.lg-wu-ico {
+	font-size: 12.5px;
+	line-height: 1;
+}
+
+/* 四张卡并一排，每张只有二百多像素，所以「大数字」和「列表」改成上下叠 */
+
+.lg-wu-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-height: 0;
+}
+
+.lg-wu-big {
+	display: grid;
+	grid-template-columns: auto auto;
+	justify-content: start;
+	align-items: baseline;
+	column-gap: 6px;
+	row-gap: 1px;
+	min-width: 0;
+}
+
+.lg-wu-big-num {
+	font-size: 19px;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.3px;
+	font-variant-numeric: tabular-nums;
+	color: var(--lg-expense);
+}
+
+.lg-wu-big-unit {
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+.lg-wu-big-sub {
+	grid-column: 1 / -1;
+	font-size: 10px;
+	color: var(--text-faint);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-wu-list {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	padding-top: 6px;
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-wu-row {
+	display: grid;
+	grid-template-columns: 16px minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 4px;
+	margin: 0 -4px;
+	border-radius: 5px;
+	font-size: 11.5px;
+	cursor: pointer;
+}
+
+.lg-wu-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-wu-emo {
+	font-size: 12px;
+	line-height: 1;
+	text-align: center;
+}
+
+.lg-wu-row-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-wu-row-daily {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--lg-expense);
+}
+
+.lg-wu-row-days {
+	min-width: 42px;
+	text-align: right;
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-wu-empty {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 6px;
+}
+
+.lg-wu-empty-text {
+	flex: 1;
+	font-size: 11.5px;
+	line-height: 1.5;
+	color: var(--text-faint);
+}
+
+/* --- 订阅（月视图右边栏最上面） --- */
+
+/* 这块是防忘的，不是看账的：先给日期，再谈钱 */
+.lg-sub-nets {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 6px;
+	margin-bottom: 8px;
+}
+
+.lg-sub-net {
+	padding: 5px 8px 6px;
+	border-radius: 7px;
+	background: var(--background-secondary);
+	border: 1px solid transparent;
+}
+
+.lg-sub-net.is-now {
+	background: color-mix(in srgb, var(--interactive-accent) 7%, var(--background-secondary));
+	border-color: color-mix(in srgb, var(--interactive-accent) 22%, transparent);
+}
+
+.lg-sub-net-top {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px;
+}
+
+.lg-sub-net-k {
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+.lg-sub-net-count {
+	font-size: 9.5px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-sub-net-amt {
+	margin-top: 1px;
+	font-size: 13px;
+	font-weight: 650;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-normal);
+	letter-spacing: -0.2px;
+}
+
+.lg-sub-net-amt.is-none {
+	color: var(--text-faint);
+	font-weight: 500;
+}
+
+.lg-sub-items {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	max-height: 232px;
+	overflow-y: auto;
+	margin: 0 -4px;
+	padding: 0 4px;
+}
+
+.lg-sub-item {
+	display: grid;
+	grid-template-columns: 15px minmax(0, 1fr);
+	align-items: start;
+	gap: 6px;
+	padding: 4px;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.lg-sub-item:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-sub-item.is-stale {
+	opacity: 0.55;
+}
+
+.lg-sub-emo {
+	font-size: 12px;
+	line-height: 1.35;
+	text-align: center;
+}
+
+.lg-sub-main {
+	min-width: 0;
+}
+
+.lg-sub-l1 {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 6px;
+}
+
+.lg-sub-name {
+	font-size: 11.5px;
+	color: var(--text-normal);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-sub-amt {
+	flex-shrink: 0;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	color: var(--lg-expense);
+	white-space: nowrap;
+}
+
+.lg-sub-amt > i {
+	font-style: normal;
+	font-size: 9.5px;
+	color: var(--text-faint);
+}
+
+.lg-sub-l2 {
+	display: flex;
+	align-items: baseline;
+	gap: 5px;
+	margin-top: 1px;
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-sub-date {
+	flex-shrink: 0;
+}
+
+.lg-sub-tip {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-sub-tip.is-soon {
+	color: var(--lg-warn);
+	font-weight: 600;
+}
+
+.lg-sub-tip.is-over {
+	color: var(--lg-danger);
+	font-weight: 600;
+}
+
+.lg-sub-tip.is-stale {
+	color: var(--text-faint);
+}
+
+/* 「已续 4 年」：同名订阅的资历，摆在行尾不抢续订日 */
+.lg-sub-years {
+	flex-shrink: 0;
+	margin-left: auto;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: var(--background-modifier-hover);
+	color: var(--text-muted);
+	font-size: 9.5px;
+	line-height: 1.5;
+	white-space: nowrap;
+}
+
+.lg-sub-years + .lg-sub-act {
+	margin-left: 4px;
+}
+
+/* --- 会出掉：买了还会二手卖的临时支出 --- */
+.lg-sub-sep {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 9px 0 3px;
+	padding-top: 8px;
+	border-top: 1px solid var(--lg-border);
+	font-size: 10.5px;
+	color: var(--text-muted);
+}
+
+.lg-sub-sep-n {
+	margin-left: auto;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-faint);
+}
+
+/* 一条订阅都没有的时候，这段紧跟在标题下面 —— 顶上加条横线会显得凭空多出来一道 */
+.lg-card-head + .lg-sub-sep {
+	margin-top: 0;
+	padding-top: 0;
+	border-top: none;
+}
+
+/* 净额是负的 = 卖得比买价高，那不是开销而是进账，别跟支出一个颜色 */
+.lg-sub-amt > b.is-plus {
+	color: var(--lg-income);
+}
+
+.lg-temp-item .lg-sub-amt > b {
+	font-weight: 600;
+}
+
+/* 「续了」：到期前后常显，平时 hover 才出来 —— 窄栏里不能常年占着一行宽度 */
+.lg-sub-act {
+	display: none;
+	flex-shrink: 0;
+	margin-left: auto;
+	height: auto;
+	padding: 0 5px;
+	border: 1px solid color-mix(in srgb, var(--interactive-accent) 34%, transparent);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+	box-shadow: none;
+	color: var(--interactive-accent);
+	font-size: 9.5px;
+	line-height: 1.45;
+	cursor: pointer;
+}
+
+.lg-sub-item:hover .lg-sub-act,
+.lg-sub-item.is-due .lg-sub-act {
+	display: inline-block;
+}
+
+.lg-sub-act:hover {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+/* 订阅 / 充值：两个小标签切换，右边一个 ＋ */
+.lg-recur-tabs {
+	display: inline-flex;
+	flex-shrink: 0;
+	margin-left: auto;
+	padding: 1px;
+	gap: 1px;
+	border-radius: 6px;
+	background: var(--background-secondary);
+}
+
+.lg-recur-tab {
+	height: auto;
+	padding: 1px 6px;
+	border: none;
+	border-radius: 5px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-faint);
+	font-size: 10px;
+	line-height: 1.6;
+	cursor: pointer;
+}
+
+.lg-recur-tab.is-on {
+	background: var(--background-primary);
+	color: var(--text-normal);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.lg-sub-board .lg-card-head {
+	gap: 6px;
+}
+
+.lg-sub-board .lg-icon-btn {
+	width: 20px;
+	height: 20px;
+	flex-shrink: 0;
+	font-size: 15px;
+	line-height: 1;
+	border-radius: 5px;
+}
+
+/* 充值卡那一行：图标并进了第一行，所以不再是「图标 + 内容」两栏 */
+.lg-card-item {
+	grid-template-columns: minmax(0, 1fr);
+	padding: 5px 4px 7px;
+}
+
+.lg-card-item .lg-sub-emo {
+	margin-right: 4px;
+	font-size: 11px;
+}
+
+/* 名字吃掉中间的空白，否则 space-between 会把名字顶到正中间去 */
+.lg-card-item .lg-sub-name {
+	flex: 1;
+	min-width: 0;
+}
+
+.lg-card-item.is-expired {
+	opacity: 0.6;
+}
+
+/* 过期了但钱还在，别用删除线 —— 那看着像卡已经作废 */
+.lg-card-item.is-expired .lg-sub-name {
+	color: var(--text-muted);
+}
+
+.lg-sub-amt.is-dead {
+	color: var(--text-faint);
+	font-weight: 500;
+}
+
+.lg-sub-used {
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+/* 花掉多少：2px 的细条，够看出「快用完了」就行，不抢文字 */
+.lg-card-bar {
+	height: 2px;
+	margin-top: 4px;
+	border-radius: 2px;
+	background: color-mix(in srgb, var(--text-faint) 22%, transparent);
+	overflow: hidden;
+}
+
+.lg-card-bar > i {
+	display: block;
+	height: 100%;
+	border-radius: 2px;
+	background: color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+}
+
+.lg-card-item.is-low .lg-card-bar > i {
+	background: var(--lg-warn);
+}
+
+/* 记账弹窗里的「从卡里扣」 */
+.lg-card-pick .lg-card-select {
+	width: 100%;
+}
+
+/* 新增充值弹窗 */
+/* 这几行比默认的「标签 + 一个控件」多几个格子，得自己排 —— 不然会掉到第二行去 */
+.lg-modal-card .lg-card-name {
+	grid-template-columns: 72px 44px minmax(0, 1fr);
+	gap: 8px;
+}
+
+.lg-modal-card .lg-card-amt {
+	grid-template-columns: 72px minmax(0, 1fr) auto 88px;
+	gap: 8px;
+}
+
+.lg-modal-card .lg-card-exp {
+	grid-template-columns: 72px minmax(0, 1fr) auto;
+	gap: 8px;
+}
+
+.lg-modal-card .lg-card-ico {
+	width: 44px;
+	text-align: center;
+}
+
+.lg-card-sep {
+	flex-shrink: 0;
+	margin: 0 2px;
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.lg-card-bonus {
+	width: 88px;
+}
+
+.lg-card-clear {
+	margin-left: 6px;
+}
+
+.lg-sub-foot {
+	margin-top: 7px;
+	padding-top: 6px;
+	border-top: 1px solid var(--lg-border);
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+/* 记账弹窗里的「订阅」三选一 */
+.lg-sub-pick {
+	margin: 6px 0 2px;
+}
+
+.lg-sub-pick .lg-field {
+	margin: 0 0 4px;
+}
+
+/* 「会出掉」的回收价：比普通两列多一个 ¥ 号，得自己排，不然输入框会掉到下一行 */
+.lg-resale {
+	grid-template-columns: 72px auto minmax(0, 1fr);
+	gap: 8px;
+}
+
+.lg-resale-cur {
+	font-size: 13px;
+	color: var(--text-muted);
+	margin-right: -4px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-resale-input {
+	width: 100%;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-field-note.is-hidden {
+	display: none;
+}
+
+/* --- 糟糕的支出 / 好运多多 --- */
+
+.lg-flag-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: 76px;
+	padding: 9px 12px 8px;
+	border: 1px solid var(--lg-border);
+	border-radius: var(--lg-radius);
+	background: var(--background-primary);
+	overflow: hidden;
+}
+
+.lg-flag-card.is-bad {
+	border-color: color-mix(in srgb, var(--lg-danger) 24%, var(--lg-border));
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--lg-danger) 7%, var(--background-primary)) 0%,
+		var(--background-primary) 62%
+	);
+}
+
+.lg-flag-card.is-lucky {
+	border-color: color-mix(in srgb, var(--lg-warn) 26%, var(--lg-border));
+	background: linear-gradient(
+		135deg,
+		color-mix(in srgb, var(--lg-warn) 8%, var(--background-primary)) 0%,
+		var(--background-primary) 62%
+	);
+}
+
+.lg-flag-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 5px;
+}
+
+.lg-flag-title {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11.5px;
+	font-weight: 600;
+	letter-spacing: 0.3px;
+	color: var(--text-muted);
+}
+
+.lg-flag-ico {
+	font-size: 12.5px;
+	line-height: 1;
+}
+
+.lg-flag-count {
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-flag-body {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-height: 0;
+}
+
+.lg-flag-big {
+	display: grid;
+	grid-template-columns: auto auto;
+	justify-content: start;
+	align-items: baseline;
+	column-gap: 6px;
+	min-width: 0;
+}
+
+.lg-flag-num {
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.2px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-flag-card.is-bad .lg-flag-num {
+	color: var(--lg-danger);
+}
+
+.lg-flag-card.is-lucky .lg-flag-num {
+	color: var(--lg-warn);
+}
+
+.lg-flag-unit {
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+.lg-flag-list {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	padding-top: 6px;
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-flag-row {
+	display: grid;
+	grid-template-columns: 14px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 6px;
+	padding: 1px 4px;
+	margin: 0 -4px;
+	border-radius: 5px;
+	font-size: 11px;
+	cursor: pointer;
+}
+
+.lg-flag-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-flag-emo {
+	font-size: 11.5px;
+	line-height: 1;
+	text-align: center;
+}
+
+.lg-flag-name {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.lg-flag-note {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* 糟糕的原因：紧跟在名称下面的一行小字 */
+.lg-flag-reason {
+	font-size: 10px;
+	line-height: 1.35;
+	color: var(--text-faint);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-flag-card.is-bad .lg-flag-reason {
+	color: color-mix(in srgb, var(--lg-danger) 58%, var(--text-faint));
+}
+
+.lg-flag-amt {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}
+
+.lg-flag-card.is-bad .lg-flag-amt {
+	color: color-mix(in srgb, var(--lg-danger) 76%, var(--text-normal));
+}
+
+.lg-flag-card.is-lucky .lg-flag-amt {
+	color: color-mix(in srgb, var(--lg-warn) 80%, var(--text-normal));
+}
+
+.lg-flag-empty {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	font-size: 11px;
+	line-height: 1.5;
+	color: var(--text-faint);
+}
+
+/* ---------- 右侧：支出排名前 5 ---------- */
+
+.lg-top5 {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.lg-top5-row {
+	position: relative;
+	display: grid;
+	grid-template-columns: 14px minmax(0, 1fr) auto;
+	align-items: baseline;
+	column-gap: 6px;
+	padding: 4px 6px;
+	border-radius: 6px;
+	cursor: pointer;
+	overflow: hidden;
+}
+
+.lg-top5-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-top5-row > *:not(.lg-top5-fill) {
+	position: relative;
+	z-index: 1;
+}
+
+/* 底色的淡条 = 相对第一名的比例，不额外占行高 */
+.lg-top5-fill {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	border-radius: 6px;
+	background: var(--cat, #9aa0a6);
+	opacity: 0.15;
+	pointer-events: none;
+}
+
+.lg-top5-rank {
+	text-align: center;
+	font-size: 10px;
+	font-weight: 700;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-top5-row:first-child .lg-top5-rank {
+	color: var(--text-normal);
+}
+
+.lg-top5-name {
+	font-size: 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-top5-amt {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--lg-expense);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-top5-sub {
+	grid-column: 2 / -1;
+	font-size: 10px;
+	line-height: 1.35;
+	color: var(--text-faint);
+}
+
+.lg-top5-sub::before {
+	content: "";
+	display: inline-block;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	margin-right: 4px;
+	vertical-align: 1px;
+	background: var(--cat, #9aa0a6);
+}
+
+/* 宽屏四张并一排；窄一点就退回 2×2，再窄单列 —— 只是换行，不再拆成大卡 */
+
+/* 界线放到 900：侧栏/分屏常年在 900–1200，这一段必须保住一排四张 */
+@media (max-width: 900px) {
+	.lg-topcards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 620px) {
+	.lg-topcards {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ---------- 单笔记录的图标 ---------- */
+
+/* 记账弹窗：支出/收入切换 + 右边那个图标按钮 */
+.lg-seg-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 4px;
+}
+
+.lg-seg-row .lg-seg {
+	flex: 1;
+	margin-bottom: 0;
+}
+
+.lg-icon-pick {
+	flex-shrink: 0;
+	width: 34px;
+	height: 34px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px dashed var(--lg-border);
+	border-radius: 9px;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: none;
+	transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.lg-icon-pick:hover {
+	border-color: var(--interactive-accent);
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.lg-icon-pick.is-set {
+	border-style: solid;
+	border-color: var(--lg-border);
+	background: var(--background-secondary);
+	font-size: 19px;
+}
+
+.lg-icon-pick.is-set:hover {
+	border-color: var(--interactive-accent);
+}
+
+/* 挑图标的浮层：挂在 body 上，所以用 Obsidian 的全局变量而不是 --lg-* */
+.lg-iconpop {
+	position: fixed;
+	z-index: 9999;
+	width: 296px;
+	max-height: 384px;
+	display: flex;
+	flex-direction: column;
+	padding: 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+	background: var(--background-primary);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
+}
+
+.lg-iconpop-input {
+	width: 100%;
+	height: 32px;
+	margin-bottom: 6px;
+	padding: 0 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	background: var(--background-modifier-form-field);
+	color: var(--text-normal);
+	font-size: 14px;
+}
+
+.lg-iconpop-input:focus {
+	border-color: var(--interactive-accent);
+	box-shadow: none;
+}
+
+.lg-iconpop-body {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding-right: 2px;
+}
+
+.lg-iconpop-label {
+	margin: 6px 0 3px;
+	font-size: 10px;
+	letter-spacing: 0.4px;
+	color: var(--text-faint);
+}
+
+.lg-iconpop-label:first-child {
+	margin-top: 0;
+}
+
+.lg-iconpop-grid {
+	display: grid;
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+	gap: 2px;
+}
+
+.lg-iconpop-cell {
+	height: 30px;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	font-size: 17px;
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: none;
+}
+
+.lg-iconpop-cell:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-iconpop-cell.is-active {
+	background: color-mix(in srgb, var(--interactive-accent) 16%, transparent);
+	box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+
+.lg-iconpop-foot {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: 6px;
+	padding-top: 6px;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+/* 日历胶囊 / 搜索结果里，图标顶掉那个小圆点 */
+.lg-chip-ico {
+	flex-shrink: 0;
+	font-size: 10px;
+	line-height: 1;
+}
+
+.lg-search-ico {
+	text-align: center;
+	font-size: 10px;
+	line-height: 1;
+}
+
+/* ---------- 日历里拖着记录换日子 ---------- */
+
+.lg-chip {
+	cursor: grab;
+	/* 拖动的时候别把名字选成一片蓝 */
+	user-select: none;
+}
+
+.lg-chip:active {
+	cursor: grabbing;
+}
+
+/* 被拖走的那一个留在原地，变淡 */
+.lg-chip.is-dragging {
+	opacity: 0.3;
+}
+
+/* 跟着光标跑的那份克隆 */
+.lg-chip-ghost {
+	position: fixed;
+	z-index: 9999;
+	pointer-events: none;
+	margin: 0;
+	opacity: 0.95;
+	/* 原胶囊是 12% 透明底，浮在格子上会看不清，这里给个实一点底 */
+	background: color-mix(in srgb, var(--chip, #9aa0a6) 26%, var(--background-primary));
+	transform: rotate(1.2deg);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+/* 拖动过程中整页都是「抓着」的手型，免得停在半路上光标乱跳 */
+body.lg-dragging-chip,
+body.lg-dragging-chip * {
+	cursor: grabbing !important;
+}
+
+.lg-cell.is-drop-target {
+	border-color: var(--interactive-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 8%, var(--background-primary));
+	box-shadow: inset 0 0 0 1.5px var(--interactive-accent);
+}
+
+.lg-cell.is-drop-target .lg-daynum {
+	color: var(--interactive-accent);
+	font-weight: 700;
+}
+
+/* 设置页：分类前面那个可点的图标格 */
+.lg-set-ico {
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid var(--lg-border);
+	border-radius: 6px;
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	font-size: 14px;
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: none;
+}
+
+.lg-set-ico:hover {
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+}
+
+.lg-set-ico.is-empty {
+	border-style: dashed;
+	color: var(--text-faint);
+}
+
+
+/* ---------- 备注（和名称分开的一行纯文本） ---------- */
+
+/* 明细表里：名称一行，备注一行，有备注的行自然变高 */
+.lg-lrow {
+	height: auto;
+	min-height: 34px;
+	padding-top: 5px;
+	padding-bottom: 5px;
+}
+
+.lg-lnote {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 1px;
+	min-width: 0;
+}
+
+.lg-lnote-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--text-normal);
+}
+
+/* 明细里跟在名字前面的记号：糟糕 / 好运 */
+.lg-lnote-tag {
+	display: inline-block;
+	margin-right: 5px;
+	padding: 0 5px;
+	border-radius: 4px;
+	font-size: 9.5px;
+	line-height: 15px;
+	vertical-align: 1px;
+	letter-spacing: 0.2px;
+}
+
+.lg-lnote-tag.is-bad {
+	color: var(--lg-danger);
+	background: color-mix(in srgb, var(--lg-danger) 14%, transparent);
+}
+
+.lg-lnote-tag.is-lucky {
+	color: color-mix(in srgb, var(--lg-warn) 88%, var(--text-normal));
+	background: color-mix(in srgb, var(--lg-warn) 16%, transparent);
+}
+
+/* 外快：兼职挣的钱。和「好运」同一种提示色，但更实一点 —— 那是辛苦钱，不是天上掉的 */
+.lg-lnote-tag.is-extra {
+	color: color-mix(in srgb, var(--lg-income) 80%, var(--text-normal));
+	background: color-mix(in srgb, var(--lg-income) 12%, transparent);
+}
+
+.lg-lnote-memo {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 11px;
+	line-height: 1.4;
+	color: var(--text-faint);
+}
+
+/* 糟糕的原因：明细里单独一行，淡红，和备注（灰）区分开 */
+.lg-lnote-reason {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 10.5px;
+	line-height: 1.4;
+	color: color-mix(in srgb, var(--lg-danger) 70%, var(--text-faint));
+}
+
+/* 弹窗里「为什么糟糕」：勾了才展开，不勾就整块收起来 */
+.lg-bad-reason.is-hidden {
+	display: none;
+}
+
+/* 搜索结果里跟在名称后面 */
+.lg-search-memo {
+	color: var(--text-faint);
+}
+
+.lg-search-memo.is-hit {
+	color: var(--interactive-accent);
+}
+
+/* 日历胶囊上的小笔尖：这条里面有汇总备注 */
+.lg-chip-memo {
+	flex-shrink: 0;
+	font-size: 9px;
+	line-height: 1;
+	opacity: 0.55;
+}
+
+/* ---------- 分次：一次付掉、按次摊开 ---------- */
+
+/* 日历上的分次胶囊：虚线边 + 右上角 3/16，明确不是单独一笔 */
+.lg-chip.is-spread {
+	cursor: pointer;
+	border: 1px dashed color-mix(in srgb, var(--chip, #9aa0a6) 55%, transparent);
+	background: color-mix(in srgb, var(--chip, #9aa0a6) 7%, transparent);
+}
+
+.lg-chip.is-spread:hover {
+	background: color-mix(in srgb, var(--chip, #9aa0a6) 18%, transparent);
+}
+
+.lg-chip-loop {
+	flex-shrink: 0;
+	font-size: 9px;
+	line-height: 1;
+	color: color-mix(in srgb, var(--chip, #9aa0a6) 85%, var(--text-normal));
+}
+
+/* 记账弹窗里的分次面板 */
+.lg-spread {
+	margin: 2px 0 6px;
+}
+
+.lg-spread-toggle {
+	margin: 0;
+}
+
+.lg-spread-pane {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 8px;
+	padding: 9px 10px;
+	border: 1px solid var(--lg-border);
+	border-radius: var(--lg-radius);
+	background: var(--background-secondary);
+}
+
+.lg-spread-pane.is-off {
+	display: none;
+}
+
+.lg-spread-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.lg-spread-label {
+	flex-shrink: 0;
+	color: var(--text-faint);
+}
+
+.lg-spread-count {
+	width: 58px;
+	padding: 3px 6px;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-spread-freq {
+	width: auto;
+	min-width: 84px;
+	padding: 3px 6px;
+}
+
+.lg-spread-from {
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-normal);
+	font-weight: 600;
+}
+
+.lg-spread-until {
+	width: 140px;
+	padding: 3px 6px;
+}
+
+.lg-spread-sum {
+	font-size: 11px;
+	line-height: 1.5;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-spread-sum.is-error {
+	color: var(--lg-danger);
+}
+
+/* ---------- 右键菜单 ---------- */
+
+.lg-menu {
+	position: fixed;
+	z-index: 9999;
+	min-width: 176px;
+	padding: 4px;
+	border: 1px solid var(--lg-border);
+	border-radius: var(--lg-radius);
+	background: var(--background-primary);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.lg-menu-item {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	width: 100%;
+	padding: 6px 9px;
+	border: none;
+	border-radius: 6px;
+	background: transparent;
+	box-shadow: none;
+	font-size: 12.5px;
+	color: var(--text-normal);
+	text-align: left;
+	cursor: pointer;
+}
+
+.lg-menu-item:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-menu-item.is-danger {
+	color: var(--lg-danger);
+}
+
+.lg-menu-label {
+	flex: 1;
+}
+
+.lg-menu-hint {
+	flex-shrink: 0;
+	font-size: 10.5px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-menu-sep {
+	height: 1px;
+	margin: 4px 6px;
+	background: var(--lg-border);
+}
+
+/* ---------- 明细里的「分次」标注 ---------- */
+
+.lg-lnote-spread {
+	font-size: 10.5px;
+	line-height: 1.5;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* 订阅那行比「分次」更值得看一眼：它代表以后每个月都会再扣一次 */
+.lg-lnote-spread.is-sub {
+	color: color-mix(in srgb, var(--interactive-accent) 70%, var(--text-faint));
+}
+
+/* 刷卡消费：和订阅用同一种「这是特殊的一笔」的提示色 */
+.lg-lnote-spread.is-card {
+	color: color-mix(in srgb, var(--lg-warn) 75%, var(--text-faint));
+}
+
+/* 会出掉：金额那栏已经是净额了，这行负责交代净额怎么来的 */
+.lg-lnote-spread.is-temp {
+	color: color-mix(in srgb, var(--lg-expense) 70%, var(--text-faint));
+}
+
+/* 明细：一行里的小项。默认挤成一行，点一下摊开看全 —— 不要让它把整张列表撑高 */
+.lg-lnote-spread.is-items {
+	cursor: pointer;
+}
+
+.lg-lnote-spread.is-items:hover {
+	color: var(--text-muted);
+}
+
+.lg-lnote-spread.is-items.is-open {
+	white-space: normal;
+	overflow: visible;
+	text-overflow: clip;
+	line-height: 1.6;
+}
+
+/* 摊开时只在项与项之间断行，「打车 ¥23」这种一项内部不拆开 */
+.lg-lnote-item {
+	white-space: nowrap;
+}
+
+/* 明细里带负号的那几项是进账（赢了的那场），用收入色标出来 */
+.lg-lnote-item.is-credit {
+	color: var(--lg-income);
+}
+
+/* 收入记录里的负号反过来：那是这一串里净出去的钱，该用支出的颜色 */
+.lg-lrow.is-income .lg-lnote-item.is-credit {
+	color: var(--lg-expense);
+}
+
+/* 明细项自己那天：写在名字前面，灰一点，不跟名称抢 */
+.lg-lnote-item-date {
+	margin-right: 3px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 合并为分次的弹窗 ---------- */
+
+.lg-modal-merge {
+	width: min(560px, 92vw);
+}
+
+.lg-merge-lead {
+	margin-bottom: 10px;
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--text-muted);
+}
+
+.lg-merge-list {
+	margin-bottom: 12px;
+	padding: 8px 10px;
+	border: 1px solid var(--lg-border);
+	border-radius: var(--lg-radius);
+	background: var(--background-secondary);
+}
+
+.lg-merge-list-head {
+	margin-bottom: 4px;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.lg-merge-row {
+	font-size: 11.5px;
+	line-height: 1.6;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+	white-space: pre;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.lg-merge-more {
+	font-size: 11px;
+	color: var(--text-faint);
+	opacity: 0.8;
+}
+
+.lg-merge-row-line {
+	margin-bottom: 10px;
+}
+
+/* 确认弹窗里的换行要真的换行 */
+.lg-confirm-msg {
+	white-space: pre-line;
+}
+
+/* 两列字段里要占满一整行的说明文字 */
+.lg-field-note.is-block {
+	grid-column: 1 / -1;
+	margin-top: 0;
+}
+
+/* ================= 训练 ================= */
+
+.lg-train-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+	gap: 12px;
+	align-items: start;
+}
+
+.lg-train-cal {
+	border: 1px solid var(--lg-border);
+	border-radius: 12px;
+	padding: 11px 13px 13px;
+	background: var(--background-primary);
+	min-width: 0;
+}
+
+.lg-train-cal-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	margin-bottom: 9px;
+}
+
+.lg-train-cal-title {
+	font-size: 12px;
+	letter-spacing: 0.06em;
+	color: var(--text-faint);
+}
+
+.lg-train-cal-sub {
+	font-size: 11px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-train-week,
+.lg-train-cells {
+	display: grid;
+	grid-template-columns: repeat(7, minmax(0, 1fr));
+	gap: 3px;
+}
+
+.lg-train-week {
+	margin-bottom: 3px;
+}
+
+.lg-train-wd {
+	text-align: center;
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+.lg-train-cell {
+	min-height: 74px;
+	padding: 4px 4px 5px;
+	border: 1px solid var(--lg-border);
+	border-radius: 7px;
+	background: var(--background-primary);
+	cursor: pointer;
+	overflow: hidden;
+}
+
+.lg-train-cell:hover {
+	border-color: color-mix(in srgb, var(--dash-fit, #3e7f6b) 45%, var(--lg-border));
+}
+
+.lg-train-cell.is-out {
+	opacity: 0.35;
+}
+
+.lg-train-cell.is-today {
+	border-color: #3e7f6b;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, #3e7f6b 30%, transparent);
+}
+
+.lg-train-cell-top {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 3px;
+}
+
+.lg-train-day {
+	font-size: 11px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-train-cell.is-today .lg-train-day {
+	color: #3e7f6b;
+	font-weight: 600;
+}
+
+.lg-train-min {
+	font-size: 9.5px;
+	color: color-mix(in srgb, #3e7f6b 70%, var(--text-faint));
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-train-items {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin-top: 3px;
+}
+
+.lg-train-chip {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	padding: 2px 4px;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--kind, #3e7f6b) 13%, transparent);
+	border-left: 2px solid var(--kind, #3e7f6b);
+	font-size: 10px;
+	line-height: 1.3;
+	color: var(--text-normal);
+	overflow: hidden;
+	cursor: pointer;
+}
+
+.lg-train-chip-name {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-train-more {
+	font-size: 9.5px;
+	color: var(--text-faint);
+	padding-left: 4px;
+}
+
+.lg-train-side {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+
+.lg-train-kpi {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.lg-train-kpi-item {
+	padding: 8px 10px;
+	border: 1px solid var(--lg-border);
+	border-radius: 10px;
+	background: var(--background-secondary);
+	min-width: 0;
+}
+
+.lg-train-kpi-label {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	letter-spacing: 0.05em;
+}
+
+.lg-train-kpi-num {
+	margin-top: 3px;
+	font-size: 18px;
+	font-weight: 500;
+	color: var(--text-normal);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-train-kpi-sub {
+	margin-top: 2px;
+	font-size: 10px;
+	color: var(--text-faint);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.lg-train-card {
+	border: 1px solid var(--lg-border);
+	border-radius: 12px;
+	padding: 10px 12px 11px;
+	background: var(--background-primary);
+}
+
+.lg-train-card-title {
+	font-size: 12px;
+	letter-spacing: 0.06em;
+	color: var(--text-faint);
+	margin-bottom: 8px;
+}
+
+.lg-train-empty {
+	font-size: 11.5px;
+	color: var(--text-faint);
+	padding: 2px 0 4px;
+}
+
+.lg-train-kind-row {
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr) 42px;
+	align-items: center;
+	gap: 8px;
+	padding: 3px 0;
+}
+
+.lg-train-kind-label {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11.5px;
+	color: var(--text-normal);
+	min-width: 0;
+}
+
+.lg-train-kind-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--kind);
+	flex-shrink: 0;
+}
+
+.lg-train-kind-cnt {
+	margin-left: auto;
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+.lg-train-kind-track {
+	height: 5px;
+	border-radius: 3px;
+	background: var(--background-modifier-border);
+	overflow: hidden;
+}
+
+.lg-train-kind-fill {
+	display: block;
+	height: 100%;
+	background: var(--kind);
+}
+
+.lg-train-kind-min {
+	font-size: 10px;
+	text-align: right;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-train-act-row {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 3.5px 0;
+	font-size: 11.5px;
+	min-width: 0;
+}
+
+.lg-train-act-ico {
+	width: 15px;
+	text-align: center;
+	flex-shrink: 0;
+}
+
+.lg-train-act-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--text-normal);
+}
+
+.lg-train-act-min {
+	flex-shrink: 0;
+	font-size: 10.5px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-train-svc-row {
+	display: flex;
+	align-items: baseline;
+	gap: 7px;
+	padding: 4px 0;
+	border-bottom: 1px dashed var(--lg-border);
+	cursor: pointer;
+	min-width: 0;
+}
+
+.lg-train-svc-row:last-of-type {
+	border-bottom: none;
+}
+
+.lg-train-svc-name {
+	flex: 1;
+	min-width: 0;
+	font-size: 11.5px;
+	color: var(--text-normal);
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-train-svc-meta {
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-train-svc-per {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #3e7f6b;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-train-hint {
+	margin-top: 7px;
+	font-size: 10.5px;
+	line-height: 1.5;
+	color: var(--text-faint);
+}
+
+@media (max-width: 1080px) {
+	.lg-train-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ================= 训练弹窗 ================= */
+
+.lg-modal-workout {
+	width: min(560px, 92vw);
+}
+
+.lg-kind-row {
+	display: flex;
+	gap: 6px;
+	margin-bottom: 10px;
+	flex-wrap: wrap;
+}
+
+.lg-kind-btn {
+	padding: 4px 13px;
+	border: 1px solid var(--lg-border);
+	border-radius: 999px;
+	background: transparent;
+	box-shadow: none;
+	font-size: 12px;
+	color: var(--text-muted);
+	height: 27px;
+	cursor: pointer;
+}
+
+.lg-kind-btn.is-on {
+	border-color: var(--kind);
+	background: color-mix(in srgb, var(--kind) 14%, transparent);
+	color: var(--text-normal);
+	font-weight: 600;
+}
+
+.lg-act-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	margin-bottom: 12px;
+}
+
+.lg-act-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 10px;
+	border: 1px solid var(--lg-border);
+	border-radius: 999px;
+	background: transparent;
+	box-shadow: none;
+	font-size: 12px;
+	color: var(--text-muted);
+	height: 26px;
+	cursor: pointer;
+}
+
+.lg-act-chip.is-on {
+	border-color: var(--kind, var(--interactive-accent));
+	background: color-mix(in srgb, var(--kind, var(--interactive-accent)) 15%, transparent);
+	color: var(--text-normal);
+	font-weight: 600;
+}
+
+.lg-act-chip.is-add {
+	border-style: dashed;
+	color: var(--text-faint);
+}
+
+.lg-act-ico {
+	flex-shrink: 0;
+}
+
+.lg-quick-row {
+	display: flex;
+	gap: 4px;
+	margin-top: 6px;
+}
+
+.lg-quick-btn {
+	padding: 2px 9px;
+	border: 1px solid var(--lg-border);
+	border-radius: 6px;
+	background: transparent;
+	box-shadow: none;
+	font-size: 11px;
+	color: var(--text-faint);
+	height: 23px;
+	cursor: pointer;
+}
+
+.lg-quick-btn.is-on {
+	border-color: var(--interactive-accent);
+	color: var(--text-normal);
+}
+
+.lg-select-wide {
+	width: 100%;
+}
+
+/* ================= 大物计价设置弹窗 ================= */
+
+.lg-modal-service {
+	width: min(620px, 94vw);
+}
+
+.lg-cfg-label {
+	margin: 12px 0 6px;
+	font-size: 11px;
+	letter-spacing: 0.06em;
+	color: var(--text-faint);
+}
+
+.lg-cfg-seg {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 6px;
+	margin-bottom: 4px;
+}
+
+.lg-cfg-opt {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	padding: 8px 10px;
+	border: 1px solid var(--lg-border);
+	border-radius: 9px;
+	background: transparent;
+	box-shadow: none;
+	text-align: left;
+	cursor: pointer;
+	height: auto;
+}
+
+.lg-cfg-opt.is-on {
+	border-color: var(--interactive-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 9%, transparent);
+}
+
+.lg-cfg-opt-title {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.lg-cfg-opt-desc {
+	font-size: 10.5px;
+	line-height: 1.45;
+	color: var(--text-faint);
+}
+
+.lg-cfg-num {
+	width: 110px;
+}
+
+.lg-period-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 8px 0;
+}
+
+.lg-period-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.lg-period-idx {
+	width: 16px;
+	font-size: 10.5px;
+	color: var(--text-faint);
+	flex-shrink: 0;
+}
+
+.lg-period-row input[type="date"] {
+	flex: 1;
+	min-width: 0;
+	padding: 3px 6px;
+	font-size: 12px;
+}
+
+.lg-period-dash {
+	flex-shrink: 0;
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+@media (max-width: 560px) {
+	.lg-cfg-seg {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* ================= 大物卡片新增元素 ================= */
+
+.lg-svc-basis {
+	margin-left: 6px;
+	padding: 1px 6px;
+	border: 1px solid var(--lg-border);
+	border-radius: 999px;
+	font-size: 9.5px;
+	color: var(--text-faint);
+	letter-spacing: 0.03em;
+}
+
+.lg-svc-target {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 7px;
+}
+
+.lg-svc-target-track {
+	flex: 1;
+	height: 4px;
+	border-radius: 2px;
+	background: var(--background-modifier-border);
+	overflow: hidden;
+	min-width: 40px;
+}
+
+.lg-svc-target-fill {
+	display: block;
+	height: 100%;
+	background: var(--lg-warn, #b98a16);
+}
+
+.lg-svc-target-hint {
+	flex-shrink: 0;
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-svc-target-hint.is-done {
+	color: var(--lg-warn, #b98a16);
+	font-weight: 600;
+}
+
+.lg-svc-target-hint.is-warn {
+	color: var(--lg-danger, #a32d2d);
+}
+
+.lg-svc-idle-hint {
+	margin-top: 6px;
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--lg-warn, #b98a16) 12%, transparent);
+	font-size: 10.5px;
+	line-height: 1.45;
+	color: color-mix(in srgb, var(--lg-warn, #b98a16) 85%, var(--text-normal));
+}
+
+.lg-svc-card.is-idle {
+	border-color: color-mix(in srgb, var(--lg-warn, #b98a16) 40%, var(--lg-border));
+}
+
+.lg-kpi-value.is-warn {
+	color: var(--lg-warn, #b98a16);
+}
+
+/* ================= 大物：暂停态 / 可归属 ================= */
+
+/* 暂停不是退役：东西还在手上，只是分母停住了。所以压暗一点、留一道琥珀色的边和徽章，
+   跟「已退役」的灰掉区分开 —— 一眼能看出「还能按继续用」 */
+.lg-svc-card.is-paused {
+	opacity: 0.88;
+	background: var(--background-primary);
+}
+
+.lg-svc-card.is-paused::before {
+	background: var(--lg-warn) !important;
+	opacity: 0.5;
+}
+
+.lg-svc-badge.is-paused {
+	background: color-mix(in srgb, var(--lg-warn) 16%, transparent);
+	color: var(--lg-warn);
+}
+
+.lg-svc-card.is-paused .lg-svc-daily-num {
+	color: var(--text-muted);
+}
+
+/* 设置弹窗里的「现在是暂停状态」条 */
+.lg-cfg-paused {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 2px 0 12px;
+	padding: 8px 11px;
+	border: 1px solid color-mix(in srgb, var(--lg-warn) 42%, transparent);
+	border-radius: 9px;
+	background: color-mix(in srgb, var(--lg-warn) 9%, transparent);
+}
+
+.lg-cfg-paused-text {
+	flex: 1;
+	min-width: 0;
+	font-size: 11.5px;
+	line-height: 1.55;
+	color: var(--text-normal);
+}
+
+/* 训练页卡片标题行：标题 + 「改 / 去选」 */
+.lg-train-card-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.lg-train-card-head .lg-train-card-title {
+	margin-bottom: 0;
+	flex: 1;
+	min-width: 0;
+}
+
+.lg-train-edit {
+	flex-shrink: 0;
+	border: 1px solid var(--lg-border);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 10.5px;
+	padding: 1px 8px;
+	border-radius: 5px;
+	cursor: pointer;
+	line-height: 1.6;
+}
+
+.lg-train-edit:hover {
+	color: var(--text-normal);
+	border-color: var(--text-faint);
+}
+
+/* 训练弹窗里「新项目」的行内输入 */
+.lg-act-new {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 1 1 100%;
+	min-width: 0;
+	margin-top: 4px;
+}
+
+.lg-act-new .lg-input {
+	flex: 1;
+	min-width: 0;
+	height: 28px;
+	font-size: 12px;
+}
+
+/* ---------------- 训练页搬家门牌 ---------------- */
+
+.lg-moved {
+	max-width: 560px;
+	margin: 48px auto;
+	padding: 20px 22px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 12px;
+	background: var(--background-primary);
+}
+
+.lg-moved-title {
+	font-size: 15px;
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.lg-moved-desc {
+	font-size: 12px;
+	line-height: 1.85;
+	color: var(--text-muted);
+	margin-bottom: 8px;
+}
+
+.lg-moved-meta {
+	font-size: 11px;
+	line-height: 1.7;
+	color: var(--text-faint);
+	margin-bottom: 14px;
+}
+
+.lg-moved-actions {
+	display: flex;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+/* 分次卡到期：和「手动退役」要能分开 —— 一个是东西没了，一个是卡用完了 */
+.lg-svc-badge.is-expired {
+	background: transparent;
+	color: var(--text-muted);
+	box-shadow: inset 0 0 0 1px var(--background-modifier-border);
+}
+
+.lg-svc-ended-hint {
+	margin-top: 8px;
+	padding: 6px 8px;
+	border-radius: 6px;
+	background: var(--background-secondary);
+	font-size: 10.5px;
+	line-height: 1.65;
+	color: var(--text-muted);
+}
+
+/* ============ 预算明细表 ============ */
+
+.lg-modal.lg-bgt-modal {
+	width: min(880px, 96vw);
+}
+
+.lg-bgt-tools {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.lg-bgt-tools .lg-card-sub {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-btn.lg-bgt-open {
+	height: 24px;
+	padding: 0 9px;
+	font-size: 11px;
+	flex-shrink: 0;
+}
+
+.lg-bgt-bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin: 2px 0 6px;
+}
+
+.lg-bgt-year {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	font-size: 13px;
+}
+
+.lg-bgt-year b {
+	min-width: 56px;
+	text-align: center;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-bgt-fill {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.lg-bgt-fill-input {
+	width: 96px;
+	height: 26px;
+	padding: 2px 8px;
+	font-size: 12px;
+	border-radius: 6px;
+	border: 1px solid var(--lg-border);
+	background: var(--background-modifier-form-field);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-bgt-row {
+	display: grid;
+	grid-template-columns: 20px 40px 84px 122px 100px minmax(120px, 1fr);
+	align-items: center;
+	gap: 10px;
+	padding: 5px 6px;
+	border-bottom: 1px solid var(--lg-border);
+	font-size: 12px;
+	transition: background 0.12s ease;
+}
+
+.lg-bgt-row.is-head {
+	font-size: 11px;
+	color: var(--text-faint);
+	border-bottom: 1px solid var(--lg-border);
+	padding: 2px 6px 4px;
+}
+
+/* 表头「预算」对齐输入框里的数字，而不是右边框 —— 列里是 ¥ 打头的输入框 */
+.lg-bgt-row.is-head .lg-bgt-num.is-budget {
+	text-align: left;
+	padding-left: 18px;
+}
+
+.lg-bgt-body {
+	/* 12 行得能一起看见：聚焦到本月时一旦要滚动，1 月的行就被顶出去了 */
+	max-height: min(60vh, 540px);
+	overflow-y: auto;
+}
+
+.lg-bgt-row.is-over {
+	background: color-mix(in srgb, var(--lg-danger) 7%, transparent);
+}
+
+.lg-bgt-row.is-empty .lg-bgt-spent {
+	opacity: 0.6;
+}
+
+/* 勾了「这个月不算」：整行退到背景里，但还看得见数字 —— 别让人以为数据没了 */
+.lg-bgt-row.is-skip {
+	opacity: 0.5;
+}
+
+.lg-bgt-row.is-skip .lg-bgt-spent {
+	opacity: 1;
+}
+
+.lg-bgt-skip {
+	width: 13px;
+	height: 13px;
+	margin: 0;
+	cursor: pointer;
+	accent-color: var(--interactive-accent);
+}
+
+.lg-bgt-skip-head {
+	font-size: 9.5px;
+	line-height: 1.2;
+	color: var(--text-faint);
+	white-space: nowrap;
+}
+
+.lg-bgt-row.is-focus {
+	border-radius: 7px;
+	box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+
+.lg-bgt-m {
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-bgt-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-bgt-spent {
+	color: var(--text-muted);
+}
+
+/* 汇总里的外快：它不是预算也不是已花，单独一格，颜色跟收入走 */
+.lg-bgt-spent.is-extra {
+	color: color-mix(in srgb, var(--lg-income) 80%, var(--text-muted));
+}
+
+.lg-bgt-cell {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+}
+
+.lg-bgt-cur {
+	color: var(--text-faint);
+	font-size: 11px;
+	flex-shrink: 0;
+}
+
+.lg-bgt-input,
+.lg-bgt-note {
+	width: 100%;
+	min-width: 0;
+	height: 26px;
+	padding: 2px 8px;
+	font-size: 12px;
+	border-radius: 6px;
+	border: 1px solid var(--lg-border);
+	background: var(--background-modifier-form-field);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-bgt-input:focus,
+.lg-bgt-note:focus {
+	border-color: var(--interactive-accent);
+}
+
+.lg-bgt-note.is-off {
+	opacity: 0.45;
+	border-style: dashed;
+	background: transparent;
+}
+
+.lg-bgt-diff {
+	color: var(--text-faint);
+}
+
+.lg-bgt-diff.is-saved {
+	color: var(--lg-warn);
+}
+
+.lg-bgt-diff.is-over {
+	color: var(--lg-danger);
+	font-weight: 600;
+}
+
+.lg-bgt-diff.is-off {
+	color: var(--text-faint);
+	font-weight: 400;
+}
+
+.lg-bgt-sum {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-top: 10px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-bgt-sum-main {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.lg-bgt-sum-k {
+	color: var(--text-faint);
+	font-size: 11px;
+}
+
+.lg-bgt-sum-v {
+	font-weight: 600;
+}
+
+.lg-bgt-sum-side {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+}
+
+.lg-bgt-sum-note {
+	flex-basis: 100%;
+	font-size: 10.5px;
+	line-height: 1.4;
+	color: var(--text-faint);
+}
+
+.lg-bgt-net.is-saved {
+	color: var(--lg-warn);
+}
+
+.lg-bgt-net.is-over {
+	color: var(--lg-danger);
+}
+
+/* ============ 预算池横幅 ============ */
+
+.lg-pool {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 8px 12px 4px;
+	padding: 9px 12px;
+	border-radius: var(--lg-radius);
+	border: 1px solid color-mix(in srgb, var(--lg-warn) 34%, var(--lg-border));
+	background: color-mix(in srgb, var(--lg-warn) 8%, var(--background-primary));
+}
+
+.lg-page > .lg-pool {
+	margin: 0;
+}
+
+.lg-pool.is-over {
+	border-color: color-mix(in srgb, var(--lg-danger) 34%, var(--lg-border));
+	background: color-mix(in srgb, var(--lg-danger) 7%, var(--background-primary));
+}
+
+.lg-pool.is-clickable {
+	cursor: pointer;
+}
+
+.lg-pool.is-clickable:hover {
+	border-color: color-mix(in srgb, var(--lg-warn) 60%, var(--interactive-accent));
+}
+
+.lg-pool.is-over.is-clickable:hover {
+	border-color: color-mix(in srgb, var(--lg-danger) 60%, var(--interactive-accent));
+}
+
+.lg-pool-ico {
+	font-size: 17px;
+	line-height: 1;
+	flex-shrink: 0;
+}
+
+.lg-pool-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.lg-pool-title {
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.lg-pool.is-saved .lg-pool-title b,
+.lg-pool-title {
+	color: var(--text-normal);
+}
+
+.lg-pool-sub {
+	font-size: 11px;
+	color: var(--text-muted);
+	line-height: 1.45;
+	margin-top: 2px;
+}
+
+.lg-btn.lg-pool-go {
+	height: 24px;
+	padding: 0 10px;
+	font-size: 11px;
+	flex-shrink: 0;
+}
+
+/* ============ 年视图：月卡的差额与原因 ============ */
+
+.lg-month-budget-right {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin-left: auto;
+}
+
+/* 月卡上的「+外快」：紧跟在预算数字后面，说明这个月的差额里掺了副业的钱 */
+.lg-month-extra {
+	flex: none;
+	padding: 0 4px;
+	border-radius: 3px;
+	font-size: 9px;
+	line-height: 13px;
+	letter-spacing: 0.2px;
+	color: color-mix(in srgb, var(--lg-income) 85%, var(--text-normal));
+	background: color-mix(in srgb, var(--lg-income) 12%, transparent);
+}
+
+.lg-month-diff.is-saved {
+	color: var(--lg-warn);
+}
+
+.lg-month-diff.is-over {
+	color: var(--lg-danger);
+	font-weight: 600;
+}
+
+.lg-badge.is-skip {
+	background: transparent;
+	border: 1px dashed var(--lg-border);
+	color: var(--text-faint);
+	font-weight: 500;
+}
+
+.lg-month-why {
+	margin-top: 4px;
+	padding-left: 6px;
+	border-left: 2px solid color-mix(in srgb, var(--lg-danger) 55%, transparent);
+	font-size: 10px;
+	line-height: 1.4;
+	color: var(--text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* ============ 侧栏：本月不算预算 ============ */
+
+.lg-budget-skip {
+	padding: 7px 9px;
+	border-radius: 7px;
+	border: 1px dashed var(--lg-border);
+	background: var(--background-secondary);
+	cursor: pointer;
+}
+
+.lg-budget-skip:hover {
+	border-color: var(--interactive-accent);
+}
+
+.lg-budget-skip-t {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.lg-budget-skip-s {
+	margin-top: 2px;
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+/* ============ 侧栏：本月超支原因 ============ */
+
+.lg-budget-why {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	margin-top: 6px;
+	padding: 4px 6px;
+	border-radius: 6px;
+	background: var(--background-modifier-hover);
+	font-size: 11px;
+	cursor: pointer;
+}
+
+.lg-budget-why:hover {
+	background: var(--background-modifier-active-hover, var(--background-modifier-hover));
+}
+
+.lg-budget-why-k {
+	color: var(--text-faint);
+	flex-shrink: 0;
+}
+
+.lg-budget-why-v {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--text-normal);
+}
+
+.lg-btn.lg-budget-why-add {
+	height: auto;
+	margin-top: 4px;
+	padding: 0;
+	justify-content: flex-start;
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.lg-btn.lg-budget-why-add:hover {
+	color: var(--interactive-accent);
+	background: transparent;
+}
+
+/* ============ 储值卡详情 ============ */
+
+.lg-modal.lg-modal-cd {
+	width: min(560px, 94vw);
+}
+
+.lg-cd-top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.lg-cd-id {
+	min-width: 0;
+}
+
+.lg-cd-name {
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.lg-cd-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	margin-top: 3px;
+	font-size: 11px;
+	color: var(--text-muted);
+}
+
+.lg-cd-meta > span {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-cd-note {
+	margin-top: 3px;
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.lg-cd-dim {
+	color: var(--text-faint);
+}
+
+.lg-cd-soon {
+	color: var(--lg-warn);
+	font-weight: 600;
+}
+
+.lg-cd-dead {
+	color: var(--lg-danger);
+	font-weight: 600;
+}
+
+.lg-cd-amt {
+	display: flex;
+	align-items: baseline;
+	gap: 3px;
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-cd-amt b {
+	font-size: 19px;
+	font-weight: 600;
+}
+
+.lg-cd-amt i {
+	font-size: 11px;
+	font-style: normal;
+	color: var(--text-faint);
+}
+
+.lg-cd-amt.is-dead b,
+.lg-cd-amt.is-dead i {
+	color: var(--text-faint);
+	text-decoration: line-through;
+}
+
+.lg-cd-warn {
+	margin-top: 8px;
+	padding: 5px 8px;
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--lg-danger) 9%, transparent);
+	border: 1px solid color-mix(in srgb, var(--lg-danger) 28%, transparent);
+	font-size: 11px;
+	color: var(--lg-danger);
+}
+
+.lg-cd-bar {
+	height: 4px;
+	margin: 8px 0 2px;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--text-faint) 20%, transparent);
+	overflow: hidden;
+}
+
+.lg-cd-bar > i {
+	display: block;
+	height: 100%;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--interactive-accent) 55%, transparent);
+}
+
+.lg-cd-tiles {
+	display: grid;
+	/* 侧栏很窄的时候自动折成一列，而不是把三格挤成条 */
+	grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.lg-cd-tile {
+	padding: 8px 10px;
+	border-radius: 8px;
+	border: 1px solid var(--lg-border);
+	background: var(--background-secondary);
+	min-width: 0;
+}
+
+.lg-cd-tile-k {
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+.lg-cd-tile-v {
+	margin-top: 3px;
+	font-size: 14px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-cd-tile-v.is-bonus {
+	color: var(--lg-warn);
+}
+
+.lg-cd-tile-v.is-used {
+	color: var(--lg-expense);
+}
+
+.lg-cd-tile-v.is-dim {
+	color: var(--text-faint);
+	font-weight: 500;
+}
+
+.lg-cd-tile-s {
+	margin-top: 2px;
+	font-size: 10px;
+	color: var(--text-faint);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-cd-sec {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	margin: 14px 0 4px;
+	padding-bottom: 5px;
+	border-bottom: 1px solid var(--lg-border);
+}
+
+.lg-cd-sec-k {
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.lg-cd-sec-v {
+	font-size: 11px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-cd-list {
+	max-height: 40vh;
+	overflow-y: auto;
+	margin: 0 -4px;
+}
+
+.lg-cd-row {
+	display: grid;
+	grid-template-columns: 52px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 4px;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: 12.5px;
+}
+
+.lg-cd-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-cd-date {
+	font-size: 11px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-cd-mid {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+}
+
+.lg-cd-ico {
+	flex-shrink: 0;
+	font-size: 14px;
+}
+
+.lg-cd-what {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	min-width: 0;
+}
+
+.lg-cd-what-main {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-cd-what-sub {
+	flex-shrink: 0;
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+.lg-cd-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+.lg-cd-foot {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 14px;
+	padding-top: 10px;
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-cd-foot .lg-btn {
+	height: 28px;
+	font-size: 12px;
+}
+
+/* ============ 记账弹窗：赠金抵消 ============ */
+
+/* 挑的卡没赠金就把整格收起来 —— 留个空格子会让人以为「还能填但没填」 */
+.lg-field.is-hidden {
+	display: none;
+}
+
+/* 跟上面「从卡里扣」那个下拉一样铺满，否则只有一个字段是窄的，看着像没填完 */
+.lg-card-pick .lg-card-bonus {
+	width: 100%;
+	font-variant-numeric: tabular-nums;
+}
+
+/* 填得比赠金余额还多：不拦，但框子得红一下，后面那行提示会说清楚 */
+.lg-input.lg-card-bonus.is-over {
+	border-color: color-mix(in srgb, var(--lg-danger) 55%, var(--lg-border));
+	background: color-mix(in srgb, var(--lg-danger) 7%, var(--background-modifier-form-field));
+}
+
+/* ---------- 储蓄（每月抄一次余额） ---------- */
+
+/* 投资涨跌跟着国内行情走：涨红跌绿。正好和「进账红、出账绿」是同一套色 */
+.is-gain {
+	color: var(--lg-income);
+}
+
+.is-loss {
+	color: var(--lg-expense);
+}
+
+.lg-sav-wrap,
+.lg-pl-wrap {
+	display: flex;
+	flex-direction: column;
+}
+
+.lg-sav-chart {
+	display: flex;
+	align-items: flex-end;
+	gap: 5px;
+	height: 150px;
+	padding-top: 8px;
+	border-bottom: 1px solid var(--lg-border);
+}
+
+.lg-sav-col {
+	flex: 1 1 0;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	align-items: stretch;
+	min-width: 0;
+}
+
+/* 柱顶的缩写金额：柱子都从 0 起，差得不多时全靠这行数字分辨 */
+.lg-sav-tip {
+	height: 14px;
+	font-size: 9.5px;
+	line-height: 14px;
+	text-align: center;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+/* 一根柱子：底下金色那截是投资，上面是没投出去的现金 */
+.lg-sav-bar {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	min-width: 0;
+	border-radius: 3px 3px 0 0;
+	overflow: hidden;
+	transition: height 0.25s ease;
+}
+
+.lg-sav-seg {
+	min-height: 0;
+}
+
+.lg-sav-seg.is-cash {
+	background: color-mix(in srgb, var(--interactive-accent) 42%, transparent);
+}
+
+.lg-sav-seg.is-invest {
+	background: color-mix(in srgb, var(--lg-warn) 88%, transparent);
+}
+
+.lg-sav-labels,
+.lg-pl-labels {
+	display: flex;
+	gap: 5px;
+	padding-top: 4px;
+}
+
+.lg-sav-label,
+.lg-pl-label {
+	flex: 1 1 0;
+	text-align: center;
+	font-size: 9.5px;
+	color: var(--text-faint);
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.lg-sav-label.is-year {
+	color: var(--text-muted);
+}
+
+.lg-legend-item.is-sav-cash::before {
+	background: color-mix(in srgb, var(--interactive-accent) 60%, transparent);
+}
+
+.lg-legend-item.is-sav-invest::before {
+	background: color-mix(in srgb, var(--lg-warn) 90%, transparent);
+}
+
+/* 涨跌图：零轴在中间，涨的往上、跌的往下 */
+.lg-pl-chart {
+	position: relative;
+	display: flex;
+	gap: 5px;
+	height: 128px;
+	padding-top: 8px;
+	border-bottom: 1px solid var(--lg-border);
+	background: linear-gradient(
+		to bottom,
+		transparent calc(50% - 0.5px),
+		var(--lg-border) calc(50% - 0.5px),
+		var(--lg-border) calc(50% + 0.5px),
+		transparent calc(50% + 0.5px)
+	);
+}
+
+.lg-pl-col {
+	position: relative;
+	flex: 1 1 0;
+	height: 100%;
+	min-width: 0;
+}
+
+.lg-pl-bar {
+	position: absolute;
+	left: 18%;
+	right: 18%;
+	transition: height 0.25s ease;
+}
+
+.lg-pl-bar.is-gain {
+	background: color-mix(in srgb, var(--lg-income) 80%, transparent);
+	border-radius: 2px 2px 0 0;
+}
+
+.lg-pl-bar.is-loss {
+	background: color-mix(in srgb, var(--lg-expense) 80%, transparent);
+	border-radius: 0 0 2px 2px;
+}
+
+.lg-pl-zero {
+	position: absolute;
+	left: 36%;
+	right: 36%;
+	top: calc(50% - 1px);
+	height: 2px;
+	border-radius: 1px;
+	background: var(--text-faint);
+	opacity: 0.45;
+}
+
+/* 「该抄余额了」那条提示 */
+.lg-sav-due {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	border: 1px solid var(--lg-border);
+	border-left: 3px solid var(--lg-warn);
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--lg-warn) 8%, var(--background-primary));
+	font-size: 11.5px;
+	color: var(--text-muted);
+}
+
+.lg-sav-due-ico {
+	font-size: 13px;
+}
+
+.lg-sav-due .lg-btn {
+	margin-left: auto;
+}
+
+/* 快照表 */
+.lg-sav-table {
+	font-size: 11.5px;
+}
+
+.lg-sav-trow {
+	display: grid;
+	grid-template-columns: 84px repeat(4, minmax(0, 1fr)) minmax(80px, 1.2fr);
+	gap: 8px;
+	align-items: center;
+	padding: 6px 4px;
+	border-bottom: 1px solid var(--lg-border);
+	cursor: pointer;
+}
+
+.lg-sav-trow:last-child {
+	border-bottom: none;
+}
+
+.lg-sav-trow.is-head {
+	font-size: 10px;
+	color: var(--text-faint);
+	cursor: default;
+}
+
+.lg-sav-trow:not(.is-head):hover {
+	background: var(--background-modifier-hover);
+	border-radius: 5px;
+}
+
+.lg-sav-trow .is-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-sav-note {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-align: right;
+}
+
+/* ---------- 记储蓄的弹窗 ---------- */
+
+.lg-sav-date {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.lg-sav-date .lg-input {
+	width: 148px;
+}
+
+.lg-sav-in-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
+
+.lg-sav-in-wrap .lg-input {
+	width: 130px;
+	flex: 0 0 auto;
+}
+
+.lg-sav-in-wrap .lg-field-note {
+	margin: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-sav-hero {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	margin: 6px 0 4px;
+	padding: 10px 12px;
+	border-radius: 9px;
+	background: var(--background-secondary);
+}
+
+.lg-sav-hero-main {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.lg-sav-hero-label {
+	font-size: 11px;
+	color: var(--text-muted);
+}
+
+.lg-sav-hero-num {
+	font-size: 26px;
+	font-weight: 650;
+	letter-spacing: -0.5px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-sav-hero-sub {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 11px;
+	color: var(--text-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.lg-sav-hero-sep {
+	color: var(--text-faint);
+}
+
+.lg-sav-hero-pct {
+	color: var(--text-faint);
+}
+
+.lg-sav-hero-warn {
+	font-size: 11px;
+	color: var(--lg-warn);
+	line-height: 1.4;
+}
+
+.lg-sav-group {
+	margin-top: 10px;
+	border: 1px solid var(--lg-border);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.lg-sav-head {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	padding: 6px 8px;
+	background: var(--background-secondary);
+}
+
+.lg-sav-title {
+	font-size: 11.5px;
+	font-weight: 600;
+}
+
+.lg-sav-sub {
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+.lg-sav-sum {
+	margin-left: auto;
+	font-size: 12px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-sav-rows {
+	max-height: 232px;
+	overflow-y: auto;
+}
+
+.lg-sav-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 128px 22px;
+	align-items: center;
+	gap: 6px;
+	padding: 0 8px;
+	height: 32px;
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-sav-row.is-head {
+	height: 24px;
+	border-top: none;
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+.lg-sav-row.is-head .is-num {
+	text-align: right;
+}
+
+.lg-sav-name-wrap {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.lg-sav-ico {
+	font-size: 13px;
+	line-height: 1;
+}
+
+.lg-sav-name {
+	font-size: 13px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-sav-tag {
+	font-size: 9.5px;
+	color: var(--text-faint);
+	border: 1px solid var(--lg-border);
+	border-radius: 4px;
+	padding: 0 3px;
+	line-height: 1.4;
+}
+
+.lg-sav-name-input,
+.lg-sav-amt {
+	border: none !important;
+	background: transparent !important;
+	box-shadow: none !important;
+	height: 30px;
+	padding: 0 2px !important;
+	font-size: 13px;
+	min-width: 0;
+}
+
+.lg-sav-name-input::placeholder {
+	color: var(--text-faint);
+	opacity: 0.7;
+}
+
+.lg-sav-amt {
+	text-align: right;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-sav-amt::placeholder {
+	color: var(--text-faint);
+	opacity: 0.55;
+	font-weight: 400;
+}
+
+.lg-sav-amt.is-error {
+	color: var(--lg-danger);
+}
+
+/* 负余额（欠款、亏到本金以下）：标个红，让人一眼看出负号被记住了，而不是被吞了 */
+.lg-sav-amt.is-neg {
+	color: var(--lg-danger);
+}
+
+.lg-sav-del {
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-faint);
+	font-size: 11px;
+	line-height: 1;
+	cursor: pointer;
+	border-radius: 4px;
+	opacity: 0;
+}
+
+.lg-sav-row:hover .lg-sav-del,
+.lg-sav-del:focus-visible {
+	opacity: 1;
+}
+
+.lg-sav-del:hover {
+	color: var(--lg-danger);
+	background: var(--background-modifier-hover);
+}
+
+@media (hover: none) {
+	.lg-sav-del {
+		opacity: 0.5;
+	}
+}
+
+.lg-sav-group-foot {
+	display: flex;
+	align-items: center;
+	padding: 5px 8px;
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-sav-in .lg-input {
+	max-width: 150px;
+}
+
+.lg-sav-in .lg-field-note {
+	margin-left: 6px;
+}
+
+/* ---------- 账户管理 ---------- */
+
+.lg-acc-list {
+	display: flex;
+	flex-direction: column;
+	margin: 8px 0;
+	border: 1px solid var(--lg-border);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.lg-acc-row {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr) 52px 36px 26px;
+	gap: 6px;
+	align-items: center;
+	padding: 5px 8px;
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-acc-row:first-child {
+	border-top: none;
+}
+
+.lg-acc-row.is-archived {
+	opacity: 0.55;
+}
+
+.lg-acc-ico {
+	width: 36px;
+	padding: 2px 0 !important;
+	text-align: center;
+	font-size: 13px;
+}
+
+.lg-acc-name {
+	font-size: 12.5px;
+}
+
+.lg-acc-kind {
+	height: 24px;
+	padding: 0 6px;
+	border: 1px solid var(--lg-border);
+	border-radius: 6px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+	font-size: 11px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.lg-acc-kind:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-acc-kind.is-invest {
+	color: var(--lg-warn);
+	border-color: color-mix(in srgb, var(--lg-warn) 45%, var(--lg-border));
+}
+
+.lg-acc-arch {
+	font-size: 10.5px;
+}
+
+.lg-acc-del {
+	width: 24px;
+	height: 22px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-faint);
+	font-size: 10px;
+	line-height: 1;
+	cursor: pointer;
+	border-radius: 4px;
+	opacity: 0.45;
+}
+
+.lg-acc-del:hover {
+	opacity: 1;
+	color: var(--lg-danger);
+	background: var(--background-modifier-hover);
+}
+
+.lg-empty-actions {
+	display: flex;
+	gap: 8px;
+	justify-content: center;
+	margin-top: 10px;
+}
+
+/* ---------- 物品（长期要买的东西 · 比单价） ---------- */
+
+.lg-goods-list {
+	display: flex;
+	flex-direction: column;
+}
+
+/* 分类筛选条：数字是「几种物品」，补货时看的是种类不是次数 */
+.lg-goods-cats {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	padding: 0 2px 10px;
+}
+
+.lg-goods-cat {
+	padding: 3px 8px;
+	font-size: 11px;
+}
+
+.lg-goods-cat-n {
+	color: var(--text-faint);
+	font-size: 10px;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+.lg-goods-cat.is-active .lg-goods-cat-n {
+	color: var(--text-muted);
+}
+
+.lg-goods-cats > .lg-link-btn {
+	margin-left: auto;
+}
+
+.lg-goods-filter-empty {
+	padding: 20px 8px;
+	text-align: center;
+	font-size: 11.5px;
+	color: var(--text-faint);
+}
+
+.lg-goods-group {
+	border-top: 1px solid var(--lg-border);
+	padding: 8px 2px 6px;
+}
+
+.lg-goods-group:first-child {
+	border-top: none;
+}
+
+.lg-goods-ghead {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-wrap: wrap;
+	padding: 2px 2px 6px;
+}
+
+.lg-goods-ico {
+	font-size: 18px;
+	line-height: 1;
+	flex-shrink: 0;
+}
+
+.lg-goods-title {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	min-width: 0;
+}
+
+.lg-goods-name {
+	font-size: 13.5px;
+	font-weight: 650;
+	color: var(--text-normal);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-goods-unit-tag {
+	font-size: 10px;
+	color: var(--text-faint);
+	border: 1px solid var(--lg-border);
+	border-radius: 999px;
+	padding: 1px 6px;
+	white-space: nowrap;
+}
+
+.lg-goods-latest {
+	display: flex;
+	align-items: baseline;
+	gap: 2px;
+	margin-left: 4px;
+}
+
+.lg-goods-latest-num {
+	font-size: 17px;
+	font-weight: 680;
+	letter-spacing: -0.3px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-goods-latest-num.is-up {
+	color: var(--lg-income);
+}
+
+.lg-goods-latest-num.is-down {
+	color: var(--lg-expense);
+}
+
+.lg-goods-latest-per {
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+/* 涨跌：贵了红、便宜了绿 —— 和「进账红、出账绿」是同一套色，别反过来 */
+.lg-goods-trend {
+	font-size: 10.5px;
+	font-weight: 600;
+	border-radius: 999px;
+	padding: 2px 7px;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-goods-trend.is-up {
+	color: var(--lg-income);
+	background: color-mix(in srgb, var(--lg-income) 12%, transparent);
+}
+
+.lg-goods-trend.is-down {
+	color: var(--lg-expense);
+	background: color-mix(in srgb, var(--lg-expense) 12%, transparent);
+}
+
+.lg-goods-trend.is-flat,
+.lg-goods-trend.is-first {
+	color: var(--text-faint);
+	background: var(--background-modifier-hover);
+	font-weight: 500;
+}
+
+.lg-goods-meta {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-goods-again {
+	margin-left: auto;
+	flex-shrink: 0;
+}
+
+.lg-goods-mixnote {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	padding: 0 2px 6px 28px;
+}
+
+.lg-goods-table {
+	font-size: 11.5px;
+	padding-left: 28px;
+}
+
+.lg-goods-row {
+	display: grid;
+	grid-template-columns: 84px minmax(120px, 1.7fr) repeat(3, minmax(0, 1fr)) minmax(90px, 0.9fr);
+	gap: 8px;
+	align-items: center;
+	padding: 5px 4px;
+	border-bottom: 1px dashed transparent;
+	cursor: pointer;
+}
+
+.lg-goods-row:not(.is-head):hover {
+	background: var(--background-modifier-hover);
+	border-radius: 5px;
+}
+
+.lg-goods-row.is-head {
+	font-size: 10px;
+	color: var(--text-faint);
+	cursor: default;
+	padding-bottom: 2px;
+}
+
+.lg-goods-row .is-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-goods-date {
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-goods-unitprice {
+	font-weight: 600;
+}
+
+.lg-goods-row .is-num.is-up {
+	color: var(--lg-income);
+}
+
+.lg-goods-row .is-num.is-down {
+	color: var(--lg-expense);
+}
+
+.lg-goods-row .is-num.is-first {
+	color: var(--text-faint);
+	font-weight: 400;
+}
+
+/* 和组头单位不一样的几行：标出来，免得以为单价算错了 */
+.lg-goods-row .is-other-unit {
+	color: var(--text-faint);
+}
+
+/* 一笔支出记了好几项的：汇总一行在上，下面的明细缩进、字号小一号 */
+.lg-goods-row.is-set {
+	background: var(--background-secondary-alt);
+	border-radius: 5px;
+	font-weight: 600;
+	margin-top: 3px;
+}
+
+.lg-goods-row.is-sub {
+	font-size: 11px;
+	color: var(--text-muted);
+}
+
+.lg-goods-row.is-sub .lg-goods-date {
+	color: var(--text-faint);
+}
+
+.lg-goods-set-tag {
+	margin-left: 6px;
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: var(--background-modifier-hover);
+	color: var(--text-muted);
+	font-size: 9.5px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+/* ---------- 记物品的弹窗 ---------- */
+
+.lg-modal-goods {
+	width: min(560px, 94vw);
+}
+
+.lg-goods-lead {
+	margin-bottom: 10px;
+	line-height: 1.7;
+}
+
+/* 物品分类：一般就几类，别占掉半个弹窗 */
+.lg-goods-cat-grid {
+	max-height: 132px;
+}
+
+.lg-goods-source {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin-bottom: 12px;
+	min-height: 26px;
+}
+
+.lg-goods-src {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	border: 1px solid var(--lg-border);
+	border-left: 3px solid var(--lg-expense);
+	border-radius: 8px;
+	padding: 4px 8px;
+	font-size: 11.5px;
+	max-width: 100%;
+	background: color-mix(in srgb, var(--lg-expense) 6%, var(--background-primary));
+}
+
+.lg-goods-src-tag {
+	font-size: 9.5px;
+	color: var(--text-faint);
+	border: 1px solid var(--lg-border);
+	border-radius: 4px;
+	padding: 0 4px;
+	flex-shrink: 0;
+}
+
+.lg-goods-src-name {
+	font-weight: 600;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+}
+
+.lg-goods-src-amt,
+.lg-goods-src-date {
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+	flex-shrink: 0;
+}
+
+.lg-goods-src-x {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	padding: 0 2px;
+	height: 18px;
+	line-height: 1;
+	color: var(--text-faint);
+	cursor: pointer;
+	font-size: 11px;
+}
+
+.lg-goods-src-x:hover {
+	color: var(--lg-danger);
+}
+
+/* 「几项」的小角标 */
+.lg-goods-src-items {
+	font-size: 9.5px;
+	color: var(--text-faint);
+	border: 1px solid var(--lg-border);
+	border-radius: 4px;
+	padding: 0 4px;
+	flex-shrink: 0;
+}
+
+/* 一笔支出拆了明细（水乳里五样东西）：一页全填 —— 每行一个容量框，填哪行记哪行 */
+.lg-batch {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 10px 0 4px;
+	max-height: min(54vh, 480px);
+	overflow-y: auto;
+	padding-right: 2px;
+}
+
+.lg-batch-row {
+	border: 1px solid var(--lg-border);
+	border-radius: 9px;
+	padding: 8px 10px;
+	background: var(--background-primary);
+}
+
+.lg-batch-row.is-recorded {
+	background: var(--background-secondary);
+}
+
+.lg-batch-row.is-disabled {
+	opacity: 0.55;
+}
+
+.lg-batch-head {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	min-width: 0;
+	font-size: 12.5px;
+}
+
+.lg-batch-date {
+	flex: none;
+	font-size: 11px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-batch-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+}
+
+.lg-batch-amt {
+	flex: none;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-batch-tag {
+	flex: none;
+	font-size: 9.5px;
+	line-height: 1.6;
+	color: var(--text-faint);
+	border: 1px solid var(--lg-border);
+	border-radius: 4px;
+	padding: 0 4px;
+	white-space: nowrap;
+}
+
+.lg-batch-tag.is-recorded {
+	color: var(--text-accent);
+	border-color: color-mix(in srgb, var(--text-accent) 35%, transparent);
+	background: color-mix(in srgb, var(--text-accent) 10%, transparent);
+}
+
+.lg-batch-skip {
+	flex: none;
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+/* 分类 · 容量 · 单位 · 折合单价：和填分项一样，一行填完 */
+.lg-batch-fill {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 84px 60px minmax(76px, auto);
+	gap: 6px;
+	align-items: center;
+	margin-top: 7px;
+}
+
+.lg-batch-cat,
+.lg-batch-qty,
+.lg-batch-unit {
+	height: 30px;
+	font-size: 12.5px;
+	min-width: 0;
+}
+
+.lg-batch-qty {
+	text-align: right;
+}
+
+.lg-batch-unit {
+	text-align: center;
+}
+
+.lg-batch-price {
+	font-size: 11.5px;
+	color: var(--text-muted);
+	white-space: nowrap;
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-batch-num {
+	color: var(--text-normal);
+	font-weight: 600;
+}
+
+.lg-batch-per {
+	color: var(--text-faint);
+}
+
+.lg-batch-trend {
+	margin-left: 4px;
+	font-size: 10.5px;
+}
+
+.lg-batch-trend.is-up {
+	color: var(--lg-income);
+}
+
+.lg-batch-trend.is-down {
+	color: var(--lg-expense);
+}
+
+/* 表尾合计：整笔不单独记，容量、钱、均价都在这儿汇总 */
+.lg-batch-total {
+	display: none;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px 12px;
+	margin-top: 2px;
+	padding: 8px 10px;
+	border-top: 1px dashed var(--lg-border);
+	font-size: 11.5px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-batch-total.is-on {
+	display: flex;
+}
+
+.lg-batch-total-label {
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.lg-batch-total-n {
+	color: var(--text-faint);
+}
+
+.lg-batch-total-seg {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 8px;
+	padding-left: 12px;
+	border-left: 1px solid var(--lg-border);
+}
+
+.lg-batch-total-qty,
+.lg-batch-total-amt {
+	color: var(--text-normal);
+}
+
+.lg-batch-total-per {
+	color: var(--text-faint);
+}
+
+.lg-batch-summary {
+	margin: 8px 0 0;
+}
+
+@media (max-width: 560px) {
+	.lg-batch-fill {
+		grid-template-columns: minmax(0, 1fr) 72px 52px;
+	}
+
+	.lg-batch-price {
+		grid-column: 1 / -1;
+		text-align: left;
+	}
+}
+
+.lg-goods-name-wrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.lg-goods-name-wrap .lg-input {
+	flex: 1;
+}
+
+.lg-goods-line {
+	display: grid;
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+	gap: 12px;
+	align-items: end;
+}
+
+.lg-goods-box {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.lg-goods-qty {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+}
+
+.lg-goods-qty-input {
+	flex: 1;
+	min-width: 0;
+}
+
+.lg-goods-unit {
+	width: 66px;
+	flex-shrink: 0;
+	text-align: center;
+}
+
+/* 单位跟着分类走：锁上的输入框要看着像「定好的」，不像填错的 */
+.lg-goods-unit.is-locked,
+.lg-batch-unit.is-locked {
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	cursor: not-allowed;
+}
+
+/* 挂支出的那几格：名称、价格、日期跟着账走，锁着 */
+.lg-goods-name-wrap .lg-input.is-locked,
+.lg-goods-line .lg-input.is-locked,
+.lg-goods-date.is-locked {
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	cursor: not-allowed;
+}
+
+.lg-goods-unit-note {
+	margin: 0;
+}
+
+.lg-goods-date {
+	width: 150px;
+}
+
+.lg-kpi-value.is-up {
+	color: var(--lg-income);
+}
+
+.lg-kpi-value.is-down {
+	color: var(--lg-expense);
+}
+
+/* 折出来的单价：这是整个弹窗最该被看见的一行 */
+.lg-goods-calc {
+	border: 1px solid var(--lg-border);
+	border-radius: 10px;
+	padding: 9px 12px;
+	margin: 2px 0 12px;
+	background: var(--background-secondary);
+}
+
+.lg-goods-calc-main {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+}
+
+.lg-goods-calc-label {
+	font-size: 10.5px;
+	color: var(--text-muted);
+}
+
+.lg-goods-calc-num {
+	font-size: 21px;
+	font-weight: 700;
+	letter-spacing: -0.4px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-goods-calc-num.is-up {
+	color: var(--lg-income);
+}
+
+.lg-goods-calc-num.is-down {
+	color: var(--lg-expense);
+}
+
+.lg-goods-calc-per {
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.lg-goods-calc-sub {
+	margin-top: 3px;
+	font-size: 11px;
+	color: var(--text-muted);
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	line-height: 1.6;
+}
+
+.lg-goods-calc-trend {
+	font-weight: 650;
+}
+
+.lg-goods-calc-trend.is-up {
+	color: var(--lg-income);
+}
+
+.lg-goods-calc-trend.is-down {
+	color: var(--lg-expense);
+}
+
+.lg-goods-calc-warn {
+	margin-top: 5px;
+	font-size: 10.5px;
+	color: var(--lg-warn);
+}
+
+.lg-goods-prow {
+	display: grid;
+	grid-template-columns: 44px 20px minmax(0, 1fr) auto auto;
+	gap: 8px;
+	align-items: center;
+	padding: 5px 8px;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: 12px;
+}
+
+.lg-goods-prow:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-goods-ptag {
+	font-size: 9.5px;
+	color: var(--text-faint);
+	border: 1px solid var(--lg-border);
+	border-radius: 4px;
+	padding: 0 4px;
+	white-space: nowrap;
+}
+
+.lg-goods-pempty {
+	padding: 18px 8px;
+	text-align: center;
+	font-size: 11.5px;
+	color: var(--text-faint);
+}
+
+@media (max-width: 560px) {
+	.lg-goods-line {
+		grid-template-columns: 1fr;
+	}
+
+	.lg-goods-table {
+		padding-left: 0;
+	}
+
+	.lg-goods-row {
+		grid-template-columns: 66px repeat(4, minmax(0, 1fr));
+		gap: 6px;
+		font-size: 11px;
+	}
+
+	/* 窄屏先舍备注：五个数字比一句话重要 */
+	.lg-goods-row .lg-goods-note,
+	.lg-goods-row .lg-goods-note-head {
+		display: none;
+	}
+
+	.lg-goods-meta {
+		flex-basis: 100%;
+		order: 9;
+	}
+
+	.lg-goods-again {
+		margin-left: 0;
+	}
+}
+
+.lg-goods-note {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* 从支出收编来的：标一下，说明这条和账本那笔是同一件事 */
+.lg-goods-note.is-linked::before {
+	content: "🔗 ";
+	font-size: 9px;
+}
+
+/* ================= 事项（明细页一栏 + 弹窗） ================= */
+
+.lg-projects {
+	margin: 0 0 10px;
+	padding: 10px 12px;
+	border: 1px solid var(--lg-border);
+	border-radius: 10px;
+	background: var(--background-secondary);
+}
+
+.lg-projects-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.lg-projects-title {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	font-size: 12.5px;
+	font-weight: 600;
+}
+
+.lg-projects-sub {
+	font-size: 10.5px;
+	font-weight: 400;
+	color: var(--text-faint);
+}
+
+.lg-projects-empty {
+	margin-top: 6px;
+	font-size: 11px;
+	line-height: 1.6;
+	color: var(--text-faint);
+}
+
+.lg-projects-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-top: 8px;
+}
+
+.lg-project-card {
+	border: 1px solid var(--lg-border);
+	border-radius: 8px;
+	background: var(--background-primary);
+	overflow: hidden;
+}
+
+.lg-project-card-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px;
+	cursor: pointer;
+}
+
+.lg-project-card-head:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-project-caret {
+	width: 12px;
+	flex-shrink: 0;
+	color: var(--text-faint);
+	font-size: 10px;
+}
+
+.lg-project-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.lg-project-line {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	min-width: 0;
+}
+
+.lg-project-name {
+	font-size: 12.5px;
+	font-weight: 600;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-project-range {
+	flex-shrink: 0;
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-project-money {
+	display: flex;
+	gap: 12px;
+	margin-top: 1px;
+	font-size: 11px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-project-money .is-expense {
+	color: var(--text-muted);
+}
+
+.lg-project-money .is-recovered {
+	color: var(--lg-income);
+}
+
+.lg-project-money .lg-project-net {
+	color: var(--text-normal);
+	font-weight: 600;
+}
+
+.lg-project-money .lg-project-net.is-income {
+	color: var(--lg-income);
+}
+
+.lg-project-body {
+	border-top: 1px dashed var(--lg-border);
+	padding: 4px 10px 6px 30px;
+}
+
+.lg-project-entry {
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr) auto;
+	gap: 8px;
+	align-items: center;
+	padding: 3px 0;
+	font-size: 11.5px;
+	cursor: pointer;
+}
+
+.lg-project-entry:hover .lg-project-entry-name {
+	color: var(--text-accent);
+}
+
+.lg-project-entry.is-refund {
+	cursor: default;
+}
+
+.lg-project-entry-date {
+	color: var(--text-faint);
+	font-size: 10.5px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-project-entry-name {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-project-entry-amt {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-project-entry-amt.is-income {
+	color: var(--lg-income);
+}
+
+.lg-lnote-project {
+	align-self: flex-start;
+	display: inline-block;
+	margin-top: 2px;
+	padding: 0 6px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--interactive-accent) 10%, transparent);
+	color: var(--text-muted);
+	font-size: 10px;
+	line-height: 1.7;
+}
+
+/* 弹窗 */
+
+.lg-modal-project {
+	width: min(560px, 94vw);
+}
+
+.lg-modal-project-pick {
+	width: min(460px, 92vw);
+}
+
+.lg-project-refund {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 150px;
+	gap: 10px;
+}
+
+.lg-project-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin: 4px 0 6px;
+}
+
+.lg-project-row {
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr) auto auto;
+	gap: 8px;
+	align-items: center;
+	padding: 4px 9px;
+	border: 1px solid var(--lg-border);
+	border-radius: 7px;
+	font-size: 12px;
+}
+
+.lg-project-date {
+	color: var(--text-faint);
+	font-size: 10.5px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-project-name {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-project-amt {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-project-amt.is-income {
+	color: var(--lg-income);
+}
+
+.lg-project-total {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin-top: 10px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-project-total-item.is-recovered {
+	color: var(--lg-income);
+}
+
+.lg-project-total-item.is-net {
+	margin-left: auto;
+	font-weight: 600;
+}
+
+.lg-project-total-item.is-net.is-income {
+	color: var(--lg-income);
+}
+
+.lg-project-pick-meta {
+	margin-left: auto;
+	font-size: 10.5px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-project-pick-tag {
+	font-size: 9.5px;
+	color: var(--text-accent);
+	white-space: nowrap;
+}
+
+.lg-pick-row .lg-project-pick-meta {
+	margin-left: auto;
+}
+
+.lg-pick-row.is-project {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	width: 100%;
+	height: auto;
+	text-align: left;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+}
+
+/* ================= 出差（报销单：垫付核销 + 每天补贴） ================= */
+
+/* 已核销的垫付：还画在格子里，但金额划掉 —— 它不算当天/当月支出 */
+.lg-chip.is-advanced {
+	border: 1px dashed color-mix(in srgb, var(--chip, #9aa0a6) 55%, transparent);
+	background: transparent;
+	opacity: 0.8;
+}
+
+.lg-chip.is-advanced .lg-chip-amt {
+	text-decoration: line-through;
+	opacity: 0.7;
+}
+
+.lg-chip-adv {
+	flex-shrink: 0;
+	padding: 0 3px;
+	border-radius: 4px;
+	background: color-mix(in srgb, var(--lg-income) 18%, transparent);
+	color: var(--lg-income);
+	font-size: 8.5px;
+	line-height: 1.5;
+}
+
+/*
+ * 还没报回来的垫付：和「已报」一样不算当天合计，但钱确实出去了，
+ * 所以金额不划线（不是已经收回来了），只在边上标个「待报」。
+ */
+.lg-chip.is-pending {
+	border: 1px dashed color-mix(in srgb, var(--chip, #9aa0a6) 45%, transparent);
+	background: transparent;
+}
+
+.lg-chip-adv.is-pending {
+	background: color-mix(in srgb, var(--lg-warn, #c08a2e) 20%, transparent);
+	color: color-mix(in srgb, var(--lg-warn, #c08a2e) 88%, var(--text-normal));
+}
+
+/* 概览里跟在「支出」后面的小字：这笔钱花出去了，只是公司会还 */
+.lg-stat-sub {
+	margin: -1px 0 2px;
+	font-size: 10.5px;
+	line-height: 1.5;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+/* 本月收入里那笔「到账」：下面补一行说明，免得以为收入被少算了 */
+.lg-inc-namebox {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	gap: 1px;
+}
+
+.lg-inc-trip {
+	overflow: hidden;
+	white-space: normal;
+	line-height: 1.45;
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-lnote-project.is-trip {
+	background: color-mix(in srgb, var(--lg-income) 12%, transparent);
+	color: var(--lg-income);
+}
+
+/*
+ * 明细里那条报销到账：整张单子怎么结的，直接摊在名字下面。
+ * 垫付 / 补贴 / 应报 / 到账 / 净收入 / 多报少报 —— 和报销单弹窗底部同一份数，
+ * 名字列窄了就换行，不截断、不留省略号。
+ */
+.lg-lnote-settle {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 10px;
+	margin-top: 3px;
+	font-size: 10.5px;
+	line-height: 1.5;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-lnote-settle .lg-trip-sum-item {
+	white-space: nowrap;
+}
+
+/* 弹窗里「净收入」靠右对齐，明细里跟着挤成一串，不要那截空白 */
+.lg-lnote-settle .lg-trip-sum-item.is-net {
+	margin-left: 0;
+	font-size: 11px;
+}
+
+/* ---- 出差页 ---- */
+
+.lg-trip-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.lg-trip-card {
+	border: 1px solid var(--lg-border);
+	border-radius: 10px;
+	background: var(--background-primary);
+	overflow: hidden;
+}
+
+.lg-trip-card.is-settled {
+	border-left: 3px solid var(--lg-income);
+}
+
+.lg-trip-card-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 9px 12px;
+	cursor: pointer;
+}
+
+.lg-trip-card-head:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-trip-caret {
+	width: 12px;
+	color: var(--text-faint);
+	font-size: 11px;
+	flex-shrink: 0;
+}
+
+.lg-trip-main {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.lg-trip-title-line {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	min-width: 0;
+}
+
+.lg-trip-name {
+	font-size: 13px;
+	font-weight: 600;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-trip-range {
+	font-size: 10.5px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.lg-trip-badge {
+	flex-shrink: 0;
+	padding: 0 6px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+	color: var(--text-faint);
+	font-size: 9.5px;
+	line-height: 1.7;
+}
+
+.lg-trip-badge.is-part {
+	background: color-mix(in srgb, var(--text-warning, #c08a2e) 15%, transparent);
+	color: var(--text-warning, #c08a2e);
+}
+
+.lg-trip-badge.is-done {
+	background: color-mix(in srgb, var(--lg-income) 15%, transparent);
+	color: var(--lg-income);
+}
+
+.lg-trip-money {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	font-size: 11px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-trip-money .is-expense {
+	color: var(--lg-expense);
+}
+
+.lg-trip-money .is-income {
+	color: var(--lg-income);
+}
+
+.lg-trip-muted {
+	color: var(--text-faint);
+}
+
+.lg-trip-right {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+.lg-trip-net-label {
+	font-size: 9.5px;
+	color: var(--text-faint);
+}
+
+.lg-trip-net {
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--lg-income);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-trip-net.is-pending {
+	color: var(--text-warning, #c08a2e);
+}
+
+.lg-trip-net.is-under {
+	color: var(--text-warning, #c08a2e);
+}
+
+.lg-trip-diff {
+	font-size: 9.5px;
+	padding: 0 5px;
+	border-radius: 7px;
+}
+
+.lg-trip-diff.is-over,
+.lg-trip-foot .is-over,
+.lg-trip-sum-item.is-over {
+	color: var(--lg-income);
+}
+
+.lg-trip-diff.is-under,
+.lg-trip-foot .is-under,
+.lg-trip-sum-item.is-under {
+	color: var(--text-warning, #c08a2e);
+}
+
+.lg-trip-body {
+	padding: 2px 12px 12px 34px;
+	border-top: 1px solid var(--lg-border);
+}
+
+.lg-trip-sec {
+	margin: 10px 0 5px;
+	font-size: 10px;
+	font-weight: 600;
+	color: var(--text-faint);
+	letter-spacing: 0.02em;
+}
+
+.lg-trip-legs-view {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	margin-top: 8px;
+}
+
+.lg-trip-leg-view {
+	display: grid;
+	grid-template-columns: 150px minmax(0, 1fr) auto auto;
+	gap: 10px;
+	align-items: center;
+	font-size: 11.5px;
+	padding: 3px 6px;
+	border-radius: 6px;
+	background: var(--background-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-trip-leg-date {
+	color: var(--text-muted);
+}
+
+.lg-trip-leg-place {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--text-normal);
+}
+
+.lg-trip-leg-days {
+	color: var(--text-faint);
+	font-size: 10.5px;
+}
+
+.lg-trip-leg-allow {
+	font-weight: 600;
+}
+
+.lg-trip-entry-list {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.lg-trip-entry-row {
+	display: grid;
+	grid-template-columns: 80px minmax(0, 1fr) auto auto;
+	gap: 9px;
+	align-items: center;
+	padding: 4px 8px;
+	border: 1px solid var(--lg-border);
+	border-radius: 7px;
+	font-size: 11.5px;
+	cursor: pointer;
+}
+
+.lg-trip-entry-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-trip-entry-row.is-income {
+	/* 到账那行多一个「改」：日期 / 名称 / 金额 / 改 / 移出，五列才不会把「移出」挤到下一行 */
+	grid-template-columns: 80px minmax(0, 1fr) auto auto auto;
+	cursor: default;
+}
+
+.lg-trip-entry-date {
+	color: var(--text-faint);
+	font-size: 10.5px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-trip-entry-name {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-trip-entry-amt {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	color: var(--lg-expense);
+}
+
+.lg-trip-entry-amt.is-income {
+	color: var(--lg-income);
+}
+
+.lg-trip-foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+	margin-top: 12px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: var(--background-secondary);
+	font-size: 11.5px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-trip-foot b {
+	font-weight: 700;
+}
+
+.lg-trip-foot b.is-income {
+	color: var(--lg-income);
+}
+
+.lg-trip-foot b.is-under {
+	color: var(--text-warning, #c08a2e);
+}
+
+/* ---- 报销单弹窗 ---- */
+
+.lg-modal-trip {
+	width: min(680px, 96vw);
+}
+
+.lg-trip-sec-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 12px;
+}
+
+.lg-trip-allowance {
+	font-size: 11px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-trip-legs {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 6px 0;
+}
+
+.lg-trip-leg {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.lg-trip-leg-dates,
+.lg-trip-leg-meta {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 0 0 auto;
+}
+
+.lg-trip-leg-meta {
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+	min-width: 0;
+}
+
+.lg-trip-leg .lg-input-date {
+	width: 132px;
+}
+
+.lg-trip-place {
+	width: 130px;
+}
+
+.lg-trip-perday {
+	width: 70px;
+}
+
+.lg-trip-days {
+	width: 58px;
+}
+
+.lg-trip-arrow,
+.lg-trip-unit {
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.lg-trip-del {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: var(--text-faint);
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+	border-radius: 6px;
+}
+
+.lg-trip-del:hover {
+	background: var(--background-modifier-hover);
+	color: var(--lg-expense);
+}
+
+.lg-trip-entries,
+.lg-trip-incomes {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-bottom: 4px;
+}
+
+.lg-trip-cand-head {
+	margin-top: 2px;
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+.lg-trip-cands {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	max-height: 168px;
+	overflow: auto;
+	padding: 4px 6px;
+	border: 1px dashed var(--lg-border);
+	border-radius: 8px;
+}
+
+.lg-trip-cand {
+	display: grid;
+	grid-template-columns: 16px 44px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 6px;
+	font-size: 11.5px;
+	padding: 2px 3px;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+.lg-trip-cand:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-trip-cand-date {
+	color: var(--text-faint);
+	font-size: 10.5px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-trip-cand-name {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-trip-cand-amt {
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-trip-income-add {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+}
+
+.lg-trip-income-add .lg-input {
+	flex: 1 1 120px;
+	min-width: 100px;
+}
+
+.lg-trip-summary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 12px;
+	padding: 9px 11px;
+	border-radius: 9px;
+	background: var(--background-secondary);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-trip-sum-item.is-net {
+	margin-left: auto;
+	font-weight: 700;
+	color: var(--lg-income);
+}
+
+.lg-trip-sum-item.is-income {
+	color: var(--lg-income);
+}
+
+.lg-pick-group {
+	margin: 8px 0 3px;
+	font-size: 10px;
+	color: var(--text-faint);
+}
+
+/* 记账弹窗里「按报销单记」那条：分类已经落在「出差」上时出现 */
+.lg-trip-jump {
+	color: var(--text-accent);
+	font-size: 11px;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.lg-trip-jump:hover {
+	text-decoration: underline;
+}
+
+@media (max-width: 560px) {
+	.lg-trip-leg-view {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+	}
+
+	.lg-trip-leg-place {
+		display: none;
+	}
+
+	.lg-trip-body {
+		padding-left: 12px;
+	}
+
+	.lg-trip-range {
+		display: none;
+	}
+
+	/* 弹窗里的字段标签（「这张单子叫什么」）在 72px 里会折成两行，窄屏一律改上下排 */
+	.lg-modal-trip .lg-field {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 5px;
+		align-items: start;
+	}
+
+	/* 行程段：日期独占一行，地点／每天／天数落到第二行，别把小字甩到行首 */
+	.lg-trip-leg-dates,
+	.lg-trip-leg-meta {
+		flex: 1 1 100%;
+	}
+
+	.lg-trip-leg .lg-input-date {
+		width: auto;
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	.lg-trip-place {
+		width: auto;
+		flex: 1 1 90px;
+		min-width: 0;
+	}
+
+	.lg-trip-perday {
+		width: 58px;
+	}
+}
+
+/* ===== 分类组就地管理（记账 / 物品 弹窗右侧的铅笔） ===== */
+.lg-group-edit {
+	margin-left: auto;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-radius: 50%;
+	border: 1px dashed var(--background-modifier-border-hover);
+	background: transparent;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-muted);
+	cursor: pointer;
+	flex: 0 0 auto;
+	box-shadow: none;
+}
+.lg-group-edit:hover {
+	color: var(--text-normal);
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+}
+.lg-cat-chip.is-archived { opacity: 0.55; }
+
+.lg-catm-modal .lg-catm-lead {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	line-height: 1.5;
+	margin-bottom: 10px;
+}
+.lg-catm-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-height: 46vh;
+	overflow-y: auto;
+	padding-right: 4px;
+}
+.lg-catm-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 4px;
+	border-radius: 6px;
+}
+.lg-catm-row:hover { background: var(--background-modifier-hover); }
+.lg-catm-row.is-focus {
+	background: var(--background-modifier-hover);
+	box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+.lg-catm-row .lg-set-name { flex: 1 1 120px; min-width: 90px; }
+.lg-catm-row .lg-set-unit { flex: 0 0 96px; }
+.lg-catm-row .lg-set-count {
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+	min-width: 46px;
+	text-align: right;
+}
+.lg-catm-row .lg-icon-btn-sm:disabled { opacity: 0.3; cursor: default; }
+.lg-catm-add {
+	display: flex;
+	gap: 6px;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid var(--background-modifier-border);
+}
+.lg-catm-add .lg-input { flex: 1 1 auto; }
+
+/* 离屏的文件选择框，靠类名定位，不写内联样式 */
+.lg-file-input {
+	position: fixed;
+	left: -9999px;
+	top: 0;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+}
+
+/* ===== 自定义属性 ===== */
+.lg-custom-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.lg-custom-cell {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 6px 2px 8px;
+	border-radius: 8px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	max-width: 100%;
+}
+.lg-custom-label {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	white-space: nowrap;
+}
+.lg-custom-cell .lg-custom-input {
+	width: 10rem;
+	min-width: 6rem;
+	height: 26px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+}
+.lg-custom-check {
+	width: 26px;
+	height: 26px;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-muted);
+	cursor: pointer;
+}
+.lg-custom-check.is-on {
+	color: var(--text-on-accent);
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+}
+.lg-custom-add {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 30px;
+	padding: 0 10px;
+	border-radius: 8px;
+	border: 1px dashed var(--background-modifier-border-hover);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	cursor: pointer;
+}
+.lg-custom-add:hover {
+	color: var(--text-normal);
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+}
+.lg-custom-add-plus { font-size: 14px; line-height: 1; }
+.lg-custom-creator {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	padding: 6px;
+	border: 1px dashed var(--background-modifier-border);
+	border-radius: 8px;
+}
+.lg-custom-creator .lg-input { height: 28px; }
+.lg-custom-creator .lg-input:first-child { flex: 1 1 12rem; }

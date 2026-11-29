@@ -1,0 +1,213 @@
+:root {
+	--background-primary: #ffffff;
+	--background-primary-alt: #fbfbfb;
+	--background-secondary: #f6f6f6;
+	--background-secondary-alt: #f1f1f1;
+	--text-normal: #2e3338;
+	--text-muted: #6b7280;
+	--text-faint: #9aa0a6;
+	--text-on-accent: #ffffff;
+	--interactive-accent: #7c5cf0;
+	--interactive-accent-hover: #6b4be0;
+	--background-modifier-border: #e3e4e8;
+	--background-modifier-border-hover: #cfd2d8;
+	--background-modifier-hover: rgba(0, 0, 0, 0.045);
+	--font-interface: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+	--font-text: var(--font-interface);
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font-family: var(--font-interface);
+	font-size: 14px;
+	-webkit-font-smoothing: antialiased;
+}
+
+#root {
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+.workspace-leaf-content {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+
+.view-content {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	padding: 12px;
+}
+
+button {
+	font-family: inherit;
+	font-size: 13px;
+	padding: 4px 10px;
+	border-radius: 5px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	cursor: pointer;
+}
+
+button:hover {
+	background: var(--background-modifier-hover);
+}
+
+input,
+select {
+	font-family: inherit;
+	font-size: 13px;
+	padding: 4px 8px;
+	border-radius: 5px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	outline: none;
+}
+
+input:focus,
+select:focus {
+	border-color: var(--interactive-accent);
+}
+
+h3 {
+	font-size: 1.05em;
+	font-weight: 600;
+}
+
+.modal-container {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.35);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 99;
+}
+
+.modal {
+	background: var(--background-primary);
+	border-radius: 12px;
+	padding: 18px 20px 16px;
+	width: 520px;
+	max-height: 88vh;
+	overflow: auto;
+	box-shadow: 0 12px 48px rgba(0, 0, 0, 0.22);
+}
+
+.modal-title {
+	font-size: 15px;
+	font-weight: 600;
+	margin-bottom: 12px;
+}
+
+.modal-content {
+	display: block;
+}
+
+/* ---- 下面这些在真机里是 Obsidian 的 app.css 提供的，预览里自己补一份 ---- */
+
+.setting-item {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 14px 0;
+	border-top: 1px solid var(--background-modifier-border);
+}
+
+.setting-item:first-child {
+	border-top: none;
+}
+
+.setting-item-info {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.setting-item-name {
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.5;
+}
+
+.setting-item-description {
+	font-size: 12.5px;
+	color: var(--text-muted);
+	line-height: 1.6;
+	margin-top: 2px;
+}
+
+.setting-item-control {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.setting-item-input {
+	width: 200px;
+}
+
+.setting-item-heading {
+	padding-top: 18px;
+}
+
+.checkbox-container {
+	width: 34px;
+	height: 18px;
+	border-radius: 999px;
+	background: var(--background-modifier-border);
+	position: relative;
+	cursor: pointer;
+	transition: background 0.15s;
+	flex: 0 0 auto;
+}
+
+.checkbox-container input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	margin: 0;
+	cursor: pointer;
+}
+
+.checkbox-container::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: 2px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+	transition: transform 0.15s;
+}
+
+.checkbox-container.is-enabled {
+	background: var(--interactive-accent);
+}
+
+.checkbox-container.is-enabled::after {
+	transform: translateX(16px);
+}
+
+.mod-cta {
+	background: var(--interactive-accent);
+	border-color: var(--interactive-accent);
+	color: var(--text-on-accent);
+}

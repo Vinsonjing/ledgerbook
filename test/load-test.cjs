@@ -1,0 +1,1193 @@
+// test/shim.ts
+var El = class _El {
+  constructor() {
+    this.children = [];
+    this.style = {};
+    this.dataset = {};
+    this.classList = { add() {
+    }, remove() {
+    }, toggle() {
+    }, contains: () => false };
+    this.textContent = "";
+  }
+  setAttribute() {
+  }
+  getAttribute() {
+    return null;
+  }
+  appendChild(c) {
+    this.children.push(c);
+    return c;
+  }
+  removeChild() {
+  }
+  addEventListener() {
+  }
+  removeEventListener() {
+  }
+  querySelector() {
+    return null;
+  }
+  querySelectorAll() {
+    return [];
+  }
+  getBoundingClientRect() {
+    return { x: 0, y: 0, width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0 };
+  }
+  setText() {
+  }
+  empty() {
+  }
+  addClass() {
+  }
+  removeClass() {
+  }
+  toggleClass() {
+  }
+  createEl() {
+    return new _El();
+  }
+  createDiv() {
+    return new _El();
+  }
+  focus() {
+  }
+  click() {
+  }
+  closest() {
+    return null;
+  }
+};
+var g = globalThis;
+g.HTMLElement = El;
+g.Element = El;
+g.document = {
+  createElement: () => new El(),
+  createElementNS: () => new El(),
+  body: new El(),
+  addEventListener() {
+  },
+  removeEventListener() {
+  },
+  querySelector: () => null,
+  querySelectorAll: () => []
+};
+g.window = { setTimeout: (fn) => {
+  try {
+    fn();
+  } catch (e) {
+  }
+  return 0;
+}, clearTimeout() {
+}, addEventListener() {
+}, matchMedia: () => ({ matches: false, addEventListener() {
+} }) };
+g.navigator = { userAgent: "node" };
+
+// test/load-test.ts
+var import_fs = require("fs");
+
+// test/obsidian-stub.ts
+var Notice = class {
+  constructor(msg) {
+    console.log("[Notice]", msg);
+  }
+};
+var TFile = class {
+};
+var TFolder = class {
+};
+function normalizePath(p) {
+  return p.replace(/\\/g, "/").replace(/^\/+/, "");
+}
+var proto = HTMLElement.prototype;
+if (!proto.addClass) {
+  proto.addClass = function(...cls) {
+    cls.filter(Boolean).forEach((c) => this.classList.add(c));
+    return this;
+  };
+  proto.removeClass = function(...cls) {
+    cls.filter(Boolean).forEach((c) => this.classList.remove(c));
+    return this;
+  };
+  proto.toggleClass = function(cls, value) {
+    this.classList.toggle(cls, value);
+    return this;
+  };
+  proto.setText = function(text) {
+    this.textContent = text;
+    return this;
+  };
+  proto.empty = function() {
+    while (this.firstChild) this.removeChild(this.firstChild);
+    return this;
+  };
+  proto.createEl = function(tag, opts = {}) {
+    const node = document.createElement(tag);
+    if (opts.cls) node.className = opts.cls;
+    if (opts.text) node.textContent = opts.text;
+    this.appendChild(node);
+    return node;
+  };
+  proto.createDiv = function(opts = {}) {
+    return this.createEl("div", opts);
+  };
+}
+
+// src/defaults.ts
+var EXPENSE_CATEGORIES = [
+  { id: "c-food", name: "\u9910\u996E", color: "#E8836B", icon: "\u{1F35C}" },
+  { id: "c-transport", name: "\u4EA4\u901A", color: "#5B9BD5", icon: "\u{1F68C}" },
+  { id: "c-shopping", name: "\u8D2D\u7269", color: "#C77DBB", icon: "\u{1F6CD}\uFE0F" },
+  { id: "c-daily", name: "\u65E5\u7528", color: "#E0B44A", icon: "\u{1F9FB}" },
+  { id: "c-house", name: "\u4F4F\u623F", color: "#8E7CC3", icon: "\u{1F3E0}" },
+  { id: "c-fun", name: "\u5A31\u4E50", color: "#4FB3A8", icon: "\u{1F3AE}" },
+  { id: "c-health", name: "\u533B\u7597", color: "#E06C75", icon: "\u{1F48A}" },
+  { id: "c-study", name: "\u5B66\u4E60", color: "#6FA8DC", icon: "\u{1F4DA}" },
+  { id: "c-gift", name: "\u4EBA\u60C5", color: "#D98BA0", icon: "\u{1F381}" },
+  { id: "c-travel", name: "\u65C5\u884C", color: "#52A675", icon: "\u2708\uFE0F" },
+  { id: "c-phone", name: "\u901A\u8BAF", color: "#7F8C9B", icon: "\u{1F4F1}" },
+  { id: "c-other", name: "\u5176\u4ED6", color: "#9AA0A6", icon: "\u2728" }
+];
+var INCOME_CATEGORIES = [
+  { id: "i-salary", name: "\u5DE5\u8D44", color: "#3FA37A", icon: "\u{1F4B0}" },
+  { id: "i-bonus", name: "\u5956\u91D1", color: "#56B98C", icon: "\u{1F3AF}" },
+  { id: "i-invest", name: "\u7406\u8D22", color: "#4E9A9A", icon: "\u{1F4C8}" },
+  { id: "i-parttime", name: "\u517C\u804C", color: "#7AA6C2", icon: "\u{1F9E9}" },
+  { id: "i-gift", name: "\u7EA2\u5305", color: "#D98BA0", icon: "\u{1F9E7}" },
+  { id: "i-other", name: "\u5176\u4ED6\u6536\u5165", color: "#9AA0A6", icon: "\u2728" }
+];
+var DEFAULT_HABITS = [
+  { id: "h-water", name: "\u559D\u591F\u6C34", icon: "\u{1F4A7}" },
+  { id: "h-sleep", name: "\u65E9\u70B9\u7761", icon: "\u{1F319}" },
+  { id: "h-read", name: "\u770B\u4E66", icon: "\u{1F4D6}" }
+];
+var DEFAULT_ACTIVITIES = [
+  { id: "w-strength", name: "\u529B\u91CF\u8BAD\u7EC3", kind: "strength", icon: "\u{1F3CB}\uFE0F" },
+  { id: "w-dumbbell", name: "\u54D1\u94C3\u8BFE", kind: "strength", icon: "\u{1F3CB}\uFE0F" },
+  { id: "w-machine", name: "\u5668\u68B0", kind: "strength", icon: "\u2699\uFE0F" },
+  { id: "w-core", name: "\u6838\u5FC3", kind: "strength", icon: "\u{1F9D7}" },
+  { id: "w-treadmill", name: "\u722C\u5761", kind: "cardio", icon: "\u{1F3C3}" },
+  { id: "w-swim", name: "\u6E38\u6CF3", kind: "cardio", icon: "\u{1F3CA}" },
+  { id: "w-run", name: "\u8DD1\u6B65", kind: "cardio", icon: "\u{1F45F}" },
+  { id: "w-bike", name: "\u5355\u8F66", kind: "cardio", icon: "\u{1F6B4}" },
+  { id: "w-tennis", name: "\u7F51\u7403", kind: "ball", icon: "\u{1F3BE}" },
+  { id: "w-badminton", name: "\u7FBD\u6BDB\u7403", kind: "ball", icon: "\u{1F3F8}" },
+  { id: "w-basketball", name: "\u7BEE\u7403", kind: "ball", icon: "\u{1F3C0}" },
+  { id: "w-walk", name: "\u6563\u6B65", kind: "other", icon: "\u{1F6B6}" },
+  { id: "w-yoga", name: "\u745C\u4F3D", kind: "other", icon: "\u{1F9D8}" }
+];
+var DEFAULT_SETTINGS = {
+  currency: "\xA5",
+  weekStart: 1,
+  defaultBudget: 0,
+  decimal: 2,
+  showIncomeInCalendar: true,
+  dailyBudgetHint: true,
+  goals: {}
+};
+var DATA_VERSION = 5;
+function createDefaultData() {
+  return {
+    version: DATA_VERSION,
+    entries: [],
+    categories: [
+      ...EXPENSE_CATEGORIES.map((c) => ({ ...c, kind: "expense" })),
+      ...INCOME_CATEGORIES.map((c) => ({ ...c, kind: "income" }))
+    ],
+    budgets: {},
+    services: [],
+    activities: DEFAULT_ACTIVITIES.map((a) => ({ ...a })),
+    workouts: [],
+    habits: DEFAULT_HABITS.map((h) => ({ ...h })),
+    habitLogs: [],
+    daily: [],
+    settings: { ...DEFAULT_SETTINGS }
+  };
+}
+
+// src/utils.ts
+var pad2 = (n) => n < 10 ? "0" + n : String(n);
+function uid(prefix = "e") {
+  return `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+}
+function todayISO(d = /* @__PURE__ */ new Date()) {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+function monthKeyOf(dateStr) {
+  return (dateStr || "").slice(0, 7);
+}
+function timestampLabel(d = /* @__PURE__ */ new Date()) {
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+function spreadDate(from, i, freq) {
+  const d = /* @__PURE__ */ new Date(from + "T00:00:00");
+  if (!Number.isFinite(d.getTime())) return from;
+  if (freq === "month") {
+    const day = d.getDate();
+    const first = new Date(d.getFullYear(), d.getMonth() + i, 1);
+    const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    first.setDate(Math.min(day, last));
+    return todayISO(first);
+  }
+  const step = freq === "day" ? 1 : freq === "week" ? 7 : 14;
+  d.setDate(d.getDate() + i * step);
+  return todayISO(d);
+}
+
+// src/store.ts
+var FENCE = "```";
+var BACKUP_PREFIX = "\u8D26\u672C\u5907\u4EFD-";
+var BASIS_KINDS = ["calendar", "active", "count"];
+var ACTIVITY_KINDS = ["strength", "cardio", "ball", "other"];
+var isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+function normalizeService(raw2) {
+  const basis = BASIS_KINDS.includes(raw2.basis) ? raw2.basis : "calendar";
+  const periods = Array.isArray(raw2.periods) ? raw2.periods.filter((p) => p && isDate(p.from)).map((p) => isDate(p.to) ? { from: p.from, to: p.to } : { from: p.from }).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0) : [];
+  return {
+    entryId: raw2.entryId,
+    basis,
+    periods,
+    totalCount: typeof raw2.totalCount === "number" && raw2.totalCount > 0 ? Math.round(raw2.totalCount) : void 0,
+    target: typeof raw2.target === "number" && raw2.target > 0 ? raw2.target : void 0,
+    retiredAt: isDate(raw2.retiredAt) ? raw2.retiredAt : void 0,
+    soldPrice: typeof raw2.soldPrice === "number" && raw2.soldPrice > 0 ? raw2.soldPrice : void 0,
+    extraEntryIds: Array.isArray(raw2.extraEntryIds) ? raw2.extraEntryIds.filter((x) => typeof x === "string") : void 0,
+    createdAt: raw2.createdAt || Date.now()
+  };
+}
+function migrateServices(raw2, entries) {
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  return raw2.filter((s) => s && typeof s.entryId === "string").map((s) => {
+    const item = normalizeService(s);
+    const entry = byId.get(s.entryId);
+    if (!BASIS_KINDS.includes(s.basis) && (entry == null ? void 0 : entry.spread) && entry.spread.count > 1) {
+      item.basis = "count";
+      item.totalCount = entry.spread.count;
+    }
+    return item;
+  });
+}
+function normalizeSpread(raw2, baseDate) {
+  if (!raw2) return void 0;
+  const count = Math.floor(Number(raw2.count));
+  if (!Number.isFinite(count) || count < 2 || count > 999) return void 0;
+  const freq = raw2.freq === "day" || raw2.freq === "biweek" || raw2.freq === "month" ? raw2.freq : "week";
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(raw2.from || "") ? raw2.from : baseDate.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return void 0;
+  return { count, freq, from, until: spreadDate(from, count - 1, freq) };
+}
+var LedgerStore = class {
+  constructor(app, plugin) {
+    this.app = app;
+    this.plugin = plugin;
+    this.listeners = /* @__PURE__ */ new Set();
+    this.saveTimer = null;
+    this.writing = false;
+    /** load() 成功读到磁盘内容后置 true。没置 true 之前一律不许写盘 —— 防止拿空数据盖掉真账本 */
+    this.hydrated = false;
+    this.data = createDefaultData();
+  }
+  get path() {
+    return normalizePath(this.plugin.settings.dataPath);
+  }
+  /* ---------------- 载入 / 保存 ---------------- */
+  async load() {
+    const raw2 = await this.readRaw();
+    this.hydrated = true;
+    if (raw2 == null) {
+      this.data = createDefaultData();
+      this.notify();
+      return;
+    }
+    const parsed2 = this.parseContent(raw2);
+    if (parsed2) {
+      const migrated = this.migrate(parsed2);
+      this.data = migrated;
+      if ((parsed2.version || 0) !== DATA_VERSION) {
+        await this.backup("\u5347\u7EA7\u524D");
+        await this.writeNow();
+      }
+    } else if (raw2.trim().length > 0) {
+      await this.backup("\u65E0\u6CD5\u89E3\u6790");
+      new Notice("\u8D26\u672C\u6587\u4EF6\u8BFB\u4E0D\u51FA\u6765\uFF0C\u5DF2\u53E6\u5B58\u4E3A\u300C\u8D26\u672C\u5907\u4EFD-\u65E0\u6CD5\u89E3\u6790\u300D\uFF0C\u539F\u6587\u4EF6\u4FDD\u6301\u4E0D\u52A8\u3002", 12e3);
+      this.data = createDefaultData();
+    } else {
+      this.data = createDefaultData();
+    }
+    this.notify();
+  }
+  parseContent(raw2) {
+    const fence = raw2.match(/```(?:json)?\s*\r?\n([\s\S]*?)\r?\n```/);
+    const candidates = [fence ? fence[1] : "", raw2.trim().startsWith("{") ? raw2.trim() : ""];
+    for (const c of candidates) {
+      if (!c) continue;
+      try {
+        const parsed2 = JSON.parse(c);
+        if (parsed2 && typeof parsed2 === "object" && Array.isArray(parsed2.entries)) return parsed2;
+      } catch (e) {
+      }
+    }
+    return null;
+  }
+  migrate(raw2) {
+    const data = {
+      version: DATA_VERSION,
+      entries: Array.isArray(raw2.entries) ? raw2.entries : [],
+      categories: Array.isArray(raw2.categories) && raw2.categories.length ? raw2.categories : createDefaultData().categories,
+      budgets: raw2.budgets && typeof raw2.budgets === "object" ? raw2.budgets : {},
+      services: Array.isArray(raw2.services) ? migrateServices(raw2.services, raw2.entries || []) : [],
+      // 字段不存在 = 老数据，给一套默认；字段在但是空的 = 你自己删光了，别给塞回来
+      activities: Array.isArray(raw2.activities) ? raw2.activities.filter((a) => a && a.id && a.name).map((a) => ({ ...a, kind: ACTIVITY_KINDS.includes(a.kind) ? a.kind : "other" })) : DEFAULT_ACTIVITIES.map((a) => ({ ...a })),
+      workouts: Array.isArray(raw2.workouts) ? raw2.workouts.filter((w) => w && w.date && typeof w.minutes === "number" && w.activityId).map((w) => ({ ...w, month: w.month || monthKeyOf(w.date), minutes: Math.max(0, Math.round(w.minutes)), createdAt: w.createdAt || Date.now() })) : [],
+      habits: Array.isArray(raw2.habits) ? raw2.habits.filter((h) => h && h.id && h.name) : DEFAULT_HABITS.map((h) => ({ ...h })),
+      habitLogs: Array.isArray(raw2.habitLogs) ? raw2.habitLogs.filter((l) => l && l.date && Array.isArray(l.habitIds)).map((l) => ({ date: l.date, habitIds: l.habitIds })) : [],
+      daily: Array.isArray(raw2.daily) ? raw2.daily.filter((d) => d && d.date).map((d) => ({ date: d.date, focus: Array.isArray(d.focus) ? d.focus.slice(0, 3) : [], line: d.line || void 0 })) : [],
+      settings: Object.assign({}, DEFAULT_SETTINGS, raw2.settings || {})
+    };
+    if (!data.settings.goals || typeof data.settings.goals !== "object") data.settings.goals = {};
+    delete data.settings.foodSync;
+    for (const c of data.categories) {
+      if (!c.id) c.id = uid("c");
+      if (c.kind !== "income") c.kind = "expense";
+      if (!c.color) c.color = "#9AA0A6";
+    }
+    const catById = new Map(data.categories.map((c) => [c.id, c]));
+    ["expense", "income"].forEach((kind) => {
+      if (!data.categories.some((c) => c.kind === kind)) {
+        data.categories.push({
+          id: uid("c"),
+          name: kind === "expense" ? "\u5176\u4ED6" : "\u5176\u4ED6\u6536\u5165",
+          kind,
+          color: "#9AA0A6",
+          icon: "\u2728"
+        });
+      }
+    });
+    const fallback = {
+      expense: data.categories.find((c) => c.kind === "expense").id,
+      income: data.categories.find((c) => c.kind === "income").id
+    };
+    data.entries = data.entries.filter((e) => e && typeof e.amount === "number" && !!e.date).map((e) => {
+      const kind = e.kind === "income" ? "income" : "expense";
+      const precision = e.precision === "month" || e.date.length === 7 ? "month" : "day";
+      let categoryId = e.categoryId;
+      const cat = catById.get(categoryId);
+      if (!cat || cat.kind !== kind) categoryId = fallback[kind];
+      const mark = e.mark === "bad" && kind === "expense" ? "bad" : e.mark === "lucky" && kind === "income" ? "lucky" : void 0;
+      const date = precision === "month" ? e.date.slice(0, 7) : e.date.slice(0, 10);
+      const spread = kind === "expense" && precision === "day" ? normalizeSpread(e.spread, date) : void 0;
+      return {
+        id: e.id || uid("e"),
+        kind,
+        amount: Math.round(Number(e.amount) * 100) / 100,
+        date: precision === "month" ? e.date.slice(0, 7) : e.date.slice(0, 10),
+        month: monthKeyOf(e.date),
+        precision,
+        categoryId,
+        note: e.note || "",
+        // 这里是一个字段一个字段重建的，漏一个就等于读盘时把它抹掉
+        memo: e.memo || void 0,
+        icon: e.icon || void 0,
+        mark,
+        spread,
+        createdAt: e.createdAt || Date.now(),
+        updatedAt: e.updatedAt || e.createdAt || Date.now()
+      };
+    });
+    const alive = new Set(data.entries.map((e) => e.id));
+    data.services = data.services.filter((s) => alive.has(s.entryId));
+    return data;
+  }
+  serialize() {
+    const payload = compactJson(this.data);
+    return [
+      "---",
+      "ledger: true",
+      `updated: "${timestampLabel()}"`,
+      `entries: ${this.data.entries.length}`,
+      "---",
+      "",
+      "# \u8D22\u52A1\u8D26\u672C\u6570\u636E",
+      "",
+      "> \u8FD9\u4E2A\u6587\u4EF6\u7531 Obsidian\u300C\u8D22\u52A1\u8D26\u672C\u300D\u63D2\u4EF6\u81EA\u52A8\u8BFB\u5199\u3002",
+      "> \u5E73\u65F6\u4E0D\u7528\u6253\u5F00\u5B83\uFF1A\u8BB0\u5F55\u591A\u4E86\u4EE5\u540E\u4E0B\u9762\u8FD9\u4E2A\u4EE3\u7801\u5757\u4F1A\u5F88\u957F\uFF0C\u7F16\u8F91\u5668\u4F1A\u5361\u3002",
+      "> \u60F3\u7FFB\u8BB0\u5F55\u8BF7\u7528\u63D2\u4EF6\u9876\u90E8\u7684\u300C\u660E\u7EC6\u300D\u9875\u7B7E\uFF0C\u90A3\u91CC\u80FD\u7B5B\u9009\u3001\u80FD\u6279\u91CF\u6539\u3002",
+      "> \u771F\u8981\u624B\u52A8\u6539\uFF0C\u5148\u5728\u8BBE\u7F6E\u91CC\u70B9\u4E00\u6B21\u300C\u7ACB\u5373\u5907\u4EFD\u300D\u3002",
+      "",
+      FENCE + "json",
+      payload,
+      FENCE,
+      ""
+    ].join("\n");
+  }
+  save() {
+    if (this.saveTimer) window.clearTimeout(this.saveTimer);
+    this.saveTimer = window.setTimeout(() => {
+      this.saveTimer = null;
+      void this.writeNow();
+    }, 350);
+  }
+  async flush() {
+    if (this.saveTimer) {
+      window.clearTimeout(this.saveTimer);
+      this.saveTimer = null;
+    }
+    await this.writeNow();
+  }
+  async writeNow() {
+    if (!this.hydrated) {
+      console.warn("[finance-ledger] \u8D26\u672C\u8FD8\u6CA1\u8F7D\u5165\u5B8C\u6210\uFF0C\u8DF3\u8FC7\u8FD9\u6B21\u5199\u5165\u4EE5\u514D\u8986\u76D6\u6570\u636E");
+      return;
+    }
+    if (!this.data.entries.length) {
+      const existing = await this.readRaw();
+      if (existing && /"entries"\s*:\s*\[\s*\{/.test(existing)) {
+        console.error("[finance-ledger] \u62E6\u4E0B\u4E00\u6B21\u7A7A\u6570\u636E\u8986\u76D6");
+        new Notice("\u8FD9\u6B21\u8981\u4FDD\u5B58\u7684\u5185\u5BB9\u662F\u7A7A\u7684\uFF0C\u4F46\u78C1\u76D8\u4E0A\u7684\u8D26\u672C\u6709\u8BB0\u5F55\uFF0C\u5DF2\u62E6\u4E0B\uFF0C\u539F\u6587\u4EF6\u6CA1\u6709\u6539\u52A8\u3002", 12e3);
+        return;
+      }
+    }
+    const content = this.serialize();
+    this.writing = true;
+    try {
+      const adapter = this.app.vault.adapter;
+      const file = this.app.vault.getAbstractFileByPath(this.path);
+      if (file instanceof TFile) {
+        await this.app.vault.modify(file, content);
+      } else if (await adapter.exists(this.path)) {
+        await adapter.write(this.path, content);
+      } else {
+        await this.ensureFolder();
+        await this.app.vault.create(this.path, content);
+      }
+    } catch (err) {
+      console.error("[finance-ledger] \u5199\u5165\u5931\u8D25", err);
+      new Notice("\u8D26\u672C\u4FDD\u5B58\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u6570\u636E\u6587\u4EF6\u8DEF\u5F84");
+    } finally {
+      window.setTimeout(() => this.writing = false, 600);
+    }
+  }
+  async ensureFolder() {
+    const parts = this.path.split("/");
+    parts.pop();
+    if (!parts.length) return;
+    let cur = "";
+    for (const p of parts) {
+      cur = cur ? `${cur}/${p}` : p;
+      const existing = this.app.vault.getAbstractFileByPath(cur);
+      if (!existing) {
+        try {
+          await this.app.vault.createFolder(cur);
+        } catch (e) {
+        }
+      }
+    }
+  }
+  /** 外部修改（比如同步）后重新载入 */
+  async reloadFromDisk() {
+    const raw2 = await this.readRaw();
+    if (raw2 == null) return;
+    const parsed2 = this.parseContent(raw2);
+    if (parsed2) {
+      this.data = this.migrate(parsed2);
+      this.notify();
+    }
+  }
+  /** 直接问磁盘，不依赖 vault 索引（启动初期索引可能还没建好）。三条路都走一遍，再重试一次 */
+  async readRaw() {
+    const attempt = async () => {
+      var _a, _b;
+      try {
+        const adapter = this.app.vault.adapter;
+        if (adapter && await adapter.exists(this.path)) return await adapter.read(this.path);
+      } catch (err) {
+        console.error("[finance-ledger] adapter \u8BFB\u76D8\u5931\u8D25", err);
+      }
+      try {
+        const file = this.app.vault.getAbstractFileByPath(this.path);
+        if (file instanceof TFile) return await this.app.vault.read(file);
+        const any = (_b = (_a = this.app.vault).getFiles) == null ? void 0 : _b.call(_a).find((f) => f.path === this.path);
+        if (any) return await this.app.vault.read(any);
+      } catch (err) {
+        console.error("[finance-ledger] vault \u8BFB\u53D6\u5931\u8D25", err);
+      }
+      return null;
+    };
+    let raw2 = await attempt();
+    if (raw2 == null) {
+      await new Promise((r) => window.setTimeout(r, 150));
+      raw2 = await attempt();
+    }
+    return raw2;
+  }
+  shouldReload(path) {
+    return !this.writing && this.saveTimer === null && normalizePath(path) === this.path;
+  }
+  /* ---------------- 备份 ---------------- */
+  async backup(tag = "\u624B\u52A8") {
+    const raw2 = await this.readRaw();
+    if (!raw2 || !raw2.trim()) return null;
+    const folder = this.path.split("/").slice(0, -1).join("/");
+    const d = /* @__PURE__ */ new Date();
+    const p2 = (n) => String(n).padStart(2, "0");
+    const stamp = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${p2(d.getHours())}-${p2(d.getMinutes())}-${p2(d.getSeconds())}`;
+    const base = `${BACKUP_PREFIX}${tag}-${stamp}`;
+    const folderPath = normalizePath(folder);
+    try {
+      let full = normalizePath(`${folder ? folderPath + "/" : ""}${base}.md`);
+      for (let i = 2; await this.app.vault.adapter.exists(full) && i < 100; i++) {
+        full = normalizePath(`${folder ? folderPath + "/" : ""}${base}-${i}.md`);
+      }
+      await this.app.vault.create(full, raw2);
+      await this.pruneBackups(folder);
+      return full;
+    } catch (err) {
+      console.error("[finance-ledger] \u5907\u4EFD\u5931\u8D25", err);
+      new Notice("\u8D26\u672C\u5907\u4EFD\u5931\u8D25\uFF0C\u8BF7\u68C0\u67E5\u76EE\u5F55\u6743\u9650");
+      return null;
+    }
+  }
+  async pruneBackups(folder) {
+    const dir = this.app.vault.getAbstractFileByPath(normalizePath(folder || "/"));
+    if (!(dir instanceof TFolder)) return;
+    const backups = dir.children.filter((c) => c instanceof TFile && c.name.startsWith(BACKUP_PREFIX)).sort((a, b) => b.stat.mtime - a.stat.mtime);
+    for (const old of backups.slice(12)) {
+      try {
+        await this.app.vault.delete(old);
+      } catch (e) {
+      }
+    }
+  }
+  /* ---------------- 订阅 ---------------- */
+  subscribe(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+  notify() {
+    this.listeners.forEach((fn) => {
+      try {
+        fn();
+      } catch (err) {
+        console.error("[finance-ledger] \u6E32\u67D3\u5931\u8D25", err);
+      }
+    });
+  }
+  touch() {
+    this.notify();
+    this.save();
+  }
+  /** 外部模块（食物开销联动）改完 data 之后调一下，落盘 + 重绘 */
+  markChanged() {
+    this.touch();
+  }
+  /* ---------------- 记录 ---------------- */
+  upsertEntry(input) {
+    const now = Date.now();
+    const precision = input.kind === "income" ? input.date.length === 7 ? "month" : "day" : "day";
+    const date = precision === "month" ? input.date.slice(0, 7) : input.date.slice(0, 10);
+    const icon = (input.icon || "").trim();
+    const memo = (input.memo || "").replace(/[\r\n]+/g, " ").trim();
+    const markInput = input.mark;
+    const markOf = () => {
+      if (markInput === "bad") return input.kind === "expense" ? "bad" : void 0;
+      if (markInput === "lucky") return input.kind === "income" ? "lucky" : void 0;
+      return void 0;
+    };
+    const existing = input.id ? this.data.entries.find((e) => e.id === input.id) : void 0;
+    const spreadOf = (prev) => {
+      if (input.kind !== "expense" || precision !== "day") return void 0;
+      if (input.spread !== void 0) return normalizeSpread(input.spread, date);
+      if (!prev) return void 0;
+      const followDate = prev.from === ((existing == null ? void 0 : existing.date) || "").slice(0, 10);
+      return normalizeSpread({ ...prev, from: followDate ? date : prev.from }, date);
+    };
+    if (existing) {
+      Object.assign(existing, {
+        kind: input.kind,
+        amount: Math.round(input.amount * 100) / 100,
+        date,
+        month: monthKeyOf(date),
+        precision,
+        categoryId: input.categoryId,
+        note: input.note || "",
+        // 和 icon 一样的规矩：没传 memo 就保留原来的
+        memo: input.memo === void 0 ? existing.memo : memo || void 0,
+        // 没传 icon 就保留原来的，别让「只改个金额」把图标抹掉
+        icon: input.icon === void 0 ? existing.icon : icon || void 0,
+        mark: markInput === void 0 ? existing.mark : markOf(),
+        spread: spreadOf(existing.spread),
+        updatedAt: now
+      });
+      this.touch();
+      return existing;
+    }
+    const entry = {
+      id: uid("e"),
+      kind: input.kind,
+      amount: Math.round(input.amount * 100) / 100,
+      date,
+      month: monthKeyOf(date),
+      precision,
+      categoryId: input.categoryId,
+      note: input.note || "",
+      memo: memo || void 0,
+      icon: icon || void 0,
+      mark: markOf(),
+      spread: spreadOf(void 0),
+      createdAt: now,
+      updatedAt: now
+    };
+    this.data.entries.push(entry);
+    this.touch();
+    return entry;
+  }
+  /**
+   * 把一笔记录挪到另一天（日历里拖着走）。
+   * 只改日期和月份，其它字段一律不动 —— 特别是 icon 和金额，不能被一次拖动弄丢。
+   */
+  moveEntryToDate(id, date) {
+    const e = this.data.entries.find((x) => x.id === id);
+    if (!e) return false;
+    const next = e.precision === "month" ? date.slice(0, 7) : date.slice(0, 10);
+    if (next === e.date) return false;
+    e.date = next;
+    e.month = monthKeyOf(next);
+    e.updatedAt = Date.now();
+    this.touch();
+    return true;
+  }
+  deleteEntry(id) {
+    const idx = this.data.entries.findIndex((e) => e.id === id);
+    if (idx >= 0) {
+      this.data.entries.splice(idx, 1);
+      this.data.services = this.data.services.filter((s) => s.entryId !== id);
+      this.touch();
+    }
+  }
+  /** 批量改分类 / 改日期。收入保持「只到月」的精度，不会被塞进一个具体的天。 */
+  updateMany(ids, patch) {
+    const set = new Set(ids);
+    const now = Date.now();
+    let n = 0;
+    for (const e of this.data.entries) {
+      if (!set.has(e.id)) continue;
+      if (patch.categoryId) e.categoryId = patch.categoryId;
+      if (patch.date) {
+        const raw2 = patch.date.length === 7 ? `${patch.date}-01` : patch.date.slice(0, 10);
+        const date = e.kind === "income" ? raw2.slice(0, 7) : raw2;
+        e.date = date;
+        e.precision = e.kind === "income" ? "month" : "day";
+        e.month = monthKeyOf(date);
+      }
+      e.updatedAt = now;
+      n++;
+    }
+    if (n) this.touch();
+    return n;
+  }
+  /** 批量平移日期。收入按结果所在的月份归类，所以跨月是正常结果。 */
+  shiftMany(ids, days) {
+    if (!days) return 0;
+    const set = new Set(ids);
+    const now = Date.now();
+    let n = 0;
+    for (const e of this.data.entries) {
+      if (!set.has(e.id)) continue;
+      const base = e.date.length === 7 ? `${e.date}-01` : e.date;
+      const d = /* @__PURE__ */ new Date(`${base}T00:00:00`);
+      if (Number.isNaN(d.getTime())) continue;
+      d.setDate(d.getDate() + days);
+      const next = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      e.date = e.kind === "income" ? next.slice(0, 7) : next;
+      e.precision = e.kind === "income" ? "month" : "day";
+      e.month = monthKeyOf(e.date);
+      e.updatedAt = now;
+      n++;
+    }
+    if (n) this.touch();
+    return n;
+  }
+  /** 只改月份，保留各自原本的「日」（31 号落到小月会自动收成月末） */
+  setMonthMany(ids, month) {
+    const set = new Set(ids);
+    const [y, m] = month.split("-").map(Number);
+    if (!y || !m) return 0;
+    const lastDay = new Date(y, m, 0).getDate();
+    const now = Date.now();
+    let n = 0;
+    for (const e of this.data.entries) {
+      if (!set.has(e.id)) continue;
+      if (e.kind === "income") {
+        e.date = month;
+        e.precision = "month";
+      } else {
+        const day = e.date.length === 10 ? Number(e.date.slice(8, 10)) : 1;
+        e.date = `${month}-${String(Math.min(day || 1, lastDay)).padStart(2, "0")}`;
+        e.precision = "day";
+      }
+      e.month = month;
+      e.updatedAt = now;
+      n++;
+    }
+    if (n) this.touch();
+    return n;
+  }
+  deleteMany(ids) {
+    const set = new Set(ids);
+    const before = this.data.entries.length;
+    this.data.entries = this.data.entries.filter((e) => !set.has(e.id));
+    const gone = before - this.data.entries.length;
+    if (gone) {
+      this.data.services = this.data.services.filter((s) => !set.has(s.entryId));
+      this.touch();
+    }
+    return gone;
+  }
+  /**
+   * 复制一笔（固定支出每周、每月都要记，复制比重新填快）。
+   * shift 用日期节奏：same 就是同一天再来一笔，week 是下周同一天，month 是下个月同一天。
+   * 分次记录整份复制（新的那份从新日期起算），记号也跟着走 —— 既然是「一样的再来一次」。
+   */
+  duplicateEntry(id, shift = "same") {
+    const src = this.getEntry(id);
+    if (!src) return void 0;
+    const now = Date.now();
+    const nextDate = shift === "same" || src.precision === "month" ? src.date : spreadDate(src.date.slice(0, 10), 1, shift === "week" ? "week" : shift === "month" ? "month" : "day");
+    const copy = {
+      id: uid("e"),
+      kind: src.kind,
+      amount: src.amount,
+      date: src.precision === "month" ? src.date : nextDate,
+      month: monthKeyOf(src.precision === "month" ? src.date : nextDate),
+      precision: src.precision,
+      categoryId: src.categoryId,
+      note: src.note,
+      memo: src.memo,
+      icon: src.icon,
+      mark: src.mark,
+      spread: src.spread ? normalizeSpread({ ...src.spread, from: nextDate }, nextDate) : void 0,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.data.entries.push(copy);
+    this.touch();
+    return copy;
+  }
+  /**
+   * 把一堆拆开的记录合并成一笔「分次」。
+   *
+   * 保留日期最早的那条当壳子（id 不变，图标、备注、记号都留着），金额改成合计，
+   * spread 按传进来的次数/频率写上去，其余的记录删掉。
+   * 合并后总额不变 —— 这是这个操作唯一的硬要求。
+   */
+  mergeIntoSpread(ids, opts) {
+    const picked = this.data.entries.filter((e) => ids.includes(e.id) && e.kind === "expense");
+    if (picked.length < 2) return null;
+    picked.sort((a, b) => a.date === b.date ? a.createdAt - b.createdAt : a.date < b.date ? -1 : 1);
+    const keep = picked[0];
+    const rest = picked.slice(1);
+    const total = opts.total && opts.total > 0 ? opts.total : picked.reduce((s, e) => s + e.amount, 0);
+    const from = opts.from || keep.date.slice(0, 10);
+    const spread = normalizeSpread({ count: opts.count, freq: opts.freq, from }, from);
+    if (!spread) return null;
+    keep.amount = Math.round(total * 100) / 100;
+    keep.date = from;
+    keep.month = monthKeyOf(from);
+    keep.precision = "day";
+    keep.spread = spread;
+    keep.updatedAt = Date.now();
+    const gone = new Set(rest.map((e) => e.id));
+    this.data.entries = this.data.entries.filter((e) => !gone.has(e.id));
+    this.data.services = this.data.services.filter((s) => !gone.has(s.entryId));
+    this.touch();
+    return keep;
+  }
+  /** 拆开：把一笔分次还原成 N 条真实记录（想回到「一条一条」的老样子时用） */
+  unmergeSpread(id) {
+    const e = this.getEntry(id);
+    if (!e || !e.spread) return 0;
+    const spread = e.spread;
+    const each = Math.round(e.amount / spread.count * 100) / 100;
+    const now = Date.now();
+    const made = [];
+    let left = Math.round(e.amount * 100);
+    for (let i = 0; i < spread.count; i++) {
+      const date = spreadDate(spread.from, i, spread.freq);
+      const cents = i === spread.count - 1 ? left : Math.round(each * 100);
+      left -= cents;
+      made.push({
+        ...e,
+        id: uid("e"),
+        amount: cents / 100,
+        date,
+        month: monthKeyOf(date),
+        precision: "day",
+        spread: void 0,
+        createdAt: now,
+        updatedAt: now
+      });
+    }
+    const idx = this.data.entries.findIndex((x) => x.id === id);
+    this.data.entries.splice(idx, 1, ...made);
+    this.data.services = this.data.services.filter((s) => s.entryId !== id);
+    this.touch();
+    return made.length;
+  }
+  /* ---------------- 大物（服役中的耐用品） ---------------- */
+  isService(entryId) {
+    return this.data.services.some((s) => s.entryId === entryId);
+  }
+  addServices(entryIds) {
+    const have = new Set(this.data.services.map((s) => s.entryId));
+    let n = 0;
+    for (const id of entryIds) {
+      const entry = this.getEntry(id);
+      if (!entry || entry.kind !== "expense" || have.has(id)) continue;
+      this.data.services.push({
+        entryId: id,
+        // 分次记录自己就知道「一共 16 次」，收编的时候直接落到按次基准，不用再问一遍
+        basis: entry.spread && entry.spread.count > 1 ? "count" : "calendar",
+        periods: [{ from: entry.date.slice(0, 10) }],
+        createdAt: Date.now()
+      });
+      have.add(id);
+      n++;
+    }
+    if (n) this.touch();
+    return n;
+  }
+  service(entryId) {
+    return this.data.services.find((s) => s.entryId === entryId);
+  }
+  /** 改大物的计价配置。只传要改的字段，其余保持原样 */
+  updateService(entryId, patch) {
+    const item = this.service(entryId);
+    if (!item) return;
+    Object.assign(item, patch);
+    this.touch();
+  }
+  removeService(entryId) {
+    const before = this.data.services.length;
+    this.data.services = this.data.services.filter((s) => s.entryId !== entryId);
+    if (this.data.services.length !== before) this.touch();
+  }
+  retireService(entryId, date) {
+    const item = this.service(entryId);
+    if (!item) return;
+    const day = date || todayISO();
+    item.retiredAt = day;
+    const last = item.periods[item.periods.length - 1];
+    if (last && !last.to) last.to = day;
+    this.touch();
+  }
+  restoreService(entryId) {
+    const item = this.service(entryId);
+    if (!item) return;
+    delete item.retiredAt;
+    const last = item.periods[item.periods.length - 1];
+    if (last && last.to) item.periods.push({ from: todayISO() });
+    this.touch();
+  }
+  /** 今天起暂停计价：搁置的东西不该继续拉低均价 */
+  pauseService(entryId, date) {
+    const item = this.service(entryId);
+    if (!item) return;
+    const last = item.periods[item.periods.length - 1];
+    if (!last || last.to) return;
+    last.to = date || todayISO();
+    this.touch();
+  }
+  /** 重新开始用：新开一段，历史均价不被冲淡 */
+  resumeService(entryId, date) {
+    const item = this.service(entryId);
+    if (!item) return;
+    const day = date || todayISO();
+    const last = item.periods[item.periods.length - 1];
+    if (last && !last.to) return;
+    item.periods.push({ from: day });
+    this.touch();
+  }
+  /** 整体替换使用区间（补填历史闲置时段用），自动排序并去掉空段 */
+  setPeriods(entryId, periods) {
+    const item = this.service(entryId);
+    if (!item) return;
+    item.periods = periods.filter((p) => p.from).map((p) => p.to ? { from: p.from, to: p.to } : { from: p.from }).sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : 0);
+    this.touch();
+  }
+  /* ---------------- 训练打卡 ---------------- */
+  activity(id) {
+    return this.data.activities.find((a) => a.id === id);
+  }
+  activitiesOf(includeArchived = false) {
+    return this.data.activities.filter((a) => includeArchived || !a.archived);
+  }
+  workoutsOf(date) {
+    return this.data.workouts.filter((w) => w.date === date).sort((a, b) => b.createdAt - a.createdAt);
+  }
+  addWorkout(input) {
+    const now = Date.now();
+    const w = {
+      id: uid("w"),
+      date: input.date,
+      month: monthKeyOf(input.date),
+      activityId: input.activityId,
+      minutes: Math.max(0, Math.round(input.minutes)),
+      serviceEntryId: input.serviceEntryId || void 0,
+      note: (input.note || "").trim() || void 0,
+      createdAt: now
+    };
+    this.data.workouts.push(w);
+    this.touch();
+    return w;
+  }
+  updateWorkout(id, patch) {
+    const w = this.data.workouts.find((x) => x.id === id);
+    if (!w) return;
+    Object.assign(w, patch);
+    if (patch.date) {
+      w.date = patch.date;
+      w.month = monthKeyOf(patch.date);
+    }
+    if (typeof patch.minutes === "number") w.minutes = Math.max(0, Math.round(patch.minutes));
+    if (patch.serviceEntryId === "") w.serviceEntryId = void 0;
+    if (patch.note === "") w.note = void 0;
+    this.touch();
+  }
+  removeWorkout(id) {
+    const before = this.data.workouts.length;
+    this.data.workouts = this.data.workouts.filter((w) => w.id !== id);
+    if (this.data.workouts.length !== before) this.touch();
+  }
+  /** 某件大物上，真实练过的那些天（去重，升序）—— 大物的「活跃天」分母就是它 */
+  activeDaysOf(entryId) {
+    const set = /* @__PURE__ */ new Set();
+    for (const w of this.data.workouts) if (w.serviceEntryId === entryId) set.add(w.date);
+    return [...set].sort();
+  }
+  addActivity(name, kind, icon = "\u{1F3C3}") {
+    const a = { id: uid("w"), name: name.trim() || "\u65B0\u9879\u76EE", kind, icon };
+    this.data.activities.push(a);
+    this.touch();
+    return a;
+  }
+  /* ---------------- 习惯打卡 ---------------- */
+  habitLog(date) {
+    return this.data.habitLogs.find((l) => l.date === date);
+  }
+  toggleHabit(date, habitId) {
+    let log = this.habitLog(date);
+    if (!log) {
+      log = { date, habitIds: [] };
+      this.data.habitLogs.push(log);
+    }
+    const on = log.habitIds.includes(habitId);
+    log.habitIds = on ? log.habitIds.filter((x) => x !== habitId) : [...log.habitIds, habitId];
+    if (!log.habitIds.length) this.data.habitLogs = this.data.habitLogs.filter((l) => l.date !== date);
+    this.touch();
+    return !on;
+  }
+  addHabit(name, icon = "\u2705", weeklyTarget = 0) {
+    const h = { id: uid("h"), name: name.trim() || "\u65B0\u4E60\u60EF", icon, weeklyTarget };
+    this.data.habits.push(h);
+    this.touch();
+    return h;
+  }
+  removeHabit(id) {
+    this.data.habits = this.data.habits.filter((h) => h.id !== id);
+    for (const l of this.data.habitLogs) l.habitIds = l.habitIds.filter((x) => x !== id);
+    this.data.habitLogs = this.data.habitLogs.filter((l) => l.habitIds.length);
+    this.touch();
+  }
+  /* ---------------- 今日三件事 / 一句话 ---------------- */
+  dailyOf(date) {
+    return this.data.daily.find((d) => d.date === date);
+  }
+  dailyFor(date) {
+    let d = this.dailyOf(date);
+    if (!d) {
+      d = { date, focus: [] };
+      this.data.daily.push(d);
+    }
+    return d;
+  }
+  setFocus(date, focus) {
+    const clean = focus.map((s) => s.trim()).filter(Boolean).slice(0, 3);
+    const exists = this.dailyOf(date);
+    if (!clean.length && !(exists == null ? void 0 : exists.line)) {
+      this.data.daily = this.data.daily.filter((d) => d.date !== date);
+      this.touch();
+      return;
+    }
+    this.dailyFor(date).focus = clean;
+    this.touch();
+  }
+  setLine(date, line) {
+    const text = line.replace(/[\r\n]+/g, " ").trim();
+    const exists = this.dailyOf(date);
+    if (!text && !(exists == null ? void 0 : exists.focus.length)) {
+      this.data.daily = this.data.daily.filter((d) => d.date !== date);
+      this.touch();
+      return;
+    }
+    this.dailyFor(date).line = text || void 0;
+    this.touch();
+  }
+  getEntry(id) {
+    return this.data.entries.find((e) => e.id === id);
+  }
+  /* ---------------- 分类 / 账户 ---------------- */
+  category(id) {
+    return this.data.categories.find((c) => c.id === id);
+  }
+  categoriesOf(kind, includeArchived = false) {
+    return this.data.categories.filter((c) => c.kind === kind && (includeArchived || !c.archived));
+  }
+  addCategory(name, kind, color = "#9AA0A6", icon = "\u2728") {
+    const cat = { id: uid("c"), name: name.trim() || "\u65B0\u5206\u7C7B", kind, color, icon };
+    this.data.categories.push(cat);
+    this.touch();
+    return cat;
+  }
+  updateCategory(id, patch) {
+    const cat = this.category(id);
+    if (!cat) return;
+    Object.assign(cat, patch);
+    this.touch();
+  }
+  /** 有记录的分类不允许直接删除，避免历史数据变成孤儿 */
+  countEntriesOfCategory(id) {
+    return this.data.entries.filter((e) => e.categoryId === id).length;
+  }
+  deleteCategory(id) {
+    if (this.countEntriesOfCategory(id) > 0) return false;
+    const idx = this.data.categories.findIndex((c) => c.id === id);
+    if (idx < 0) return false;
+    this.data.categories.splice(idx, 1);
+    this.touch();
+    return true;
+  }
+  /** 把 A 分类下的记录整批挪到 B 分类，返回挪了多少条 */
+  migrateCategory(fromId, toId) {
+    if (!fromId || fromId === toId) return 0;
+    if (!this.data.categories.some((c) => c.id === toId)) return 0;
+    const now = Date.now();
+    let n = 0;
+    for (const e of this.data.entries) {
+      if (e.categoryId !== fromId) continue;
+      e.categoryId = toId;
+      e.updatedAt = now;
+      n++;
+    }
+    if (n) this.touch();
+    return n;
+  }
+  /* ---------------- 预算 ---------------- */
+  budgetOf(monthKey) {
+    const custom = this.data.budgets[monthKey];
+    if (typeof custom === "number") return custom;
+    return this.data.settings.defaultBudget || 0;
+  }
+  setBudget(monthKey, amount) {
+    if (!amount || amount <= 0) delete this.data.budgets[monthKey];
+    else this.data.budgets[monthKey] = Math.round(amount * 100) / 100;
+    this.touch();
+  }
+  /* ---------------- 批量 ---------------- */
+  addMany(entries) {
+    const now = Date.now();
+    let n = 0;
+    for (const input of entries) {
+      if (input.amount == null || !input.date) continue;
+      const precision = input.kind === "income" ? input.date.length === 7 ? "month" : "day" : "day";
+      const date = precision === "month" ? input.date.slice(0, 7) : input.date.slice(0, 10);
+      this.data.entries.push({
+        id: uid("e"),
+        kind: input.kind,
+        amount: Math.round(input.amount * 100) / 100,
+        date,
+        month: monthKeyOf(date),
+        precision,
+        categoryId: input.categoryId,
+        note: input.note || "",
+        memo: (input.memo || "").replace(/[\r\n]+/g, " ").trim() || void 0,
+        createdAt: now + n,
+        updatedAt: now + n
+      });
+      n++;
+    }
+    if (n) {
+      this.notify();
+      void this.flush();
+    }
+    return n;
+  }
+  replaceAll(data) {
+    this.data = this.migrate(data);
+    this.touch();
+  }
+  /** 年度目标：一段自由文本，按年份存 */
+  setGoal(year, text) {
+    if (!this.data.settings.goals || typeof this.data.settings.goals !== "object") this.data.settings.goals = {};
+    const key = String(year);
+    const v = text.trim();
+    if (v) this.data.settings.goals[key] = v;
+    else delete this.data.settings.goals[key];
+    this.touch();
+  }
+  goal(year) {
+    var _a;
+    return ((_a = this.data.settings.goals) == null ? void 0 : _a[String(year)]) || "";
+  }
+};
+function compactJson(d) {
+  const list = (arr) => arr.length ? `[
+${arr.map((x) => "    " + JSON.stringify(x)).join(",\n")}
+  ]` : "[]";
+  return [
+    "{",
+    `  "version": ${d.version},`,
+    `  "entries": ${list(d.entries)},`,
+    `  "categories": ${list(d.categories)},`,
+    `  "budgets": ${JSON.stringify(d.budgets)},`,
+    `  "services": ${list(d.services)},`,
+    `  "activities": ${list(d.activities)},`,
+    `  "workouts": ${list(d.workouts)},`,
+    `  "habits": ${list(d.habits)},`,
+    `  "habitLogs": ${list(d.habitLogs)},`,
+    `  "daily": ${list(d.daily)},`,
+    `  "settings": ${JSON.stringify(d.settings)}`,
+    "}"
+  ].join("\n");
+}
+
+// test/load-test.ts
+var raw = (0, import_fs.readFileSync)(process.argv[2], "utf8");
+console.log("\u6587\u4EF6\u5B57\u8282:", raw.length, "\u884C\u6570:", raw.split("\n").length);
+var store = new LedgerStore({}, {});
+var parsed = store.parseContent(raw);
+console.log("parseContent:", parsed ? "ok" : "null");
+if (!parsed) process.exit(1);
+console.log("  entries:", parsed.entries.length, "categories:", parsed.categories.length, "version:", parsed.version);
+try {
+  const t0 = Date.now();
+  const m = store.migrate(parsed);
+  store.data = m;
+  console.log("migrate: ok, \u8017\u65F6", Date.now() - t0, "ms");
+  console.log("  entries:", m.entries.length, "categories:", m.categories.length);
+  const kinds = {};
+  m.entries.forEach((e) => kinds[e.kind] = (kinds[e.kind] || 0) + 1);
+  console.log("  kind:", kinds);
+  console.log("  2026-11:", m.entries.filter((e) => e.month === "2026-11").length);
+  const basisCount = {};
+  m.services.forEach((s) => basisCount[s.basis] = (basisCount[s.basis] || 0) + 1);
+  console.log("  \u5927\u7269\u57FA\u51C6:", basisCount, "\uFF5C\u6709\u533A\u95F4\u7684:", m.services.filter((s) => s.periods.length).length);
+  console.log("  \u8FD0\u52A8\u9879\u76EE:", m.activities.length, "\uFF5C\u4E60\u60EF:", m.habits.length, "\uFF5C\u6253\u5361:", m.workouts.length);
+} catch (err) {
+  console.log("migrate THREW:", err.message);
+  console.log(err.stack);
+}
+var out = store.serialize();
+console.log("\n\u5E8F\u5217\u5316\u540E:", out.length, "\u5B57\u8282,", out.split("\n").length, "\u884C");
+var back = store.parseContent(out);
+console.log("\u56DE\u8BFB:", back ? `ok, ${back.entries.length} \u6761` : "FAILED");

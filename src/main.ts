@@ -1,0 +1,338 @@
+import { Notice, Plugin, TFile, WorkspaceLeaf } from "obsidian";
+import {
+	PLUGIN_ICON,
+	VIEW_TYPE_GOODS,
+	VIEW_TYPE_LIST,
+	VIEW_TYPE_MONTH,
+	VIEW_TYPE_SAVING,
+	VIEW_TYPE_SERVICE,
+	VIEW_TYPE_STATS,
+	VIEW_TYPE_TRAIN,
+	VIEW_TYPE_TRIP,
+	VIEW_TYPE_YEAR
+} from "./constants";
+import { LedgerStore } from "./store";
+import type { Entry, Goods, ListFilter, PluginSettings, Project, Trip, Workout } from "./types";
+import { fmtMoney, monthLabel, todayISO } from "./utils";
+import { EntryModal, EntryModalOptions } from "./ui/modals";
+import { LedgerSettingTab } from "./ui/settings-tab";
+import { ListView } from "./ui/list-view";
+import { MonthView } from "./ui/month-view";
+import { SearchModal } from "./ui/search-modal";
+import { ServiceView } from "./ui/service-view";
+import { SavingView } from "./ui/saving-view";
+import { GoodsView } from "./ui/goods-view";
+import { GoodsModal } from "./ui/goods-modal";
+import { ProjectModal, ProjectPickerModal } from "./ui/project-modal";
+import { TripPickerModal } from "./ui/trip-picker";
+import { TripModal } from "./ui/trip-modal";
+import type { TripIncomeDraft } from "./ui/trip-modal";
+import { TripView } from "./ui/trip-view";
+import { StatsView } from "./ui/stats-view";
+import { TrainView } from "./ui/train-view";
+import { setExternalWorkouts } from "./workout-bridge";
+import { YearView } from "./ui/year-view";
+
+const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
+	dataPath: "Life/记账/账本.md",
+	autoBackup: true
+};
+
+const ALL_VIEWS = [
+	VIEW_TYPE_MONTH,
+	VIEW_TYPE_YEAR,
+	VIEW_TYPE_STATS,
+	VIEW_TYPE_LIST,
+	VIEW_TYPE_SAVING,
+	VIEW_TYPE_GOODS,
+	VIEW_TYPE_TRIP,
+	VIEW_TYPE_SERVICE,
+	VIEW_TYPE_TRAIN
+];
+
+export default class FinanceLedgerPlugin extends Plugin {
+	store!: LedgerStore;
+	settings: PluginSettings = { ...DEFAULT_PLUGIN_SETTINGS };
+	ui = {
+		month: todayISO().slice(0, 7),
+		year: new Date().getFullYear(),
+		list: undefined as ListFilter | undefined
+	};
+
+	async onload(): Promise<void> {
+		await this.loadPluginSettings();
+
+		// 先建 store（空数据），真正的读取放到 onLayoutReady 里做
+		this.store = new LedgerStore(this.app, this);
+
+		this.registerView(VIEW_TYPE_MONTH, (leaf: WorkspaceLeaf) => new MonthView(leaf, this));
+		this.registerView(VIEW_TYPE_TRAIN, (leaf: WorkspaceLeaf) => new TrainView(leaf, this));
+		this.registerView(VIEW_TYPE_YEAR, (leaf: WorkspaceLeaf) => new YearView(leaf, this));
+		this.registerView(VIEW_TYPE_STATS, (leaf: WorkspaceLeaf) => new StatsView(leaf, this));
+		this.registerView(VIEW_TYPE_LIST, (leaf: WorkspaceLeaf) => new ListView(leaf, this));
+		this.registerView(VIEW_TYPE_SAVING, (leaf: WorkspaceLeaf) => new SavingView(leaf, this));
+		this.registerView(VIEW_TYPE_GOODS, (leaf: WorkspaceLeaf) => new GoodsView(leaf, this));
+		this.registerView(VIEW_TYPE_TRIP, (leaf: WorkspaceLeaf) => new TripView(leaf, this));
+		this.registerView(VIEW_TYPE_SERVICE, (leaf: WorkspaceLeaf) => new ServiceView(leaf, this));
+
+		this.addRibbonIcon(PLUGIN_ICON, "财务账本", () => void this.activateView(VIEW_TYPE_MONTH));
+
+		this.addCommand({ id: "open-ledger", name: "打开财务账本", callback: () => void this.activateView(VIEW_TYPE_MONTH) });
+		this.addCommand({ id: "open-year", name: "打开年度汇总", callback: () => void this.activateView(VIEW_TYPE_YEAR) });
+		this.addCommand({ id: "open-list", name: "打开明细（筛选 / 批量修改）", callback: () => void this.activateView(VIEW_TYPE_LIST) });
+		this.addCommand({ id: "open-service", name: "打开大物（服役中的耐用品）", callback: () => void this.activateView(VIEW_TYPE_SERVICE) });
+		this.addCommand({ id: "open-saving", name: "打开储蓄（每月抄一次余额）", callback: () => void this.activateView(VIEW_TYPE_SAVING) });
+		this.addCommand({ id: "open-goods", name: "打开物品（比单价）", callback: () => void this.activateView(VIEW_TYPE_GOODS) });
+		this.addCommand({ id: "open-trip", name: "打开出差报销单（总览）", callback: () => void this.activateView(VIEW_TYPE_TRIP) });
+		this.addCommand({ id: "add-trip", name: "新建出差报销单", callback: () => this.openTrip() });
+		this.addCommand({ id: "add-goods", name: "记一件物品（容量 + 价格）", callback: () => this.openGoods() });
+		this.addCommand({ id: "add-entry", name: "记一笔", callback: () => this.openEntry({}) });
+		this.addCommand({ id: "add-income", name: "记一笔收入", callback: () => this.openEntry({ kind: "income" }) });
+		this.addCommand({ id: "search-ledger", name: "搜索账目", callback: () => this.openSearch() });
+		this.addCommand({
+			id: "reload-ledger",
+			name: "从磁盘重新读取账本（数据不显示时用）",
+			callback: async () => {
+				await this.store.load();
+				new Notice(`已重新读取账本：${this.store.data.entries.length} 条记录`);
+			}
+		});
+		this.addCommand({
+			id: "backup-ledger",
+			name: "立即备份账本",
+			callback: async () => {
+				const path = await this.store.backup("手动");
+				new Notice(path ? `已备份到 ${path}` : "没有可备份的内容");
+			}
+		});
+
+		this.addSettingTab(new LedgerSettingTab(this.app, this));
+
+		this.registerEvent(
+			this.app.vault.on("modify", (file) => {
+				if (!(file instanceof TFile)) return;
+				if (this.store.shouldReload(file.path)) void this.store.reloadFromDisk();
+			})
+		);
+
+		// 训练日志改了打卡，账本的大物单价要跟着变。
+		// 插件改名后叫「生活日志」，新旧事件名都听 —— 旧版生活日志发 fit-log:changed，新版两个都发
+		const ws = this.app.workspace as unknown as { on(name: string, cb: () => void): import("obsidian").EventRef };
+		for (const evt of ["life-log:changed", "fit-log:changed"]) {
+			this.registerEvent(ws.on(evt, () => this.syncWorkouts()));
+		}
+
+		this.app.workspace.onLayoutReady(() => {
+			void this.bootUp();
+		});
+	}
+
+	/**
+	 * 等 vault 索引就绪之后再读账本。
+	 * 之前是在 onload 里直接 await store.load()，那时 getAbstractFileByPath 可能还查不到文件，
+	 * 会被误判成「没有账本」而写一份空的，把几万条记录盖掉（表现为打开后白屏无数据）。
+	 */
+	private async bootUp(): Promise<void> {
+		try {
+			await this.store.load();
+			this.syncWorkouts();
+		} catch (err) {
+			console.error("[finance-ledger] 载入账本失败", err);
+			new Notice("账本载入失败，请查看开发者控制台");
+		}
+		await this.firstRun();
+	}
+
+	onunload(): void {
+		setExternalWorkouts(null);
+		if (this.store) void this.store.flush();
+	}
+
+	/**
+	 * 只读地接上「生活日志」（原训练日志）的打卡。
+	 *
+	 * 大物按「活跃天」算均价，分母得是真实练过的天数 —— 那个数现在住在 life-log 里。
+	 * 没装、或者用户还没迁移，就继续用账本文件里那份老记录，历史不会因为搬家消失。
+	 */
+	private syncWorkouts(): void {
+		try {
+			const plugins = (
+				this.app as unknown as {
+					plugins?: { plugins?: Record<string, { store?: { data?: { workouts?: unknown; migratedFromLedger?: boolean } } }> };
+				}
+			).plugins?.plugins;
+			// 新名字优先，旧 id 兼容
+			const fit = plugins?.["life-log"] ?? plugins?.["fit-log"];
+			const data = fit?.store?.data;
+			if (!data || !Array.isArray(data.workouts)) {
+				setExternalWorkouts(null);
+				return;
+			}
+			// fit-log 存的是 paidEntryId，账本读的是 serviceEntryId —— 这里是唯一要做的翻译。
+			// 别在 fit-log 里改名（它自己的历史都写好了），也别在账本里硬读 paidEntryId（老账本记录用 serviceEntryId）。
+			const raw = data.workouts as Array<Workout & { paidEntryId?: string }>;
+			const list = raw.map((w) => {
+				if (w.serviceEntryId || !w.paidEntryId) return w;
+				return { ...w, serviceEntryId: w.paidEntryId };
+			});
+			setExternalWorkouts(data.migratedFromLedger === true || list.length > 0 ? list : null);
+			this.store.notify();
+		} catch (err) {
+			console.error("[finance-ledger] 读训练日志失败", err);
+			setExternalWorkouts(null);
+		}
+	}
+
+	private async firstRun(): Promise<void> {
+		if (this.settings.lastBackup !== todayISO()) {
+			if (this.settings.autoBackup) await this.store.backup("每日");
+			this.settings.lastBackup = todayISO();
+			await this.savePluginSettings();
+		}
+		if (!this.settings.seen) {
+			this.settings.seen = true;
+			await this.savePluginSettings();
+			await this.activateView(VIEW_TYPE_MONTH);
+		}
+	}
+
+	async loadPluginSettings(): Promise<void> {
+		const raw = (await this.loadData()) as Partial<PluginSettings> | null;
+		this.settings = Object.assign({}, DEFAULT_PLUGIN_SETTINGS, raw || {});
+	}
+
+	async savePluginSettings(): Promise<void> {
+		await this.saveData(this.settings);
+	}
+
+	async changeDataPath(path: string): Promise<void> {
+		await this.store.flush();
+		this.settings.dataPath = path.replace(/^\/+/, "");
+		await this.savePluginSettings();
+		await this.store.load();
+		this.store.notify();
+	}
+
+	async switchView(leaf: WorkspaceLeaf, type: string): Promise<void> {
+		await leaf.setViewState({ type, active: true });
+	}
+
+	async activateView(type: string): Promise<void> {
+		const workspace = this.app.workspace;
+		// 已经开着账本相关视图的话，直接在那个 leaf 上切换，不重复开 tab
+		const existing = ALL_VIEWS.flatMap((t) => workspace.getLeavesOfType(t));
+		if (existing.length) {
+			const leaf = existing[0];
+			await leaf.setViewState({ type, active: true });
+			workspace.revealLeaf(leaf);
+			return;
+		}
+		const leaf = workspace.getLeaf("tab");
+		await leaf.setViewState({ type, active: true });
+		workspace.revealLeaf(leaf);
+	}
+
+	openEntry(opts: EntryModalOptions): void {
+		// 已经挂到某张报销单上的收入（出差到账），点开就是那张单子 ——
+		// 金额、日期在单子里的到账那一行「改」，统计口径也才对得上
+		const entry = opts.entry;
+		if (entry && entry.kind === "income" && !opts.kind) {
+			const trip = this.store.tripOfEntry(entry.id);
+			if (trip) {
+				this.openTrip(trip, entry);
+				return;
+			}
+		}
+		new EntryModal(this.app, this, opts).open();
+	}
+
+	/**
+	 * 打开「记一件物品」。从一条支出进来时：
+	 * - 没拆明细的，已经记过就直接改那一条 —— 否则同一笔支出会在物品页里出现两次；
+	 * - 拆了明细的直接铺一张表：每项一行填容量，已经记过的那项带回来原位更新。
+	 */
+	openGoods(opts: { goods?: Goods; entry?: Entry; categoryId?: string } = {}): void {
+		if (opts.entry && !opts.goods && !opts.entry.items?.length) {
+			const existing = this.store.goodsOfEntry(opts.entry.id);
+			if (existing) {
+				new GoodsModal(this.app, this, { goods: existing }).open();
+				return;
+			}
+		}
+		new GoodsModal(this.app, this, opts).open();
+	}
+
+	openSearch(): void {
+		new SearchModal(this.app, this).open();
+	}
+
+	/** 新建 / 编辑一件事。事项只引用记录，自己不存支出和日期 */
+	openProject(project?: Project): void {
+		new ProjectModal(this.app, this, project).open();
+	}
+
+	/**
+	 * 一条记录「归到事项」的入口：还没有任何事项时直接去新建，
+	 * 否则先让他挑一件已有的事 —— 大多数人是从记录这边开始归的。
+	 */
+	openProjectPicker(entry: Entry): void {
+		if (!this.store.projectOfEntry(entry.id) && !this.store.data.projects.length) {
+			new ProjectModal(this.app, this, undefined, entry).open();
+			return;
+		}
+		new ProjectPickerModal(this.app, this, entry).open();
+	}
+
+	/**
+	 * 新建 / 编辑一张出差报销单。seed 是一笔记录：支出当垫付、收入当到账，
+	 * 从右键菜单进来时不用再挑一次。
+	 */
+	openTrip(trip?: Trip, seed?: Entry): void {
+		new TripModal(this.app, this, trip, seed).open();
+	}
+
+	/**
+	 * 从「记一笔收入」切过来：分类选了「出差」，金额 / 日期 / 备注都带过去，
+	 * 保存单子时这笔收入一起写 —— 一颗入口，两种身份。
+	 */
+	openTripDraft(draft: TripIncomeDraft): void {
+		new TripModal(this.app, this, undefined, undefined, undefined, draft).open();
+	}
+
+	/**
+	 * 一笔记录「归到出差」：已经挂了单子就直接改那张；
+	 * 一张单子都没有就新建（记录顺手带上）；否则先挑一张。
+	 */
+	openTripForEntry(entry: Entry): void {
+		const trip = this.store.tripOfEntry(entry.id);
+		if (trip) {
+			this.openTrip(trip);
+			return;
+		}
+		if (!this.store.data.trips.length) {
+			this.openTrip(undefined, entry);
+			return;
+		}
+		new TripPickerModal(this.app, this, entry, () => this.openTrip(undefined, entry)).open();
+	}
+
+	/**
+	 * 搜索结果的落点：切到那条记录所在的月份，把日历上对应的格子圈出来。
+	 * 收入没有「日」的概念，会高亮右侧「本月收入」里的那一行。
+	 */
+	async revealEntry(entry: Entry): Promise<void> {
+		this.ui.month = entry.month;
+		await this.activateView(VIEW_TYPE_MONTH);
+		const view = this.app.workspace.getLeavesOfType(VIEW_TYPE_MONTH)[0]?.view;
+		if (view instanceof MonthView) view.focusEntry(entry.id);
+
+		const cat = this.store.category(entry.categoryId);
+		const { currency, decimal } = this.store.data.settings;
+		const when =
+			entry.precision === "month"
+				? monthLabel(entry.month)
+				: `${monthLabel(entry.month)}${Number(entry.date.slice(8, 10))}日`;
+		new Notice(`已定位：${when} · ${entry.note || cat?.name || "记录"} ${fmtMoney(entry.amount, currency, decimal)}`);
+	}
+
+}
