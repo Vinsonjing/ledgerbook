@@ -1,6 +1,6 @@
 {
-  "name": "finance-ledger",
-  "version": "1.25.2",
+  "name": "ledgerbook",
+  "version": "2.0.0",
   "description": "Markdown-native personal ledger for Obsidian: calendar expenses, monthly income, budgets, subscriptions, prepaid cards and cost-per-use.",
   "main": "main.js",
   "scripts": {
@@ -8,7 +8,13 @@
     "build": "node build.mjs production",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": ["obsidian", "ledger", "expenses", "budget", "finance"],
+  "keywords": [
+    "obsidian",
+    "ledger",
+    "expenses",
+    "budget",
+    "finance"
+  ],
   "author": "Vinson Jing",
   "license": "MIT",
   "devDependencies": {
