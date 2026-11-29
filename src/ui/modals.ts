@@ -1363,7 +1363,7 @@ export class EntryModal extends Modal {
 				["day", "每天"]
 			] as [SpreadFreq, string][]
 		).forEach(([v, t]) => {
-			const opt = document.createElement("option");
+			const opt = createEl("option");
 			opt.value = v;
 			opt.textContent = t;
 			if (v === this.spreadFreq) opt.selected = true;

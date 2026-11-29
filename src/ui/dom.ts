@@ -28,10 +28,7 @@ export interface ElOpts {
 }
 
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, opts: ElOpts = {}): HTMLElementTagNameMap[K] {
-	// 通用元素工厂：标签名由调用方传入（div、span、button、input…），
-	// Obsidian 只提供 createDiv / createSpan 这类固定标签的助手，这里没法替代。
-	// eslint-disable-next-line obsidianmd/prefer-create-el -- 动态标签名，无对应的 createEl 助手
-	const node = document.createElement(tag);
+	const node = createEl(tag);
 	if (opts.cls) node.className = opts.cls;
 	if (opts.text !== undefined) node.textContent = t(opts.text);
 	if (opts.attr) {

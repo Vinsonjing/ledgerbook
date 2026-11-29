@@ -563,7 +563,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 			.setDesc("支持 Notion / Excel 导出的 CSV。需要「日期」和「金额」两列，其余列会自动识别。")
 			.addButton((btn) =>
 				btn.setButtonText("选择文件").onClick(() => {
-					const input = document.createElement("input");
+					const input = createEl("input");
 					input.type = "file";
 					input.accept = ".csv,text/csv,.txt";
 					// 必须挂到 DOM 上，Electron 里游离的 input 有时弹不出选择框。

@@ -135,7 +135,7 @@ export class MergeSpreadModal extends Modal {
 		countRow.appendChild(el("span", { cls: "lg-spread-label", text: "次，节奏" }));
 		const freqSel = el("select", { cls: "lg-input lg-spread-freq" }) as HTMLSelectElement;
 		(["week", "biweek", "month", "day"] as SpreadFreq[]).forEach((f) => {
-			const opt = document.createElement("option");
+			const opt = createEl("option");
 			opt.value = f;
 			opt.textContent = FREQ_LABEL[f];
 			if (f === this.freq) opt.selected = true;

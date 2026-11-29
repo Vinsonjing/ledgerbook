@@ -125,7 +125,7 @@ export class MergeItemsModal extends Modal {
 		catField.appendChild(el("label", { cls: "lg-field-label", text: "分类" }));
 		const sel = el("select", { cls: "lg-input" }) as HTMLSelectElement;
 		this.plugin.store.categoriesOf(this.kind).forEach((cat) => {
-			const opt = document.createElement("option");
+			const opt = createEl("option");
 			opt.value = cat.id;
 			opt.textContent = cat.name;
 			if (cat.id === this.categoryId) opt.selected = true;
