@@ -512,15 +512,16 @@ export class MonthView extends ItemView {
 		const label = cardLabel(this.plugin, "goal");
 		title.appendChild(el("span", { cls: "lg-goal-ico", text: label.icon }));
 		title.appendChild(el("span", { text: `${year} ${label.title}` }));
-		head.appendChild(title);
-		head.appendChild(
+		// 改标题的频率很低，别用一个醒目的大按钮占着卡片头
+		title.appendChild(
 			iconBtn(
 				"pencil",
 				"改这张卡片的标题和图标",
 				() => new CardTitleModal(this.app, this.plugin, "goal", () => this.render(), { withYear: year }).open(),
-				"lg-icon-btn lg-icon-btn-sm lg-goal-edit"
+				"lg-title-pencil"
 			)
 		);
+		head.appendChild(title);
 		card.appendChild(head);
 
 		card.appendChild(
@@ -565,15 +566,15 @@ export class MonthView extends ItemView {
 		const label = cardLabel(this.plugin, "service");
 		title.appendChild(el("span", { cls: "lg-wu-ico", text: label.icon }));
 		title.appendChild(el("span", { text: label.title }));
-		head.appendChild(title);
-		head.appendChild(
+		title.appendChild(
 			iconBtn(
 				"pencil",
 				"改这张卡片的标题和图标",
 				() => new CardTitleModal(this.app, this.plugin, "service", () => this.render()).open(),
-				"lg-icon-btn lg-icon-btn-sm"
+				"lg-title-pencil"
 			)
 		);
+		head.appendChild(title);
 
 		const all = el("button", {
 			cls: "lg-link-btn",
@@ -645,15 +646,15 @@ export class MonthView extends ItemView {
 		const label = cardLabel(this.plugin, bad ? "bad" : "lucky");
 		title.appendChild(el("span", { cls: "lg-flag-ico", text: label.icon }));
 		title.appendChild(el("span", { text: label.title }));
-		head.appendChild(title);
-		head.appendChild(
+		title.appendChild(
 			iconBtn(
 				"pencil",
 				"改这张卡片的标题和图标",
 				() => new CardTitleModal(this.app, this.plugin, bad ? "bad" : "lucky", () => this.render()).open(),
-				"lg-icon-btn lg-icon-btn-sm"
+				"lg-title-pencil"
 			)
 		);
+		head.appendChild(title);
 		head.appendChild(el("span", { cls: "lg-flag-count", text: rows.length ? `${rows.length} 笔` : "还没有" }));
 		card.appendChild(head);
 
