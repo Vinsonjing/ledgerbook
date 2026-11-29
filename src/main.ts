@@ -1,4 +1,4 @@
-import { Notice, Plugin, TFile, WorkspaceLeaf } from "obsidian";
+import { ItemView, Notice, Plugin, TFile, WorkspaceLeaf } from "obsidian";
 import {
 	LEGACY_VIEW_TYPES,
 	PLUGIN_ICON,
@@ -72,15 +72,25 @@ export default class FinanceLedgerPlugin extends Plugin {
 		// 先建 store（空数据），真正的读取放到 onLayoutReady 里做
 		this.store = new LedgerStore(this.app, this);
 
-		this.registerView(VIEW_TYPE_MONTH, (leaf: WorkspaceLeaf) => new MonthView(leaf, this));
-		this.registerView(VIEW_TYPE_TRAIN, (leaf: WorkspaceLeaf) => new TrainView(leaf, this));
-		this.registerView(VIEW_TYPE_YEAR, (leaf: WorkspaceLeaf) => new YearView(leaf, this));
-		this.registerView(VIEW_TYPE_STATS, (leaf: WorkspaceLeaf) => new StatsView(leaf, this));
-		this.registerView(VIEW_TYPE_LIST, (leaf: WorkspaceLeaf) => new ListView(leaf, this));
-		this.registerView(VIEW_TYPE_SAVING, (leaf: WorkspaceLeaf) => new SavingView(leaf, this));
-		this.registerView(VIEW_TYPE_GOODS, (leaf: WorkspaceLeaf) => new GoodsView(leaf, this));
-		this.registerView(VIEW_TYPE_TRIP, (leaf: WorkspaceLeaf) => new TripView(leaf, this));
-		this.registerView(VIEW_TYPE_SERVICE, (leaf: WorkspaceLeaf) => new ServiceView(leaf, this));
+		// 视图工厂只写一份，新旧两套 ID 共用 —— 改名后老标签页必须还能被认出来
+		const factories: Array<[string, (leaf: WorkspaceLeaf) => ItemView]> = [
+			[VIEW_TYPE_MONTH, (leaf) => new MonthView(leaf, this)],
+			[VIEW_TYPE_TRAIN, (leaf) => new TrainView(leaf, this)],
+			[VIEW_TYPE_YEAR, (leaf) => new YearView(leaf, this)],
+			[VIEW_TYPE_STATS, (leaf) => new StatsView(leaf, this)],
+			[VIEW_TYPE_LIST, (leaf) => new ListView(leaf, this)],
+			[VIEW_TYPE_SAVING, (leaf) => new SavingView(leaf, this)],
+			[VIEW_TYPE_GOODS, (leaf) => new GoodsView(leaf, this)],
+			[VIEW_TYPE_TRIP, (leaf) => new TripView(leaf, this)],
+			[VIEW_TYPE_SERVICE, (leaf) => new ServiceView(leaf, this)]
+		];
+		for (const [type, make] of factories) this.registerView(type, make);
+		// 旧 ID 也注册一遍：workspace.json 里存的是旧 ID，不注册就还原成一块空白，
+		// 等 onLayoutReady 时再把它们换成新 ID。
+		for (const [oldType, newType] of Object.entries(LEGACY_VIEW_TYPES)) {
+			const make = factories.find(([type]) => type === newType)?.[1];
+			if (make) this.registerView(oldType, make);
+		}
 
 		this.addRibbonIcon(PLUGIN_ICON, t("财务账本"), () => void this.activateView(VIEW_TYPE_MONTH));
 
