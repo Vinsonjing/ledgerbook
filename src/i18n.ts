@@ -19,16 +19,17 @@ let current: UiLang | null = null;
 /**
  * 跟随 Obsidian 的界面语言。
  *
- * Obsidian 把语言存在 localStorage 的 `language` 里（"zh" / "zh-TW" / "en" …），
- * 没有公开 API 可读，这是社区插件的通行做法。
+ * 用 moment 的 locale 判断 —— Obsidian 会在启动时把 moment 设成界面语言。
+ * 不用读 localStorage：那是浏览器存储，社区审核会当成「绕过 Obsidian 数据 API」的行为标出来，
+ * 而且 Obsidian 本身也没有公开的语言 API。
  */
 export function resolveUiLang(pref: UiLangPref = "auto"): UiLang {
 	if (pref === "zh" || pref === "en") return pref;
 	try {
-		const raw = (window.localStorage.getItem("language") || "").toLowerCase();
-		if (raw) return raw.startsWith("zh") ? "zh" : "en";
+		const loc = ((window as unknown as { moment?: { locale?: () => string } }).moment?.locale?.() || "").toLowerCase();
+		if (loc) return loc.startsWith("zh") ? "zh" : "en";
 	} catch {
-		/* localStorage 不可用就退回浏览器语言 */
+		/* moment 不可用就退回浏览器语言 */
 	}
 	const nav = (navigator.language || "zh").toLowerCase();
 	return nav.startsWith("zh") ? "zh" : "en";

@@ -1,6 +1,6 @@
 # Ledgerbook
 
-A markdown-native personal ledger for Obsidian: expenses by day, income by month, budgets with a carry-over pool, subscription and prepaid-card tracking, and a cost-per-use view for the big purchases.
+A markdown-native personal ledger for Obsidian: expenses by day, income by month, budgets with a carry-over total, subscription and prepaid-card tracking, and a cost-per-use view for the big purchases.
 
 Everything lives in one Markdown file inside your vault — no database, no account, no network calls.
 
@@ -66,7 +66,7 @@ The file is rewritten atomically and a dated backup is kept before the first wri
 - **No network access.** The plugin never sends or receives anything. No telemetry, no analytics, no crash reporting, no update checks.
 - **Vault-only file access.** It reads and writes the single Markdown file you configure, plus the backup folder next to it. It does not touch anything else on your disk.
 - **CSV import reads a file you choose.** When you import from CSV, the system file picker returns one file that you selected; the plugin does not scan other files.
-- **No clipboard access.** Pasting CSV text is plain text you paste into a field yourself.
+- **Clipboard, only on request.** The import preview has a "copy" button for rows that were skipped; it writes to the clipboard only when you click it, and never reads from the clipboard.
 - **No account, no payment.** Free, MIT licensed.
 
 ## Compatibility
