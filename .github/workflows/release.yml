@@ -20,10 +20,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
-      # 用 install 而不是 ci：锁文件是在 Windows 上生成的，只带了 win32 的 esbuild 二进制，
-      # Linux 跑 npm ci 会因为缺 @esbuild/linux-x64 直接失败。
-      - run: npm install --no-audit --no-fund
+      # 锁文件里每个包都带 resolved + integrity，且包含各平台的 esbuild 可选依赖，
+      # 所以这里用 ci 保证「构建用的依赖」和「提交的锁文件」完全一致。
+      - run: npm ci --registry=https://registry.npmjs.org --no-audit --no-fund
 
       - run: npm run typecheck
 
