@@ -4,7 +4,7 @@ import { VIEW_TYPE_SAVING, VIEW_TYPE_STATS, VIEW_TYPE_YEAR } from "../constants"
 import { allTimeAgg, categoryTrend, highlights, pendingReimb, savingSummary, seasonality, yearlySeries } from "../selectors";
 import type { AllTimeAgg, CatTrendRow, YearPoint } from "../selectors";
 import { fmtMoney, monthLabel, todayISO } from "../utils";
-import { clear, el } from "./dom";
+import {capturePageScroll, clear, el } from "./dom";
 import { buildSavingTrend } from "./saving-chart";
 import { buildToolbar } from "./toolbar";
 
@@ -45,6 +45,7 @@ export class StatsView extends ItemView {
 
 	render(): void {
 		const c = this.contentEl;
+		const restoreScroll = capturePageScroll(c);
 		clear(c);
 		const data = this.plugin.store.data;
 		const cur = data.settings.currency;
@@ -69,7 +70,7 @@ export class StatsView extends ItemView {
 			box.appendChild(el("div", { cls: "lg-empty-desc", text: "记几笔之后，这里会显示年度对比、分类趋势和季节性。" }));
 			page.appendChild(box);
 			page.appendChild(this.buildSavingCard(cur, dec));
-			c.appendChild(page);
+			c.appendChild(page); restoreScroll();
 			return;
 		}
 
@@ -81,7 +82,7 @@ export class StatsView extends ItemView {
 		page.appendChild(this.buildSeasonality(cur, dec));
 		page.appendChild(this.buildHighlights(cur, dec));
 
-		c.appendChild(page);
+		c.appendChild(page); restoreScroll();
 	}
 
 	/* ---------------- 全期概览 ---------------- */
@@ -401,3 +402,5 @@ function kpi(label: string, value: string, cls: string, sub: string): HTMLElemen
 	if (sub) card.appendChild(el("div", { cls: "lg-kpi-sub", text: sub }));
 	return card;
 }
+
+

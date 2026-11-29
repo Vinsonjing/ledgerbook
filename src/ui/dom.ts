@@ -1,5 +1,22 @@
 import { setIcon } from "obsidian";
 
+/**
+ * 记住当前页面滚到哪了，重画之后把位置放回去。
+ *
+ * 各视图都是「clear 掉 contentEl，再重建一个 .lg-page」——滚动容器本身被换掉，
+ * scrollTop 一定归零。明细页有两千多条记录，改一条、保存回来就跳回顶部，
+ * 找刚才那笔要重新滚半天。抓在 clear 之前，放回在 page 挂上之后。
+ */
+export function capturePageScroll(root: HTMLElement): () => void {
+	const page = root.querySelector<HTMLElement>(".lg-page");
+	const top = page ? page.scrollTop : 0;
+	return () => {
+		if (!top) return;
+		const next = root.querySelector<HTMLElement>(".lg-page");
+		if (next) next.scrollTop = top;
+	};
+}
+
 export interface ElOpts {
 	cls?: string;
 	text?: string;

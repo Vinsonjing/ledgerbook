@@ -4,7 +4,7 @@ import { VIEW_TYPE_SAVING } from "../constants";
 import { savingSummary } from "../selectors";
 import type { SavingPoint } from "../selectors";
 import { fmtMoney, gapDays, todayISO } from "../utils";
-import { clear, el } from "./dom";
+import {capturePageScroll, clear, el } from "./dom";
 import { buildInvestPL, buildSavingTrend } from "./saving-chart";
 import { AccountsModal, SavingModal } from "./saving-modal";
 import { buildToolbar } from "./toolbar";
@@ -51,6 +51,7 @@ export class SavingView extends ItemView {
 
 	render(): void {
 		const c = this.contentEl;
+		const restoreScroll = capturePageScroll(c);
 		clear(c);
 		const data = this.plugin.store.data;
 		const cur = data.settings.currency;
@@ -74,7 +75,7 @@ export class SavingView extends ItemView {
 
 		if (!s.points.length) {
 			page.appendChild(this.buildEmpty());
-			c.appendChild(page);
+			c.appendChild(page); restoreScroll();
 			return;
 		}
 
@@ -85,7 +86,7 @@ export class SavingView extends ItemView {
 		page.appendChild(this.buildTrendCard(s, cur, dec));
 		page.appendChild(this.buildPLCard(s, cur, dec));
 		page.appendChild(this.buildTable(s, cur, dec));
-		c.appendChild(page);
+		c.appendChild(page); restoreScroll();
 	}
 
 	private buildEmpty(): HTMLElement {
@@ -297,3 +298,5 @@ function kpi(label: string, value: string, cls: string, sub: string): HTMLElemen
 	if (sub) card.appendChild(el("div", { cls: "lg-kpi-sub", text: sub }));
 	return card;
 }
+
+

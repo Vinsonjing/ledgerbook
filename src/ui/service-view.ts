@@ -4,7 +4,7 @@ import { VIEW_TYPE_MONTH, VIEW_TYPE_SERVICE } from "../constants";
 import { daysBetween, serviceRows, serviceSummary, IDLE_DAYS } from "../selectors";
 import type { ServiceRow } from "../types";
 import { fmtMoney, todayISO } from "../utils";
-import { clear, el } from "./dom";
+import {capturePageScroll, clear, el } from "./dom";
 import { RetireModal, ServicePickerModal } from "./service-picker";
 import { ServiceConfigModal } from "./service-config";
 import { buildToolbar } from "./toolbar";
@@ -56,6 +56,7 @@ export class ServiceView extends ItemView {
 
 	render(): void {
 		const c = this.contentEl;
+		const restoreScroll = capturePageScroll(c);
 		clear(c);
 		const data = this.plugin.store.data;
 		const cur = data.settings.currency;
@@ -123,7 +124,7 @@ export class ServiceView extends ItemView {
 
 		if (!rows.length) {
 			page.appendChild(this.buildEmpty());
-			c.appendChild(page);
+			c.appendChild(page); restoreScroll();
 			return;
 		}
 
@@ -182,7 +183,7 @@ export class ServiceView extends ItemView {
 			})
 		);
 
-		c.appendChild(page);
+		c.appendChild(page); restoreScroll();
 	}
 
 	private buildEmpty(): HTMLElement {
@@ -371,3 +372,5 @@ function kpi(label: string, value: string, sub: string, cls = ""): HTMLElement {
 	if (sub) card.appendChild(el("div", { cls: "lg-kpi-sub", text: sub }));
 	return card;
 }
+
+

@@ -6,7 +6,7 @@ import type { BudgetRow } from "../selectors";
 import type { MonthAgg, YearAgg } from "../types";
 import { fmtMoney, monthLabel, todayISO } from "../utils";
 import { BudgetTableModal } from "./budget-table";
-import { clear, el } from "./dom";
+import {capturePageScroll, clear, el } from "./dom";
 import { buildPoolBanner } from "./pool-banner";
 import { buildToolbar } from "./toolbar";
 
@@ -42,6 +42,7 @@ export class YearView extends ItemView {
 
 	render(): void {
 		const c = this.contentEl;
+		const restoreScroll = capturePageScroll(c);
 		clear(c);
 		const data = this.plugin.store.data;
 		const cur = data.settings.currency;
@@ -131,7 +132,7 @@ export class YearView extends ItemView {
 		/* 分类排行 */
 		page.appendChild(this.buildYearCategories(agg, cur, dec));
 
-		c.appendChild(page);
+		c.appendChild(page); restoreScroll();
 	}
 
 	private setYear(year: number): void {
@@ -269,3 +270,5 @@ function kpiCard(label: string, value: string, sub: string, cls = "", title = ""
 	if (title) card.setAttribute("title", title);
 	return card;
 }
+
+

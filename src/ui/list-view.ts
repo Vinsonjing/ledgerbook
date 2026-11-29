@@ -5,7 +5,7 @@ import type { Entry, ListFilter } from "../types";
 import { netOf, projectRows, tripRows } from "../selectors";
 import type { ProjectRow, TripRow } from "../selectors";
 import { fmtMoney, saneDate, todayISO } from "../utils";
-import { clear, dot, el, iconBtn } from "./dom";
+import {capturePageScroll, clear, dot, el, iconBtn } from "./dom";
 import { buildToolbar } from "./toolbar";
 import { BatchEditModal } from "./batch-modal";
 import { ConfirmModal } from "./modals";
@@ -106,6 +106,7 @@ export class ListView extends ItemView {
 		this.detachDrag = undefined;
 
 		const c = this.contentEl;
+		const restoreScroll = capturePageScroll(c);
 		clear(c);
 		const data = this.plugin.store.data;
 		const cur = data.settings.currency;
@@ -142,7 +143,7 @@ export class ListView extends ItemView {
 			this.paintList();
 		}
 
-		c.appendChild(page);
+		c.appendChild(page); restoreScroll();
 		// 选中栏浮在页面底部，不占布局高度 —— 否则一选中，表格整体往下跳，拖拽就选歪了
 		c.appendChild(this.buildSelBar(cur, dec));
 		this.paint();
@@ -1051,3 +1052,5 @@ export class ListView extends ItemView {
 		this.paint();
 	}
 }
+
+

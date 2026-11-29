@@ -4,7 +4,7 @@ import { VIEW_TYPE_GOODS } from "../constants";
 import { goodsGroups, goodsSummary } from "../selectors";
 import type { GoodsGroup, GoodsRow } from "../selectors";
 import { fmtMoney, fmtUnitPrice } from "../utils";
-import { clear, el } from "./dom";
+import {capturePageScroll, clear, el } from "./dom";
 import { ExpensePickModal, GoodsModal, qtyLabel } from "./goods-modal";
 import { CategoryManagerModal } from "./category-manager";
 import { buildToolbar } from "./toolbar";
@@ -59,6 +59,7 @@ export class GoodsView extends ItemView {
 
 	render(): void {
 		const c = this.contentEl;
+		const restoreScroll = capturePageScroll(c);
 		clear(c);
 		const data = this.plugin.store.data;
 		const cur = data.settings.currency;
@@ -94,14 +95,14 @@ export class GoodsView extends ItemView {
 
 		if (!groups.length) {
 			page.appendChild(this.buildEmpty());
-			c.appendChild(page);
+			c.appendChild(page); restoreScroll();
 			return;
 		}
 
 		page.appendChild(this.buildKpis(cur, dec));
 		page.appendChild(this.buildCategoryBar(groups));
 		page.appendChild(this.buildList(groups, cur, dec));
-		c.appendChild(page);
+		c.appendChild(page); restoreScroll();
 	}
 
 	private buildEmpty(): HTMLElement {
@@ -535,4 +536,6 @@ function kpi(label: string, value: string, cls: string, sub: string): HTMLElemen
 	if (sub) card.appendChild(el("div", { cls: "lg-kpi-sub", text: sub }));
 	return card;
 }
+
+
 

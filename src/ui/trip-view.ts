@@ -4,7 +4,7 @@ import { VIEW_TYPE_TRIP } from "../constants";
 import { tripRows, tripSummary } from "../selectors";
 import type { TripRow } from "../selectors";
 import { fmtMoney } from "../utils";
-import { clear, el } from "./dom";
+import {capturePageScroll, clear, el } from "./dom";
 import { TripModal } from "./trip-modal";
 import { buildToolbar } from "./toolbar";
 
@@ -51,6 +51,7 @@ export class TripView extends ItemView {
 
 	render(): void {
 		const c = this.contentEl;
+		const restoreScroll = capturePageScroll(c);
 		clear(c);
 		const data = this.plugin.store.data;
 		const cur = data.settings.currency;
@@ -88,7 +89,7 @@ export class TripView extends ItemView {
 		const page = el("div", { cls: "lg-page" });
 		if (!rows.length) {
 			page.appendChild(this.buildEmpty());
-			c.appendChild(page);
+			c.appendChild(page); restoreScroll();
 			return;
 		}
 
@@ -96,13 +97,13 @@ export class TripView extends ItemView {
 		const shown = rows.filter((r) => (this.filter === "all" ? true : this.filter === "settled" ? r.settled : !r.settled));
 		if (!shown.length) {
 			page.appendChild(el("div", { cls: "lg-empty", children: [el("div", { cls: "lg-empty-desc", text: "这一类里还没有单子。" })] }));
-			c.appendChild(page);
+			c.appendChild(page); restoreScroll();
 			return;
 		}
 		const list = el("div", { cls: "lg-trip-list" });
 		shown.forEach((r) => list.appendChild(this.buildCard(r, cur, dec)));
 		page.appendChild(list);
-		c.appendChild(page);
+		c.appendChild(page); restoreScroll();
 	}
 
 	private openTrip(trip?: TripRow["trip"]): void {
@@ -302,3 +303,5 @@ function kpi(label: string, value: string, cls: string, sub: string): HTMLElemen
 	if (sub) card.appendChild(el("div", { cls: "lg-kpi-sub", text: sub }));
 	return card;
 }
+
+
