@@ -15,7 +15,7 @@
     "budget",
     "finance"
   ],
-  "author": "Vinson Jing",
+  "author": "CieuDziengx",
   "license": "MIT",
   "devDependencies": {
     "esbuild": "^0.28.2",

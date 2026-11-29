@@ -20,9 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
-      - run: npm ci
+      # 用 install 而不是 ci：锁文件是在 Windows 上生成的，只带了 win32 的 esbuild 二进制，
+      # Linux 跑 npm ci 会因为缺 @esbuild/linux-x64 直接失败。
+      - run: npm install --no-audit --no-fund
 
       - run: npm run typecheck
 
