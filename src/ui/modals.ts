@@ -338,9 +338,6 @@ export class EntryModal extends Modal {
 		memoRow.appendChild(this.memoInput);
 		c.appendChild(memoRow);
 
-		/* 自定义属性：自己加的字段，一条记录一份值。多项表格里不摆 —— 一格填一次，对应不了每一行 */
-		if (!this.multi) c.appendChild(this.buildCustomBlock());
-
 		/* 分次：网球班、房租、年卡这种「一次付掉、按次摊」的 */
 		if (this.kind === "expense") c.appendChild(this.buildSpreadBlock());
 
