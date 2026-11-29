@@ -34,7 +34,9 @@ import { setExternalWorkouts } from "./workout-bridge";
 import { YearView } from "./ui/year-view";
 
 const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
-	dataPath: "Life/记账/账本.md",
+	// 默认放一个中性的英文路径：社区版的用户多半不是中文用户，
+	// 默认路径里带中文会让同步/命令行工具很别扭
+	dataPath: "Ledgerbook/Ledger.md",
 	autoBackup: true
 };
 
