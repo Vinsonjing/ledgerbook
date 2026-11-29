@@ -1050,7 +1050,7 @@ export class MonthView extends ItemView {
 		if (budgetSkipped) {
 			const tip = el("div", { cls: "lg-budget-skip", attr: { title: "点一下改" } });
 			tip.appendChild(el("div", { cls: "lg-budget-skip-t", text: "本月不算预算" }));
-			tip.appendChild(el("div", { cls: "lg-budget-skip-s", text: "不判断超支，也不进年度结余池" }));
+			tip.appendChild(el("div", { cls: "lg-budget-skip-s", text: "不判断超支，也不进年度年度结余" }));
 			tip.addEventListener("click", () => new BudgetTableModal(this.app, this.plugin, agg.year, agg.key).open());
 			budgetBox.appendChild(tip);
 		} else if (budget > 0) {

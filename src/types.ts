@@ -560,7 +560,7 @@ export interface LedgerData {
 	budgetNotes: Record<string, string>;
 	/**
 	 * 这个月不参与预算结算：YYYY-MM -> true。
-	 * 勾上之后既不算超支、也不进年度结余池、月卡上也不提示 —— 「这个月不用管预算」。
+	 * 勾上之后既不算超支、也不进年度年度结余、月卡上也不提示 —— 「这个月不用管预算」。
 	 * 用对象而不是数组：键跟 budgets 一样是 YYYY-MM，取消勾选就是删键。
 	 */
 	budgetSkip: Record<string, boolean>;

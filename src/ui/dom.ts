@@ -1,4 +1,5 @@
 import { setIcon } from "obsidian";
+import { t } from "../i18n";
 
 /**
  * 记住当前页面滚到哪了，重画之后把位置放回去。
@@ -29,11 +30,13 @@ export interface ElOpts {
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, opts: ElOpts = {}): HTMLElementTagNameMap[K] {
 	const node = document.createElement(tag);
 	if (opts.cls) node.className = opts.cls;
-	if (opts.text !== undefined) node.textContent = opts.text;
+	if (opts.text !== undefined) node.textContent = t(opts.text);
 	if (opts.attr) {
 		for (const [k, v] of Object.entries(opts.attr)) {
 			if (v === false || v === null || v === undefined) continue;
-			node.setAttribute(k, v === true ? "" : String(v));
+			// 提示语（title / aria-label）也走词典；调用方已经 t() 过的键查不到，原样返回
+			const val = k === "title" || k === "aria-label" ? t(String(v)) : String(v);
+			node.setAttribute(k, v === true ? "" : val);
 		}
 	}
 	if (opts.style) {

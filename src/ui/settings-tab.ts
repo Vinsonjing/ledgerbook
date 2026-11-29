@@ -282,7 +282,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 				.addButton((btn) => btn.setButtonText(t("管理")).onClick(open));
 		};
 
-		link(t("支出分类"), t("记账时点「支出分类」右边的铅笔就能改名、换色、停用；这里适合批量收拾和调整顺序。"), () =>
+		link(t("支出分类"), t("记账时点「支出分类」右边的「管理」，就能改名、换色、停用；这一页适合批量收拾和调整顺序。"), () =>
 			new CategoryManagerModal(this.app, this.plugin, { kind: "expense" }).open()
 		);
 		link(t("收入分类"), t("「计入总额」在这里改 —— 勾上之后，这类收入会拿去抵当月超支。"), () =>

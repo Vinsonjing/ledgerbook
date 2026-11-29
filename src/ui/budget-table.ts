@@ -24,7 +24,7 @@ interface Draft {
 	fallback: number;
 	/** 打开时的显式预算，0 = 没单独设。用来区分「空 = 用默认」和「填了」 */
 	had: number;
-	/** 勾了「这个月不管预算」：不算超支、不进年度结余池 */
+	/** 勾了「这个月不管预算」：不算超支、不进年度年度结余 */
 	skip: boolean;
 }
 
@@ -135,15 +135,15 @@ export class BudgetTableModal extends Modal {
 			el("div", {
 				cls: "lg-field-note",
 				text: this.defaultBudget
-					? `留空 = 用默认预算 ${fmtMoney(this.defaultBudget, this.plugin.store.data.settings.currency, dec)} · 只有超支的月份才能填原因 · 勾「不算」的月份不进结余池`
-					: "留空 = 这个月不限预算 · 只有超支的月份才能填原因 · 勾「不算」的月份不进结余池"
+					? `留空 = 用默认预算 ${fmtMoney(this.defaultBudget, this.plugin.store.data.settings.currency, dec)} · 只有超支的月份才能填原因 · 勾「不算」的月份不进年度结余`
+					: "留空 = 这个月不限预算 · 只有超支的月份才能填原因 · 勾「不算」的月份不进年度结余"
 			})
 		);
 
 		/* 表头 */
 		const head = el("div", { cls: "lg-bgt-row is-head" });
 		// 表头不写字：20px 塞「不算」会竖着折行，说明放在上面那行小字里
-		head.appendChild(el("span", { cls: "lg-bgt-skip-head", attr: { title: "勾上 = 这个月不管预算：不算超支，也不进结余池" } }));
+		head.appendChild(el("span", { cls: "lg-bgt-skip-head", attr: { title: "勾上 = 这个月不管预算：不算超支，也不进年度结余" } }));
 		head.appendChild(el("span", { cls: "lg-bgt-m", text: "月份" }));
 		head.appendChild(el("span", { cls: "lg-bgt-num", text: "已花" }));
 		head.appendChild(el("span", { cls: "lg-bgt-num is-budget", text: "预算" }));
@@ -232,11 +232,11 @@ export class BudgetTableModal extends Modal {
 	private buildRow(d: Draft): HTMLElement {
 		const row = el("div", { cls: "lg-bgt-row" });
 
-		// 「这个月不用管预算」：不算超支、也不进年度结余池。
+		// 「这个月不用管预算」：不算超支、也不进年度年度结余。
 		// 不是删预算 —— 数字留着，哪个月想起来再取消勾选就恢复
 		const skipBox = el("input", {
 			cls: "lg-bgt-skip",
-			attr: { type: "checkbox", title: "这个月不管预算：不算超支，也不进年度结余池" }
+			attr: { type: "checkbox", title: "这个月不管预算：不算超支，也不进年度年度结余" }
 		}) as HTMLInputElement;
 		skipBox.checked = d.skip;
 		skipBox.addEventListener("change", () => {

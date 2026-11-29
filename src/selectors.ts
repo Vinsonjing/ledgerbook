@@ -1589,7 +1589,7 @@ export function cardBalanceLabel(row: CardRow, money: (n: number) => string): st
 	return `剩 ${money(row.remaining)}`;
 }
 
-/* ---------------- 预算结余池 ---------------- */
+/* ---------------- 预算年度结余 ---------------- */
 
 /** 预算表格里的一行：某个月的预算、花了多少、省下还是超了 */
 export interface BudgetRow {
@@ -1616,7 +1616,7 @@ export interface BudgetRow {
 }
 
 /**
- * 年度结余池：
+ * 年度年度结余：
  * 每个月「预算 − 实际」累加起来，省下的那些月就能抵掉超支的那些月。
  * 总额是正的 = 今年还留着可以花的钱；是负的 = 已经透支了，接下来得省。
  *
