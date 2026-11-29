@@ -23,7 +23,7 @@
 
 ![月视图](docs/screenshots/month.png)
 
-**记一笔**：金额、日期、分类、备注在同一张表单里。分类那一行右边的「管理」可以就地改名、换色、排序，填到一半不会丢。
+**记一笔**：金额、日期、分类、备注、自定义属性、分次、大件、订阅、从卡里扣，全在一张表单里，不用翻页。
 
 ![记账](docs/screenshots/entry.png)
 
@@ -31,9 +31,21 @@
 
 ![明细](docs/screenshots/list.png)
 
-**年度**：逐年对比、储蓄变化、分类占比。
+**年视图**：12 个月一张表，超支的月份直接写原因。
 
-![年度](docs/screenshots/stats.png)
+![年视图](docs/screenshots/year.png)
+
+**大件**：一次买、天天用的东西，摊成每天多少钱。
+
+![大件](docs/screenshots/service.png)
+
+**物品**：猫粮、水乳这种反复买的，按单位比价。
+
+![物品](docs/screenshots/goods.png)
+
+**储蓄**：一个月抄一次余额，现金和投资分开算。
+
+![储蓄](docs/screenshots/saving.png)
 
 ## 能做什么
 
