@@ -8599,8 +8599,8 @@ body.lg-dragging-chip * {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 18px;
-	height: 18px;
+	width: 15px;
+	height: 15px;
 	padding: 0;
 	margin-left: 4px;
 	border: none;
@@ -8619,7 +8619,7 @@ body.lg-dragging-chip * {
 	background: transparent;
 }
 .lg-title-pencil svg {
-	width: 13px;
-	height: 13px;
+	width: 11px;
+	height: 11px;
 	stroke-width: 1.6;
 }
