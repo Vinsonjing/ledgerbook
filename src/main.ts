@@ -31,13 +31,15 @@ import { TripView } from "./ui/trip-view";
 import { StatsView } from "./ui/stats-view";
 import { TrainView } from "./ui/train-view";
 import { setExternalWorkouts } from "./workout-bridge";
+import { setUiLang, t } from "./i18n";
 import { YearView } from "./ui/year-view";
 
 const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
 	// 默认放一个中性的英文路径：社区版的用户多半不是中文用户，
 	// 默认路径里带中文会让同步/命令行工具很别扭
 	dataPath: "Ledgerbook/Ledger.md",
-	autoBackup: true
+	autoBackup: true,
+	uiLang: "auto"
 };
 
 const ALL_VIEWS = [
@@ -63,6 +65,8 @@ export default class FinanceLedgerPlugin extends Plugin {
 
 	async onload(): Promise<void> {
 		await this.loadPluginSettings();
+		// 语言要在任何界面渲染之前定下来：后面所有 t() 都读这个缓存值
+		setUiLang(this.settings.uiLang);
 
 		// 先建 store（空数据），真正的读取放到 onLayoutReady 里做
 		this.store = new LedgerStore(this.app, this);
@@ -77,23 +81,23 @@ export default class FinanceLedgerPlugin extends Plugin {
 		this.registerView(VIEW_TYPE_TRIP, (leaf: WorkspaceLeaf) => new TripView(leaf, this));
 		this.registerView(VIEW_TYPE_SERVICE, (leaf: WorkspaceLeaf) => new ServiceView(leaf, this));
 
-		this.addRibbonIcon(PLUGIN_ICON, "财务账本", () => void this.activateView(VIEW_TYPE_MONTH));
+		this.addRibbonIcon(PLUGIN_ICON, t("财务账本"), () => void this.activateView(VIEW_TYPE_MONTH));
 
-		this.addCommand({ id: "open-ledger", name: "打开财务账本", callback: () => void this.activateView(VIEW_TYPE_MONTH) });
-		this.addCommand({ id: "open-year", name: "打开年度汇总", callback: () => void this.activateView(VIEW_TYPE_YEAR) });
-		this.addCommand({ id: "open-list", name: "打开明细（筛选 / 批量修改）", callback: () => void this.activateView(VIEW_TYPE_LIST) });
-		this.addCommand({ id: "open-service", name: "打开大物（服役中的耐用品）", callback: () => void this.activateView(VIEW_TYPE_SERVICE) });
-		this.addCommand({ id: "open-saving", name: "打开储蓄（每月抄一次余额）", callback: () => void this.activateView(VIEW_TYPE_SAVING) });
-		this.addCommand({ id: "open-goods", name: "打开物品（比单价）", callback: () => void this.activateView(VIEW_TYPE_GOODS) });
-		this.addCommand({ id: "open-trip", name: "打开出差报销单（总览）", callback: () => void this.activateView(VIEW_TYPE_TRIP) });
-		this.addCommand({ id: "add-trip", name: "新建出差报销单", callback: () => this.openTrip() });
-		this.addCommand({ id: "add-goods", name: "记一件物品（容量 + 价格）", callback: () => this.openGoods() });
-		this.addCommand({ id: "add-entry", name: "记一笔", callback: () => this.openEntry({}) });
-		this.addCommand({ id: "add-income", name: "记一笔收入", callback: () => this.openEntry({ kind: "income" }) });
-		this.addCommand({ id: "search-ledger", name: "搜索账目", callback: () => this.openSearch() });
+		this.addCommand({ id: "open-ledger", name: t("打开财务账本"), callback: () => void this.activateView(VIEW_TYPE_MONTH) });
+		this.addCommand({ id: "open-year", name: t("打开年度汇总"), callback: () => void this.activateView(VIEW_TYPE_YEAR) });
+		this.addCommand({ id: "open-list", name: t("打开明细（筛选 / 批量修改）"), callback: () => void this.activateView(VIEW_TYPE_LIST) });
+		this.addCommand({ id: "open-service", name: t("打开大物（服役中的耐用品）"), callback: () => void this.activateView(VIEW_TYPE_SERVICE) });
+		this.addCommand({ id: "open-saving", name: t("打开储蓄（每月抄一次余额）"), callback: () => void this.activateView(VIEW_TYPE_SAVING) });
+		this.addCommand({ id: "open-goods", name: t("打开物品（比单价）"), callback: () => void this.activateView(VIEW_TYPE_GOODS) });
+		this.addCommand({ id: "open-trip", name: t("打开出差报销单（总览）"), callback: () => void this.activateView(VIEW_TYPE_TRIP) });
+		this.addCommand({ id: "add-trip", name: t("新建出差报销单"), callback: () => this.openTrip() });
+		this.addCommand({ id: "add-goods", name: t("记一件物品（容量 + 价格）"), callback: () => this.openGoods() });
+		this.addCommand({ id: "add-entry", name: t("记一笔"), callback: () => this.openEntry({}) });
+		this.addCommand({ id: "add-income", name: t("记一笔收入"), callback: () => this.openEntry({ kind: "income" }) });
+		this.addCommand({ id: "search-ledger", name: t("搜索账目"), callback: () => this.openSearch() });
 		this.addCommand({
 			id: "reload-ledger",
-			name: "从磁盘重新读取账本（数据不显示时用）",
+			name: t("从磁盘重新读取账本（数据不显示时用）"),
 			callback: async () => {
 				await this.store.load();
 				new Notice(`已重新读取账本：${this.store.data.entries.length} 条记录`);
@@ -101,7 +105,7 @@ export default class FinanceLedgerPlugin extends Plugin {
 		});
 		this.addCommand({
 			id: "backup-ledger",
-			name: "立即备份账本",
+			name: t("立即备份账本"),
 			callback: async () => {
 				const path = await this.store.backup("手动");
 				new Notice(path ? `已备份到 ${path}` : "没有可备份的内容");
@@ -338,3 +342,4 @@ export default class FinanceLedgerPlugin extends Plugin {
 	}
 
 }
+

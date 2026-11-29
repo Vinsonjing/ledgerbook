@@ -469,7 +469,8 @@ export function previewImport(text: string, store: LedgerStore): ImportPreview {
 }
 
 export function exportRows(store: LedgerStore): (string | number)[][] {
-	const rows: (string | number)[][] = [["日期", "类型", "分类", "金额", "名称", "备注"]];
+	const fields = store.data.customFields || [];
+	const rows: (string | number)[][] = [["日期", "类型", "分类", "金额", "名称", "备注", ...fields.map((f) => f.name)]];
 	const sorted = store.data.entries.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.createdAt - b.createdAt));
 	for (const e of sorted) {
 		// 明细不单独占一行 —— 它本来就是这一笔的一部分，导成一句话塞进备注。
@@ -483,7 +484,15 @@ export function exportRows(store: LedgerStore): (string | number)[][] {
 			store.category(e.categoryId)?.name || "未分类",
 			e.amount,
 			e.note,
-			[e.memo, itemsText].filter(Boolean).join(" · ")
+			[e.memo, itemsText].filter(Boolean).join(" · "),
+			// 自定义属性按定义顺序各占一列：值没填就留空格，
+			// 勾选写成是/否 —— 导出到 Excel 之后还能直接筛
+			...fields.map((f) => {
+				const v = e.custom?.[f.id];
+				if (v === undefined || v === "") return "";
+				if (typeof v === "boolean") return v ? "是" : "否";
+				return v;
+			})
 		]);
 	}
 	return rows;

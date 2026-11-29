@@ -636,6 +636,11 @@ export interface PluginSettings {
 	lastBackup?: string;
 	/** 是否已经自动打开过 */
 	seen?: boolean;
+	/**
+	 * 界面语言。auto = 跟 Obsidian 走；zh / en 是手动锁定。
+	 * 存在 data.json 而不是账本里 —— 这是「这台设备上怎么显示」，不是账目数据。
+	 */
+	uiLang?: "auto" | "zh" | "en";
 }
 
 /** 「明细」视图的筛选条件，存在内存里，切页签回来还在 */

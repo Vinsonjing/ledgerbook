@@ -4,6 +4,7 @@ import type { Category, GoodsCategory, Kind } from "../types";
 import { clear, el, iconBtn } from "./dom";
 import { openIconPicker } from "./icon-picker";
 import { MigrateCategoryModal } from "./migrate-modal";
+import { t } from "../i18n";
 
 /**
  * 新建分类时自动挑颜色：先找这套调色板里还没人用的，都用过了就按顺序轮。
@@ -52,12 +53,12 @@ class AskDeleteModal extends Modal {
 
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal");
-		this.titleEl.setText("删除分类");
+		this.titleEl.setText(t("删除分类"));
 		this.contentEl.createEl("p", { text: this.message });
 		const row = el("div", { cls: "lg-modal-footer" });
-		const no = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: "取消" });
+		const no = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: t("取消") });
 		no.addEventListener("click", () => this.close());
-		const yes = el("button", { cls: "lg-btn lg-btn-danger", attr: { type: "button" }, text: "删除" });
+		const yes = el("button", { cls: "lg-btn lg-btn-danger", attr: { type: "button" }, text: t("删除") });
 		yes.addEventListener("click", () => {
 			this.close();
 			this.onYes();
@@ -88,7 +89,7 @@ export class CategoryManagerModal extends Modal {
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal");
 		this.modalEl.addClass("lg-catm-modal");
-		this.titleEl.setText(this.opts.goods ? "物品分类" : "分类");
+		this.titleEl.setText(this.opts.goods ? t("物品分类") : t("分类"));
 		this.body();
 	}
 
@@ -129,7 +130,7 @@ export class CategoryManagerModal extends Modal {
 					.map((c) => ({ id: c.id, name: c.name, color: c.color, icon: c.icon, archived: c.archived }));
 
 		if (!rows.length) {
-			this.listEl.appendChild(el("div", { cls: "lg-field-note", text: "还没有分类。下面起个名字就能加一个。" }));
+			this.listEl.appendChild(el("div", { cls: "lg-field-note", text: t("还没有分类。下面起个名字就能加一个。") }));
 		}
 
 		rows.forEach((cat, idx) => {
@@ -204,7 +205,7 @@ export class CategoryManagerModal extends Modal {
 			const arch = el("button", {
 				cls: "lg-link-btn",
 				attr: { type: "button", title: cat.archived ? "取消归档，记账时重新出现" : "归档：保留历史，记账时不再出现" },
-				text: cat.archived ? "取消归档" : "归档"
+				text: cat.archived ? t("取消归档") : t("归档")
 			});
 			arch.addEventListener("click", () => {
 				this.patch(cat.id, { archived: !cat.archived });
@@ -213,7 +214,7 @@ export class CategoryManagerModal extends Modal {
 			row.appendChild(arch);
 
 			if (!this.isGoods && count > 0) {
-				const move = el("button", { cls: "lg-link-btn", attr: { type: "button", title: "把这个分类下的记录整批挪到另一个分类" }, text: "合并" });
+				const move = el("button", { cls: "lg-link-btn", attr: { type: "button", title: "把这个分类下的记录整批挪到另一个分类" }, text: t("合并") });
 				move.addEventListener("click", () => {
 					const full = this.plugin.store.category(cat.id);
 					if (!full) return;
@@ -243,7 +244,7 @@ export class CategoryManagerModal extends Modal {
 		const unit = this.isGoods
 			? (el("input", { cls: "lg-input lg-set-unit", attr: { type: "text", placeholder: "单位（g / ml）", autocomplete: "off" } }) as HTMLInputElement)
 			: null;
-		const add = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: "添加" });
+		const add = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: t("添加") });
 
 		const commit = () => {
 			const v = name.value.trim();
@@ -346,4 +347,5 @@ export class CategoryManagerModal extends Modal {
 		}).open();
 	}
 }
+
 

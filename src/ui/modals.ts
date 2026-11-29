@@ -7,6 +7,7 @@ import { clamp, evalAmount, fmtMoney, gapDays, isTravelCategoryName, parseItemDa
 import { clear, el, iconBtn } from "./dom";
 import { closeIconPicker, openIconPicker } from "./icon-picker";
 import { CategoryManagerModal, nextPaletteColor } from "./category-manager";
+import { t } from "../i18n";
 
 export interface EntryModalOptions {
 	date?: string;
@@ -321,10 +322,10 @@ export class EntryModal extends Modal {
 
 		/* 备注：单独一行纯文本，记点「和谁、在哪」这种细节 */
 		const memoRow = el("div", { cls: "lg-field" });
-		memoRow.appendChild(el("label", { cls: "lg-field-label", text: "备注" }));
+		memoRow.appendChild(el("label", { cls: "lg-field-label", text: t("备注") }));
 		this.memoInput = el("input", {
 			cls: "lg-input",
-			attr: { type: "text", placeholder: "可以空着。写点细节：和谁、在哪、为什么", autocomplete: "off" }
+			attr: { type: "text", placeholder: t("可以空着。写点细节：和谁、在哪、为什么"), autocomplete: "off" }
 		});
 		this.memoInput.value = this.memo;
 		this.memoInput.addEventListener("input", () => (this.memo = this.memoInput.value));
@@ -578,7 +579,7 @@ export class EntryModal extends Modal {
 	private buildCategoryBlock(): HTMLElement {
 		const catBlock = el("div", { cls: "lg-field lg-field-block" });
 		const catHead = el("div", { cls: "lg-field-head" });
-		catHead.appendChild(el("label", { cls: "lg-field-label", text: this.kind === "expense" ? "支出分类" : "收入分类" }));
+		catHead.appendChild(el("label", { cls: "lg-field-label", text: this.kind === "expense" ? t("支出分类") : t("收入分类") }));
 		// 组右侧的铅笔：这一组的管理入口。**不再走「打开设置 + 关掉弹窗」** ——
 		// 那样会把填了一半的金额、多项表格整个丢掉。这里是同层浮层，回来接着填。
 		catHead.appendChild(
@@ -685,14 +686,14 @@ export class EntryModal extends Modal {
 	private buildCustomBlock(): HTMLElement {
 		const block = el("div", { cls: "lg-field lg-field-block" });
 		const head = el("div", { cls: "lg-field-head" });
-		head.appendChild(el("label", { cls: "lg-field-label", text: "自定义属性" }));
-		head.appendChild(el("span", { cls: "lg-field-note", text: "右键字段可以删掉它" }));
+		head.appendChild(el("label", { cls: "lg-field-label", text: t("自定义属性") }));
+		head.appendChild(el("span", { cls: "lg-field-note", text: t("右键字段可以删掉它") }));
 		block.appendChild(head);
 
 		const grid = el("div", { cls: "lg-custom-grid" });
 		for (const f of this.plugin.store.customFieldsOf(this.kind)) grid.appendChild(this.buildCustomCell(f));
 
-		const add = el("button", { cls: "lg-custom-add", attr: { type: "button", title: "加一个自己的字段（支付方式、报销人、项目代号…）" } });
+		const add = el("button", { cls: "lg-custom-add", attr: { type: "button", title: t("加一个自己的字段（支付方式、报销人、项目代号…）") } });
 		add.appendChild(el("span", { cls: "lg-custom-add-plus", text: "＋" }));
 		add.appendChild(el("span", { text: "自定义属性" }));
 		add.addEventListener("click", () => add.replaceWith(this.buildFieldCreator()));
@@ -778,7 +779,7 @@ export class EntryModal extends Modal {
 	/** 就地起一个字段：名字 + 类型（下拉得填选项），加完立刻出现在上面那排格子里 */
 	private buildFieldCreator(): HTMLElement {
 		const wrap = el("div", { cls: "lg-custom-creator" });
-		const name = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "字段名（支付方式 / 报销人）", autocomplete: "off" } }) as HTMLInputElement;
+		const name = el("input", { cls: "lg-input", attr: { type: "text", placeholder: t("字段名（支付方式 / 报销人）"), autocomplete: "off" } }) as HTMLInputElement;
 		const type = el("select", { cls: "lg-input" }) as HTMLSelectElement;
 		const TYPES: [CustomFieldType, string][] = [
 			["text", "文本"],
@@ -789,7 +790,7 @@ export class EntryModal extends Modal {
 			["select", "下拉"]
 		];
 		for (const [v, label] of TYPES) type.appendChild(el("option", { attr: { value: v }, text: label }));
-		const options = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "选项，用逗号隔开（现金,刷卡,转账）", autocomplete: "off" } }) as HTMLInputElement;
+		const options = el("input", { cls: "lg-input", attr: { type: "text", placeholder: t("选项，用逗号隔开（现金,刷卡,转账）"), autocomplete: "off" } }) as HTMLInputElement;
 		options.addClass("is-hidden");
 
 		const commit = () => {
@@ -798,17 +799,17 @@ export class EntryModal extends Modal {
 				name.focus();
 				return;
 			}
-			const t = type.value as CustomFieldType;
+			const ftype = type.value as CustomFieldType;
 			const opts = options.value
 				.split(/[,，]/)
 				.map((s) => s.trim())
 				.filter(Boolean);
-			if (t === "select" && !opts.length) {
-				new Notice("下拉字段至少要有两个选项");
+			if (ftype === "select" && !opts.length) {
+				new Notice(t("下拉字段至少要有两个选项"));
 				options.focus();
 				return;
 			}
-			this.plugin.store.addCustomField(n, t, { options: opts, scope: this.kind });
+			this.plugin.store.addCustomField(n, ftype, { options: opts, scope: this.kind });
 			this.renderForm();
 		};
 
@@ -1756,7 +1757,7 @@ export class EntryModal extends Modal {
 
 	private buildCategoryCreator(): HTMLElement {
 		const wrap = el("div", { cls: "lg-cat-chip lg-cat-creator" });
-		const input = el("input", { cls: "lg-cat-creator-input", attr: { type: "text", placeholder: "分类名" } }) as HTMLInputElement;
+		const input = el("input", { cls: "lg-cat-creator-input", attr: { type: "text", placeholder: t("分类名") } }) as HTMLInputElement;
 		const commit = () => {
 			const name = input.value.trim();
 			if (!name) {
@@ -2034,3 +2035,4 @@ export class CsvPasteModal extends Modal {
 		clear(this.contentEl);
 	}
 }
+

@@ -8574,3 +8574,22 @@ body.lg-dragging-chip * {
 /* 卡片标题编辑 */
 .lg-card-title-row { display: flex; gap: 6px; align-items: center; margin: 10px 0 14px; }
 .lg-card-title-row .lg-input { flex: 1 1 auto; }
+
+/* ===== 明细行里的自定义属性 ===== */
+.lg-lnote-custom {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 2px;
+}
+.lg-lnote-custom-item {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+	background: var(--background-secondary);
+	border-radius: 4px;
+	padding: 0 4px;
+	max-width: 14rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

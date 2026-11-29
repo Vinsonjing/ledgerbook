@@ -248,6 +248,19 @@ export class ListView extends ItemView {
 		nameLine.appendChild(document.createTextNode((e.icon ? e.icon + " " : "") + (e.note || "—")));
 		nameCell.appendChild(nameLine);
 		if (e.memo) nameCell.appendChild(el("span", { cls: "lg-lnote-memo", text: e.memo }));
+		// 自定义属性：一行小标签，值短的才铺出来 —— 用户加这两个字段就是为了在列表里一眼看到
+		const custom = e.custom && Object.keys(e.custom).length ? e.custom : undefined;
+		if (custom) {
+			const line = el("span", { cls: "lg-lnote-custom" });
+			for (const f of this.plugin.store.data.customFields) {
+				const v = custom[f.id];
+				if (v === undefined || v === "") continue;
+				line.appendChild(
+					el("span", { cls: "lg-lnote-custom-item", attr: { title: `${f.name}` }, text: `${f.name} ${v === true ? "✓" : v}` })
+				);
+			}
+			if (line.childElementCount) nameCell.appendChild(line);
+		}
 		// 这笔归在哪件事上：同一个项目里的几笔散在不同月份，这里是唯一的线索
 		const project = this.plugin.store.projectOfEntry(e.id);
 		if (project) {

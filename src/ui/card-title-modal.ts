@@ -3,6 +3,7 @@ import type FinanceLedgerPlugin from "../main";
 import type { CardKey, CardLabel } from "../types";
 import { clear, el } from "./dom";
 import { closeIconPicker, openIconPicker } from "./icon-picker";
+import { t } from "../i18n";
 
 /**
  * 首页卡片的默认名字。
@@ -21,7 +22,7 @@ export function cardLabel(plugin: FinanceLedgerPlugin, key: CardKey): Required<C
 	const saved = plugin.store.data.settings.cards?.[key];
 	const def = CARD_DEFAULTS[key];
 	return {
-		title: (saved?.title || "").trim() || def.title,
+		title: (saved?.title || "").trim() || t(def.title),
 		icon: (saved?.icon || "").trim() || def.icon
 	};
 }
@@ -51,12 +52,12 @@ export class CardTitleModal extends Modal {
 
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal");
-		this.titleEl.setText("卡片标题");
+		this.titleEl.setText(t("卡片标题"));
 
 		const lead = el("div", {
 			cls: "lg-field-note",
 			text: this.opts.withYear
-				? `标题前面会自动带上 ${this.opts.withYear}，这里只写后半句。`
+				? t("标题前面会自动带上 {year}，这里只写后半句。", { year: this.opts.withYear ?? 0 })
 				: "这张卡片叫什么，由你定。"
 		});
 		this.contentEl.appendChild(lead);
@@ -81,7 +82,7 @@ export class CardTitleModal extends Modal {
 		this.contentEl.appendChild(row);
 
 		const actions = el("div", { cls: "lg-modal-footer" });
-		const reset = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: "恢复默认" });
+		const reset = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: t("恢复默认") });
 		reset.addEventListener("click", () => {
 			const def = CARD_DEFAULTS[this.key];
 			this.icon = def.icon;
@@ -89,7 +90,7 @@ export class CardTitleModal extends Modal {
 			ico.setText(this.icon);
 			input.value = this.title;
 		});
-		const save = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "保存" });
+		const save = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: t("保存") });
 		save.addEventListener("click", () => {
 			const title = this.title.trim();
 			const def = CARD_DEFAULTS[this.key];
@@ -114,4 +115,5 @@ export class CardTitleModal extends Modal {
 		closeIconPicker();
 	}
 }
+
 

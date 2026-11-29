@@ -6,6 +6,7 @@ import { exportRows, previewImport, toCSV } from "../csv";
 import { ACTIVITY_KIND_LABEL, createDefaultData } from "../defaults";
 import { fileStamp, fmtMoney, todayISO } from "../utils";
 import { clear, el, iconBtn } from "./dom";
+import { setUiLang, t } from "../i18n";
 import { ConfirmModal, CsvPasteModal } from "./modals";
 import { SkippedRowsModal } from "./skipped-modal";
 import { MigrateCategoryModal } from "./migrate-modal";
@@ -59,7 +60,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		this.renderTaxonomySection(containerEl);
 		this.renderDataActions(containerEl);
 
-		new Setting(containerEl).setName("使用提示").setHeading();
+		new Setting(containerEl).setName(t("使用提示")).setHeading();
 		const tips = containerEl.createDiv({ cls: "lg-set-tips" });
 		[
 			"月视图点任意一天即可记账，点已有记录可以修改或删除。",
@@ -76,7 +77,26 @@ export class LedgerSettingTab extends PluginSettingTab {
 	}
 
 	private renderDataSection(containerEl: HTMLElement): void {
-		new Setting(containerEl).setName("数据").setHeading();
+		new Setting(containerEl).setName(t("界面")).setHeading();
+		new Setting(containerEl)
+			.setName(t("界面语言"))
+			.setDesc(t("界面语言。跟随 Obsidian 走；英文目前只翻了外壳、首页卡片和记账表单。"))
+			.addDropdown((dd) =>
+				dd
+					.addOption("auto", t("跟随 Obsidian"))
+					.addOption("zh", "中文")
+					.addOption("en", "English")
+					.setValue(this.plugin.settings.uiLang || "auto")
+					.onChange(async (v) => {
+						this.plugin.settings.uiLang = v as "auto" | "zh" | "en";
+						await this.plugin.savePluginSettings();
+						setUiLang(this.plugin.settings.uiLang);
+						// 语言一换整页都得重画：已经渲染出去的标题不会自己变
+						this.display();
+					})
+			);
+
+		new Setting(containerEl).setName(t("数据")).setHeading();
 
 		new Setting(containerEl)
 			.setName("数据文件")
@@ -149,7 +169,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 
 	private renderPrefsSection(containerEl: HTMLElement): void {
 		const s = this.plugin.store.data.settings;
-		new Setting(containerEl).setName("记账").setHeading();
+		new Setting(containerEl).setName(t("记账")).setHeading();
 
 		new Setting(containerEl)
 			.setName("货币符号")
@@ -253,22 +273,22 @@ export class LedgerSettingTab extends PluginSettingTab {
 	 * 和记账弹窗里那把铅笔是同一个界面，学一次就够。
 	 */
 	private renderTaxonomySection(containerEl: HTMLElement): void {
-		new Setting(containerEl).setName("分类与单位").setHeading();
+		new Setting(containerEl).setName(t("分类与单位")).setHeading();
 
 		const link = (name: string, desc: string, open: () => void): void => {
 			new Setting(containerEl)
 				.setName(name)
 				.setDesc(desc)
-				.addButton((btn) => btn.setButtonText("管理").onClick(open));
+				.addButton((btn) => btn.setButtonText(t("管理")).onClick(open));
 		};
 
-		link("支出分类", "记账时点「支出分类」右边的铅笔就能改名、换色、归档；这里适合批量收拾和调整顺序。", () =>
+		link(t("支出分类"), t("记账时点「支出分类」右边的铅笔就能改名、换色、归档；这里适合批量收拾和调整顺序。"), () =>
 			new CategoryManagerModal(this.app, this.plugin, { kind: "expense" }).open()
 		);
-		link("收入分类", "「算进池子」在这里改 —— 勾上之后，这类收入会拿去抵当月超支。", () =>
+		link(t("收入分类"), t("「算进池子」在这里改 —— 勾上之后，这类收入会拿去抵当月超支。"), () =>
 			new CategoryManagerModal(this.app, this.plugin, { kind: "income" }).open()
 		);
-		link("物品分类", "单位决定物品页怎么比价：同类同单位才比得了。", () =>
+		link(t("物品分类"), t("单位决定物品页怎么比价：同类同单位才比得了。"), () =>
 			new CategoryManagerModal(this.app, this.plugin, { goods: true }).open()
 		);
 	}
@@ -536,7 +556,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 
 	private renderDataActions(containerEl: HTMLElement): void {
 		const store = this.plugin.store;
-		new Setting(containerEl).setName("导入与导出").setHeading();
+		new Setting(containerEl).setName(t("导入与导出")).setHeading();
 
 		new Setting(containerEl)
 			.setName("从 CSV 导入")
@@ -714,4 +734,5 @@ export class LedgerSettingTab extends PluginSettingTab {
 		}
 	}
 }
+
 
