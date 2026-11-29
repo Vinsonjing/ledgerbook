@@ -132,14 +132,80 @@ export function evalAmount(input: string): number | null {
 		const n = Number.parseFloat(raw);
 		return Number.isFinite(n) ? n : null;
 	}
-	try {
-		// eslint-disable-next-line no-new-func
-		const v = Function('"use strict";return (' + raw + ")")();
-		if (typeof v !== "number" || !Number.isFinite(v)) return null;
-		return Math.round(v * 100) / 100;
-	} catch {
+	const v = evalArithmetic(raw);
+	if (v == null || !Number.isFinite(v)) return null;
+	return Math.round(v * 100) / 100;
+}
+
+/**
+ * 只认四则运算和括号的递归下降求值。
+ *
+ * 以前这里用 `Function(...)` 拼字符串执行 —— 等于把输入当代码跑，
+ * 社区审核会按 `eval()` 同级风险处理。金额只可能是数字和 + - * / ( )，
+ * 手写解析器足够，也不需要 try/catch 兜住任意异常。
+ */
+function evalArithmetic(src: string): number | null {
+	const tokens = src.match(/\d+(?:\.\d+)?|[+\-*/()]/g);
+	if (!tokens || tokens.join("") !== src) return null;
+	let i = 0;
+	const peek = (): string | undefined => tokens[i];
+
+	const factor = (): number | null => {
+		const tk = peek();
+		if (tk === "-") {
+			i++;
+			const v = factor();
+			return v == null ? null : -v;
+		}
+		if (tk === "+") {
+			i++;
+			return factor();
+		}
+		if (tk === "(") {
+			i++;
+			const v = expr();
+			if (v == null || peek() !== ")") return null;
+			i++;
+			return v;
+		}
+		if (tk && /^\d/.test(tk)) {
+			i++;
+			const n = Number.parseFloat(tk);
+			return Number.isFinite(n) ? n : null;
+		}
 		return null;
-	}
+	};
+
+	const term = (): number | null => {
+		let v = factor();
+		if (v == null) return null;
+		while (peek() === "*" || peek() === "/") {
+			const op = tokens[i++];
+			const rhs = factor();
+			if (rhs == null) return null;
+			if (op === "*") v = v * rhs;
+			else {
+				if (rhs === 0) return null;
+				v = v / rhs;
+			}
+		}
+		return v;
+	};
+
+	const expr = (): number | null => {
+		let v = term();
+		if (v == null) return null;
+		while (peek() === "+" || peek() === "-") {
+			const op = tokens[i++];
+			const rhs = term();
+			if (rhs == null) return null;
+			v = op === "+" ? v + rhs : v - rhs;
+		}
+		return v;
+	};
+
+	const result = expr();
+	return i === tokens.length ? result : null;
 }
 
 export function pct(part: number, total: number): number {

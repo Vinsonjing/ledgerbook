@@ -104,7 +104,7 @@ export class MergeSpreadModal extends Modal {
 			})
 		);
 		sorted.slice(0, 5).forEach((e) => {
-			list.appendChild(el("div", { cls: "lg-merge-row", text: `${e.date}　${e.note || "—"}　${fmtMoney(e.amount, cur, dec)}` }));
+			list.appendChild(el("div", { cls: "lg-merge-row", text: `${e.date} ${e.note || "—"} ${fmtMoney(e.amount, cur, dec)}` }));
 		});
 		if (sorted.length > 5) list.appendChild(el("div", { cls: "lg-merge-more", text: `…还有 ${sorted.length - 5} 笔` }));
 		c.appendChild(list);

@@ -200,7 +200,7 @@ export class StatsView extends ItemView {
 			bars.appendChild(inc);
 			col.appendChild(bars);
 			col.addEventListener("click", () => this.openYear(p.year));
-			col.style.cursor = "pointer";
+			col.addClass("is-clickable");
 			chart.appendChild(col);
 			labels.appendChild(el("div", { cls: "lg-chart-label", text: String(p.year).slice(2) }));
 		});

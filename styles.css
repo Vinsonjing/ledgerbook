@@ -8642,3 +8642,10 @@ body.lg-dragging-chip * {
 	background: transparent;
 	text-decoration: underline;
 }
+
+/* 投资涨跌柱：涨的贴中线往上，跌的贴中线往下（不再由 JS 写死 top/bottom） */
+.lg-pl-bar.is-up { bottom: 50%; top: auto; }
+.lg-pl-bar.is-down { top: 50%; bottom: auto; }
+
+/* 可点击的图表列 */
+.lg-chart-col.is-clickable { cursor: pointer; }

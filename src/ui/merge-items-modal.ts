@@ -84,8 +84,8 @@ export class MergeItemsModal extends Modal {
 		list.appendChild(el("div", { cls: "lg-merge-list-head", text: `明细 · ${this.items.length} 项` }));
 		const showDate = this.items.some((it) => it.date);
 		this.items.slice(0, 8).forEach((it) => {
-			const stamp = showDate ? `${it.date ? it.date.slice(5) : "——"}　` : "";
-			list.appendChild(el("div", { cls: "lg-merge-row", text: `${stamp}${it.note || "—"}　${fmtMoney(it.amount, cur, dec)}` }));
+			const stamp = showDate ? `${it.date ? it.date.slice(5) : "——"} ` : "";
+			list.appendChild(el("div", { cls: "lg-merge-row", text: `${stamp}${it.note || "—"} ${fmtMoney(it.amount, cur, dec)}` }));
 		});
 		if (this.items.length > 8) {
 			list.appendChild(el("div", { cls: "lg-merge-more", text: `…还有 ${this.items.length - 8} 项` }));

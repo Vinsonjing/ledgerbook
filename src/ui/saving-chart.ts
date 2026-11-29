@@ -82,11 +82,9 @@ export function buildInvestPL(points: SavingPoint[], cur: string, dec: number): 
 		const v = p.investDelta || 0;
 		const col = el("div", { cls: "lg-pl-col" });
 		if (v !== 0) {
-			const bar = el("div", { cls: `lg-pl-bar ${v > 0 ? "is-gain" : "is-loss"}` });
+			const bar = el("div", { cls: `lg-pl-bar ${v > 0 ? "is-gain is-up" : "is-loss is-down"}` });
 			// 一半高度 = 最大的那次涨跌，所以柱高最多到中线到边的距离
-			bar.style.height = `${Math.max(1.5, (Math.abs(v) / max) * 50)}%`;
-			if (v > 0) bar.style.bottom = "50%";
-			else bar.style.top = "50%";
+			bar.style.setProperty("height", `${Math.max(1.5, (Math.abs(v) / max) * 50)}%`);
 			col.appendChild(bar);
 		} else {
 			col.appendChild(el("div", { cls: "lg-pl-zero" }));

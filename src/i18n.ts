@@ -9,6 +9,7 @@
  *    用户把分类叫「其他」，那是数据，不是标签，翻掉就等于改了他的账本。
  * 2. 词典里查不到的键原样返回中文。所以漏翻的地方是「还是中文」，不会崩。
  */
+import { getLanguage } from "obsidian";
 import { EN } from "./i18n/en";
 
 export type UiLang = "zh" | "en";
@@ -26,10 +27,13 @@ let current: UiLang | null = null;
 export function resolveUiLang(pref: UiLangPref = "auto"): UiLang {
 	if (pref === "zh" || pref === "en") return pref;
 	try {
+		// Obsidian 1.8+ 才有 getLanguage()；老版本拿不到就退回 moment 的 locale
+		const fromApi = typeof getLanguage === "function" ? (getLanguage() || "").toLowerCase() : "";
+		if (fromApi) return fromApi.startsWith("zh") ? "zh" : "en";
 		const loc = ((window as unknown as { moment?: { locale?: () => string } }).moment?.locale?.() || "").toLowerCase();
 		if (loc) return loc.startsWith("zh") ? "zh" : "en";
 	} catch {
-		/* moment 不可用就退回浏览器语言 */
+		/* 都拿不到就退回浏览器语言 */
 	}
 	const nav = (navigator.language || "zh").toLowerCase();
 	return nav.startsWith("zh") ? "zh" : "en";
