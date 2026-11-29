@@ -1,89 +1,113 @@
 # Ledgerbook
 
-A markdown-native personal ledger for Obsidian: expenses by day, income by month, budgets with a carry-over total, subscription and prepaid-card tracking, and a cost-per-use view for the big purchases.
+一个把账记在 Markdown 里的 Obsidian 插件：日历记账、按月收入、预算结转、订阅与储值卡、大件摊销、物品比价、出差报销、项目归集、年度统计。
 
-Everything lives in one Markdown file inside your vault — no database, no account, no network calls.
+所有数据只存在你自己 vault 里的**一个 Markdown 文件**里——没有服务器、没有账号、不联网。
 
-## Screenshots
+## 你是不是也这样
 
-All screenshots use sample data — no real ledger is shown.
+- 记账软件用了三个月就弃了，因为**记一笔要跳三层菜单**；
+- 月底想知道「这个月到底花超了多少」，但只看到一堆分类饼图；
+- 办了健身卡、买了相机，想知道**每天摊下来多少钱**，算一次就懒得再算；
+- 视频会员、域名、云盘各扣各的，**到期日永远记不住**；
+- 储值卡里还有多少钱、什么时候过期，全靠回忆；
+- 出差垫了钱，回来报销一笔，结果**这笔钱被算成了收入**，当月收入虚高；
+- 猫粮、水乳这种天天用的东西，**上次买多少钱一斤**完全想不起来；
+- 想把这半年的账导出来自己分析，发现**导不出来**，或者导出来是乱码。
 
-**Monthly view** — calendar, four summary cards, subscriptions and the monthly recap in one screen.
+上面这些，这个插件都做了。往下看具体怎么用。
 
-![Monthly view](docs/screenshots/month.png)
+## 界面
 
-**Recording an entry** — amount, date, categories in one sheet. “Manage” next to the category row opens rename / recolor / reorder without losing what you typed.
+**月视图**：日历、四张概览卡片、订阅清单、本月小结，一屏看完。
 
-![Entry form](docs/screenshots/entry.png)
+![月视图](docs/screenshots/month.png)
 
-**Details** — filter, multi-select, batch edit, CSV export.
+**记一笔**：金额、日期、分类、备注在同一张表单里。分类那一行右边的「管理」可以就地改名、换色、排序，填到一半不会丢。
 
-![Details](docs/screenshots/list.png)
+![记账](docs/screenshots/entry.png)
 
-**Year over year** — totals, savings, yearly comparison.
+**明细**：筛选、多选、批量改、导出 CSV。
 
-![Stats](docs/screenshots/stats.png)
+![明细](docs/screenshots/list.png)
 
-## What it does
+**年度**：逐年对比、储蓄变化、分类占比。
 
-- **Monthly calendar** — click any day to record an expense, drag an existing entry to another day, press `n` to add, `/` to search.
-- **Income by month** — salary, bonus, side income; no need to pick a day.
-- **Budgets** — one table edits all twelve months, with overspend reasons and an annual carry-over total. Income categories can be marked as "counts toward the total", so side work offsets overspending.
-- **Subscriptions & prepaid cards** — renewal reminders per name, gift-card balances, bonus credit split from real cash.
-- **Big purchases** — cost per day, per active day, or per use. Idle periods can be paused so the average stops dropping while the item sits in a drawer.
-- **Installments** — pay once, spread across N uses; the calendar and monthly totals amortize, the ledger keeps one entry.
-- **Trips** — one reimbursement sheet per trip: advances, per-diem, arrival; only the net amount becomes income.
-- **Projects** — group expenses that span months (dental work, renovation) and record the reimbursement on the project, not as income.
-- **Goods price log** — how much a unit cost this time versus last time (cat food per kg, lotion per ml).
-- **Savings snapshots** — one balance check per month; investments tracked separately so they are not counted twice.
-- **Details view** — filter, multi-select, batch re-categorize/re-date, merge entries, export to CSV.
-- **Stats** — year-over-year comparison, category heat matrix, seasonality, records.
+![年度](docs/screenshots/stats.png)
 
-Categories, goods categories and their units can be edited **while you are filling in an entry** — the “Manage” link next to a group opens an inline sheet, and the entry you were typing stays exactly where it was.
+## 能做什么
 
-## Data
+**每天**
 
-One Markdown file holds everything as a JSON code block (default `Ledgerbook/Ledger.md`, configurable):
+- 点日历上的某天记一笔，或者直接按 `n`；`/` 搜索账目
+- 金额框里可以直接写算式：`38+12`、`3*4.5`
+- 已经记过的条目可以**拖到另一天**，日期跟着改
+- 一笔支出可以拆成多项明细（超市小票那种：牛奶 12、鸡蛋 8、纸巾 15）
+- 一次性付清、分几次用的（网球课、洗牙），记一笔「分次」，日历上按月摊，账本里只留一条
 
-- entries, categories, budgets and notes
-- subscriptions, prepaid cards, projects, trips
-- goods and their price history
-- savings snapshots
-- settings such as currency and decimal places
+**每月**
 
-The file is rewritten atomically and a dated backup is kept before the first write of each day. Records are stored one per line, so the file stays diffable and reasonably small (2,000 entries ≈ 480 KB).
+- 12 个月的预算一张表改完，超了可以写一句「为什么超」
+- 某个月不想管预算，可以整月跳过，不算超支也不进年度结余
+- 年度结余会把每个月剩下的钱滚进去，告诉你「今年还能花多少」
+- 兼职、外快这类收入可以标成「计入总额」，用来抵当月超支
 
-> The data file is a database, not a note. Browse records in the plugin's own views instead of opening it in the editor.
+**固定支出**
 
-## Install
+- 订阅：按月/按年记一次，自动盯着续费日，标「可能没续了」也能看出来
+- 储值卡/礼品卡：记余额、赠金、过期日，刷卡时选它，余额自动扣
 
-**Community plugins** — search for "Ledgerbook" in Settings → Community plugins.
+**大件与物品**
 
-**Manual** — copy `main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/ledgerbook/`, then enable the plugin.
+- 大件按「每天 / 每个活跃天 / 每次」摊成本，闲置期可以暂停，均价不会被拉低
+- 物品按分类 + 单位比价（猫粮按 kg、水乳按 ml），这次比上次贵多少一眼看到
 
-## Privacy and disclosures
+**出差与项目**
 
-- **No network access.** The plugin never sends or receives anything. No telemetry, no analytics, no crash reporting, no update checks.
-- **Vault-only file access.** It reads and writes the single Markdown file you configure, plus the backup folder next to it. It does not touch anything else on your disk.
-- **CSV import reads a file you choose.** When you import from CSV, the system file picker returns one file that you selected; the plugin does not scan other files.
-- **Clipboard, only on request.** The import preview has a "copy" button for rows that were skipped; it writes to the clipboard only when you click it, and never reads from the clipboard.
-- **No account, no payment.** Free, MIT licensed.
+- 出差报销单：多段行程、垫付的交通住宿、到账金额，最后**只有补贴算收入**
+- 项目：跨月的几笔归成一件事（看牙、装修），报销记在项目上，不用再记一笔收入
 
-## Compatibility
+**统计与储蓄**
 
-Obsidian 1.4.0 or newer, desktop and mobile. All UI is currently in Chinese; an English interface is in progress.
+- 年度对比、分类占比、每月储蓄快照（现金和投资分开算，不重复计）
+- 投资涨跌单独一条曲线，不会把「涨了」误当成「这个月少花了」
 
-## Development
+**细节**
 
-```bash
-npm install
-npm run dev        # build to the plugin folder in a local vault
-npm run typecheck
-npm run build      # production build into dist/
-```
+- 首页四张卡片的标题和图标都能改（点标题右边的小笔尖）
+- 分类、物品分类都能在记账时就地增删改
+- 自定义属性：支付方式、报销人、项目代号，想加几个加几个，明细和 CSV 都会带上
+- 明细支持多选批量改分类/改日期，也能把几笔合成一笔分次支出
+- CSV 导入认得 Excel 粘贴的制表符、Notion 导出的标题行、被拆成两格的金额
 
-Source lives in `src/`. Selectors (aggregation) are pure functions in `src/selectors.ts`; the store owns persistence and migrations.
+## 数据在哪
 
-## License
+默认一个文件：`Ledgerbook/Ledger.md`（可在设置里改路径）。里面是一个 JSON 代码块，一条记录一行，2,000 条约 480 KB，diff 也看得懂。
 
-MIT — see [LICENSE](LICENSE).
+- 每天第一次写盘前自动备份一份
+- 文件读不出来时进**只读模式**，不会用空账本覆盖你的数据
+- 检测到文件被同步盘/另一个窗口改过，会停下来提示，不会两边互相覆盖
+
+> 这是数据库，不是笔记。翻记录请用插件里的「明细」，别在编辑器里打开它。
+
+## 安装
+
+**社区市场**：设置 → 第三方插件 → 浏览 → 搜 `Ledgerbook`。
+
+**手动**：把 `main.js`、`manifest.json`、`styles.css` 放进 `<vault>/.obsidian/plugins/ledgerbook/`，然后启用。
+
+## 隐私
+
+- **不联网**：没有遥测、没有统计、没有更新检查
+- **只读写你指定的那一个账本文件**和它旁边的备份目录
+- **CSV 只读你手动选中的那个文件**
+- **剪贴板**：只有在导入预览里点「复制跳过的行」时才写入，从不读取
+- 免费，MIT 协议
+
+## 反馈
+
+- 仓库：https://github.com/Vinsonjing/ledgerbook
+- 问题与建议：在仓库提 issue
+- 作者：CieuDziengx
+
+完整的操作说明（包括那些藏在角落里的用法）在 [docs/功能说明书.md](docs/功能说明书.md)。
