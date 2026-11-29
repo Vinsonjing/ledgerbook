@@ -781,7 +781,7 @@ export class LedgerStore {
 
 	private async writeNow(): Promise<void> {
 		if (!this.hydrated) {
-			console.warn("[finance-ledger] 账本还没载入完成，跳过这次写入以免覆盖数据");
+			console.warn("[ledgerbook] 账本还没载入完成，跳过这次写入以免覆盖数据");
 			return;
 		}
 		if (this.degraded) {
@@ -792,7 +792,7 @@ export class LedgerStore {
 		// 这种情况宁可停下来让人看一眼，也不要两边互相覆盖。
 		const onDisk = await this.readRaw();
 		if (onDisk != null && this.lastWritten != null && onDisk !== this.lastWritten) {
-			console.error("[finance-ledger] 磁盘内容被外部修改，取消这次写入");
+			console.error("[ledgerbook] 磁盘内容被外部修改，取消这次写入");
 			new Notice("账本文件被其他程序改过了（可能是同步盘或另一个窗口）。为免覆盖，这次没有保存。重开一下这个库再记。", 12000);
 			return;
 		}
@@ -800,7 +800,7 @@ export class LedgerStore {
 		if (!this.data.entries.length) {
 			const existing = await this.readRaw();
 			if (existing && /"entries"\s*:\s*\[\s*\{/.test(existing)) {
-				console.error("[finance-ledger] 拦下一次空数据覆盖");
+				console.error("[ledgerbook] 拦下一次空数据覆盖");
 				new Notice("这次要保存的内容是空的，但磁盘上的账本有记录，已拦下，原文件没有改动。", 12000);
 				return;
 			}
@@ -821,7 +821,7 @@ export class LedgerStore {
 			}
 			this.lastWritten = content;
 		} catch (err) {
-			console.error("[finance-ledger] 写入失败", err);
+			console.error("[ledgerbook] 写入失败", err);
 			new Notice("账本保存失败，请检查数据文件路径");
 		} finally {
 			// 给 vault 事件一点时间，避免自己写入触发重载
@@ -867,7 +867,7 @@ export class LedgerStore {
 				const adapter = this.app.vault.adapter;
 				if (adapter && (await adapter.exists(this.path))) return await adapter.read(this.path);
 			} catch (err) {
-				console.error("[finance-ledger] adapter 读盘失败", err);
+				console.error("[ledgerbook] adapter 读盘失败", err);
 			}
 			try {
 				const file = this.app.vault.getAbstractFileByPath(this.path);
@@ -875,7 +875,7 @@ export class LedgerStore {
 				const any = this.app.vault.getFiles?.().find((f) => f.path === this.path);
 				if (any) return await this.app.vault.read(any);
 			} catch (err) {
-				console.error("[finance-ledger] vault 读取失败", err);
+				console.error("[ledgerbook] vault 读取失败", err);
 			}
 			return null;
 		};
@@ -918,7 +918,7 @@ export class LedgerStore {
 			await this.pruneBackups(folder);
 			return full;
 		} catch (err) {
-			console.error("[finance-ledger] 备份失败", err);
+			console.error("[ledgerbook] 备份失败", err);
 			new Notice("账本备份失败，请检查目录权限");
 			return null;
 		}
@@ -951,7 +951,7 @@ export class LedgerStore {
 			try {
 				fn();
 			} catch (err) {
-				console.error("[finance-ledger] 渲染失败", err);
+				console.error("[ledgerbook] 渲染失败", err);
 			}
 		});
 	}

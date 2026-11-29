@@ -143,7 +143,7 @@ export default class FinanceLedgerPlugin extends Plugin {
 			await this.store.load();
 			this.syncWorkouts();
 		} catch (err) {
-			console.error("[finance-ledger] 载入账本失败", err);
+			console.error("[ledgerbook] 载入账本失败", err);
 			new Notice("账本载入失败，请查看开发者控制台");
 		}
 		await this.firstRun();
@@ -184,7 +184,7 @@ export default class FinanceLedgerPlugin extends Plugin {
 			setExternalWorkouts(data.migratedFromLedger === true || list.length > 0 ? list : null);
 			this.store.notify();
 		} catch (err) {
-			console.error("[finance-ledger] 读训练日志失败", err);
+			console.error("[ledgerbook] 读训练日志失败", err);
 			setExternalWorkouts(null);
 		}
 	}
