@@ -21,31 +21,33 @@
 
 **月视图**：日历、四张概览卡片、订阅清单、本月小结，一屏看完。
 
-![月视图](docs/screenshots/month.png)
+![月视图](https://gcore.jsdelivr.net/gh/Vinsonjing/ledgerbook@main/docs/screenshots/month.png)
 
 **记一笔**：金额、日期、分类、备注、自定义属性、分次、大件、订阅、从卡里扣，全在一张表单里，不用翻页。
 
-![记账](docs/screenshots/entry.png)
+![记账](https://gcore.jsdelivr.net/gh/Vinsonjing/ledgerbook@main/docs/screenshots/entry.png)
 
 **明细**：筛选、多选、批量改、导出 CSV。
 
-![明细](docs/screenshots/list.png)
+![明细](https://gcore.jsdelivr.net/gh/Vinsonjing/ledgerbook@main/docs/screenshots/list.png)
 
 **年视图**：12 个月一张表，超支的月份直接写原因。
 
-![年视图](docs/screenshots/year.png)
+![年视图](https://gcore.jsdelivr.net/gh/Vinsonjing/ledgerbook@main/docs/screenshots/year.png)
 
 **大件**：一次买、天天用的东西，摊成每天多少钱。
 
-![大件](docs/screenshots/service.png)
+![大件](https://gcore.jsdelivr.net/gh/Vinsonjing/ledgerbook@main/docs/screenshots/service.png)
 
 **物品**：猫粮、水乳这种反复买的，按单位比价。
 
-![物品](docs/screenshots/goods.png)
+![物品](https://gcore.jsdelivr.net/gh/Vinsonjing/ledgerbook@main/docs/screenshots/goods.png)
 
 **储蓄**：一个月抄一次余额，现金和投资分开算。
 
-![储蓄](docs/screenshots/saving.png)
+![储蓄](https://gcore.jsdelivr.net/gh/Vinsonjing/ledgerbook@main/docs/screenshots/saving.png)
+
+截图都在这 7 张里；如果某张加载不出来（国内网络偶尔会挡 GitHub 的图片域名），直接打开仓库的 [docs/screenshots](docs/screenshots) 目录看原图。
 
 ## 一、五个入口
 
