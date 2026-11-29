@@ -1,5 +1,6 @@
 import { Notice, Plugin, TFile, WorkspaceLeaf } from "obsidian";
 import {
+	LEGACY_VIEW_TYPES,
 	PLUGIN_ICON,
 	VIEW_TYPE_GOODS,
 	VIEW_TYPE_LIST,
@@ -129,8 +130,23 @@ export default class FinanceLedgerPlugin extends Plugin {
 		}
 
 		this.app.workspace.onLayoutReady(() => {
+			this.migrateLegacyViews();
 			void this.bootUp();
 		});
+	}
+
+	/**
+	 * 改名前的视图 ID 是 finance-ledger-*，改名后统一成 ledgerbook-*。
+	 * 老标签页如果不换，重开时会变成一块「找不到视图」的空壳，所以在这里原地换掉。
+	 * 只换 type，state 原样带过去，滚动位置和筛选都还在。
+	 */
+	private migrateLegacyViews(): void {
+		for (const [oldType, newType] of Object.entries(LEGACY_VIEW_TYPES)) {
+			for (const leaf of this.app.workspace.getLeavesOfType(oldType)) {
+				const prev = leaf.getViewState();
+				void leaf.setViewState({ type: newType, state: prev.state, active: true });
+			}
+		}
 	}
 
 	/**
