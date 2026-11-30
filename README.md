@@ -262,6 +262,8 @@
 
 ## 安装
 
+需要 Obsidian **1.8.7 或更高**（界面语言用的是 1.8.7 才公开的 `getLanguage()`）。
+
 **社区市场**：设置 → 第三方插件 → 浏览 → 搜 `Ledgerbook`。
 
 **手动**：把 `main.js`、`manifest.json`、`styles.css` 放进 `<vault>/.obsidian/plugins/ledgerbook/`，然后启用。
