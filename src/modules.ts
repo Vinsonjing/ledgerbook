@@ -21,7 +21,6 @@ import {
 	VIEW_TYPE_SAVING,
 	VIEW_TYPE_SERVICE,
 	VIEW_TYPE_STATS,
-	VIEW_TYPE_TRAIN,
 	VIEW_TYPE_TRIP,
 	VIEW_TYPE_YEAR
 } from "./constants";
@@ -29,7 +28,7 @@ import {
 export type ModuleTier = "free" | "paid";
 
 /** 设置页里的分组：记账、看账、重度工具、可选扩展 */
-export type ModuleGroup = "daily" | "review" | "pro" | "extra";
+export type ModuleGroup = "daily" | "review" | "pro";
 
 export interface ModuleDef {
 	id: string;
@@ -134,15 +133,6 @@ export const MODULES: ModuleDef[] = [
 		tier: "paid",
 		views: [VIEW_TYPE_SAVING],
 		tab: "saving"
-	},
-	{
-		id: "train",
-		label: "训练联动",
-		desc: "读「生活日志」的打卡天数，给大件按活跃天算均价用。装了那个插件再开。",
-		group: "extra",
-		tier: "free",
-		views: [VIEW_TYPE_TRAIN],
-		defaultOn: false
 	}
 ];
 

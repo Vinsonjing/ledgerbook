@@ -8,7 +8,6 @@ import {
 	VIEW_TYPE_SAVING,
 	VIEW_TYPE_SERVICE,
 	VIEW_TYPE_STATS,
-	VIEW_TYPE_TRAIN,
 	VIEW_TYPE_TRIP,
 	VIEW_TYPE_YEAR
 } from "./constants";
@@ -30,7 +29,6 @@ import { TripModal } from "./ui/trip-modal";
 import type { TripIncomeDraft } from "./ui/trip-modal";
 import { TripView } from "./ui/trip-view";
 import { StatsView } from "./ui/stats-view";
-import { TrainView } from "./ui/train-view";
 import { setExternalWorkouts } from "./workout-bridge";
 import { setUiLang, t } from "./i18n";
 import { YearView } from "./ui/year-view";
@@ -52,8 +50,7 @@ const ALL_VIEWS = [
 	VIEW_TYPE_SAVING,
 	VIEW_TYPE_GOODS,
 	VIEW_TYPE_TRIP,
-	VIEW_TYPE_SERVICE,
-	VIEW_TYPE_TRAIN
+	VIEW_TYPE_SERVICE
 ];
 
 export default class FinanceLedgerPlugin extends Plugin {
@@ -76,7 +73,6 @@ export default class FinanceLedgerPlugin extends Plugin {
 		// 视图工厂只写一份，新旧两套 ID 共用 —— 改名后老标签页必须还能被认出来
 		const factories: Array<[string, (leaf: WorkspaceLeaf) => ItemView]> = [
 			[VIEW_TYPE_MONTH, (leaf) => new MonthView(leaf, this)],
-			[VIEW_TYPE_TRAIN, (leaf) => new TrainView(leaf, this)],
 			[VIEW_TYPE_YEAR, (leaf) => new YearView(leaf, this)],
 			[VIEW_TYPE_STATS, (leaf) => new StatsView(leaf, this)],
 			[VIEW_TYPE_LIST, (leaf) => new ListView(leaf, this)],

@@ -150,8 +150,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		const groups: { key: ModuleGroup; title: string; note: string }[] = [
 			{ key: "daily", title: "记账", note: "每天要用的，建议都开着。" },
 			{ key: "review", title: "看账", note: "翻旧账、找规律时用。" },
-			{ key: "pro", title: "重度工具", note: "记账之外的专项：预算、订阅、摊销、比价、报销。" },
-			{ key: "extra", title: "扩展", note: "要和别的插件配合才用得上。" }
+			{ key: "pro", title: "重度工具", note: "记账之外的专项：预算、订阅、摊销、比价、报销。" }
 		];
 
 		for (const g of groups) {
