@@ -9143,3 +9143,11 @@ input.lg-sav-amt {
 .lg-license-input {
 	min-width: 300px;
 }
+/* 锁卡里的「怎么买」一行：比正文弱一点，别抢标题 */
+.lg-locked-buy {
+	font-size: 12px;
+	line-height: 1.7;
+	color: var(--text-faint);
+	margin-bottom: 18px;
+	max-width: 420px;
+}

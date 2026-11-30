@@ -26,6 +26,10 @@ export function licenseGate(c: HTMLElement, plugin: FinanceLedgerPlugin): boolea
 		cls: "lg-locked-desc",
 		text: t("这七天里记的东西一条都没动，还在这份账本里。填上授权码就能接着用，校验在本地做，插件不联网。")
 	});
+	box.createDiv({
+		cls: "lg-locked-buy",
+		text: t("还没有授权码？¥12 一次买断，购买方式见插件说明页（Settings → Community plugins → Ledgerbook）。")
+	});
 	const btn = box.createEl("button", { cls: "lg-locked-btn", text: t("去填授权码") });
 	btn.addEventListener("click", () => openLicenseSettings(plugin));
 	return false;

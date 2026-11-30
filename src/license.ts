@@ -12,9 +12,8 @@
  * 为什么是 Ed25519 而不是自己拼一串：Ed25519 只有 64 字节签名、纯离线可验、
  * 一段 JS 就能跑（@noble/ed25519，约 5KB），手机上也能用。
  *
- * ⚠️ 现在 LICENSE_ENFORCE = false：还没开卖，验签照跑但谁都不拦（界面上写「预览模式」）。
- * 开卖时把这一行改成 true：真码 → 永久可用，没码 → 7 天试用，试用过了才拦。
- * 这样现在就能把界面、发码、试用整条流程跑通，不用等到开卖那天才第一次测。
+ * 已经开卖：LICENSE_ENFORCE = true。真码 → 永久可用，没码 → 7 天试用，试用过了才拦。
+ * 需要临时放开（比如排查别人的问题）时把它改回 false 重新构建即可，界面会写「预览模式」。
  */
 import * as ed from "@noble/ed25519";
 import { sha512 } from "@noble/hashes/sha2.js";
@@ -26,7 +25,7 @@ ed.hashes.sha512 = sha512;
 const LICENSE_PUBLIC_KEY = "410b0213b49929dec47af6d79d4a2ab0eb646b4eddb9fe25d35cf41bec6a0d31";
 
 /** 收钱之前先放开；开卖那天改成 true */
-export const LICENSE_ENFORCE = false;
+export const LICENSE_ENFORCE = true;
 
 export interface LicensePayload {
 	/** 格式版本，以后改字段时用来判断 */
