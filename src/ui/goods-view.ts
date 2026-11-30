@@ -8,6 +8,7 @@ import {capturePageScroll, clear, el } from "./dom";
 import { ExpensePickModal, GoodsModal, qtyLabel } from "./goods-modal";
 import { CategoryManagerModal } from "./category-manager";
 import { buildToolbar } from "./toolbar";
+import { licenseGate } from "./license-gate";
 
 /**
  * 「物品」= 长期要买的东西，一次一条：买了多少、花了多少，折成单位价。
@@ -58,6 +59,8 @@ export class GoodsView extends ItemView {
 	}
 
 	render(): void {
+		// 没授权就只画提示卡（LICENSE_ENFORCE 关着时这里永远放行）
+		if (!licenseGate(this.contentEl, this.plugin)) return;
 		const c = this.contentEl;
 		const restoreScroll = capturePageScroll(c);
 		clear(c);

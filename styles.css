@@ -1914,11 +1914,6 @@ input.lg-input.is-error {
 	letter-spacing: 0.3px;
 }
 
-.lg-mod-badge.is-paid {
-	background: var(--interactive-accent);
-	color: var(--text-on-accent);
-}
-
 .lg-mod-badge.is-core {
 	background: transparent;
 	border: 1px solid var(--lg-border);
@@ -9113,4 +9108,46 @@ input.lg-sav-amt {
 	.lg-qr-img {
 		width: 118px;
 	}
+}
+
+/* 整插件付费：没授权码时，视图位置只放这一张卡 */
+.lg-locked {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 72px 24px;
+}
+
+.lg-locked-box {
+	max-width: 440px;
+	text-align: center;
+}
+
+.lg-locked-title {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--text-normal);
+	margin-bottom: 10px;
+}
+
+.lg-locked-desc {
+	font-size: 13px;
+	line-height: 1.75;
+	color: var(--text-muted);
+	margin-bottom: 20px;
+}
+
+.lg-locked-btn {
+	padding: 7px 18px;
+	border-radius: 6px;
+	border: 1px solid transparent;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.lg-locked-btn:hover {
+	background: var(--interactive-accent-hover);
 }

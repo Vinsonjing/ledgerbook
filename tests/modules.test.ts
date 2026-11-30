@@ -34,11 +34,9 @@ describe("模块登记表", () => {
 		}
 	});
 
-	it("付费模块都标了 paid，免费模块都标了 free", () => {
-		expect(MODULE_BY_ID.get("month")?.tier).toBe("free");
-		expect(MODULE_BY_ID.get("list")?.tier).toBe("free");
-		for (const id of ["budget", "recur", "service", "goods", "trip", "saving"]) {
-			expect(MODULE_BY_ID.get(id)?.tier).toBe("paid");
+	it("模块表里不再有免费/付费之分", () => {
+		for (const m of MODULES) {
+			expect(Object.keys(m)).not.toContain("tier");
 		}
 	});
 });
@@ -47,7 +45,7 @@ describe("moduleOn —— 开关怎么读", () => {
 	it("没存过就用默认值：现有模块一律开着", () => {
 		for (const m of MODULES) {
 			if (m.locked) continue;
-			// 只有明确 defaultOn:false 的才默认关（目前是训练联动）
+			// 只有明确 defaultOn:false 的才默认关
 			expect(moduleOn(undefined, m.id)).toBe(m.defaultOn !== false);
 		}
 	});

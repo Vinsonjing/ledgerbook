@@ -8,6 +8,7 @@ import {capturePageScroll, clear, el } from "./dom";
 import { RetireModal, ServicePickerModal } from "./service-picker";
 import { ServiceConfigModal } from "./service-config";
 import { buildToolbar } from "./toolbar";
+import { licenseGate } from "./license-gate";
 
 type Filter = "active" | "all" | "retired" | "idle";
 type Sort = "per" | "units" | "amount" | "progress";
@@ -55,6 +56,8 @@ export class ServiceView extends ItemView {
 	}
 
 	render(): void {
+		// 没授权就只画提示卡（LICENSE_ENFORCE 关着时这里永远放行）
+		if (!licenseGate(this.contentEl, this.plugin)) return;
 		const c = this.contentEl;
 		const restoreScroll = capturePageScroll(c);
 		clear(c);

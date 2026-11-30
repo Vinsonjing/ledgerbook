@@ -138,8 +138,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 	 * 「模块」页：决定界面长什么样，不决定数据长什么样。
 	 *
 	 * 关掉一个模块只是把入口收起来 —— 记录、分类、卡里的余额一条都不动，
-	 * 再打开就全回来了。这一页也是以后分免费/付费的落点：标签上的「付费」
-	 * 直接来自 modules.ts 的登记表。
+	 * 再打开就全回来了。这一页只管「显不显示」，收不收费看授权，不在这里分。
 	 */
 	renderModules(body: HTMLElement): void {
 		body.createEl("p", {
@@ -171,10 +170,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 		const setting = new Setting(card);
 		const name = setting.setName(t(m.label)).setDesc(t(m.desc));
 
-		// 名字后面挂两个小牌：付费标识 + 不可关闭说明
+		// 名字后面只挂「关不掉」说明，不再标免费/付费
 		const head = name.nameEl;
-		const badge = el("span", { cls: "lg-mod-badge" + (m.tier === "paid" ? " is-paid" : ""), text: m.tier === "paid" ? t("付费") : t("免费") });
-		head.appendChild(badge);
 		if (m.locked) head.appendChild(el("span", { cls: "lg-mod-badge is-core", text: t("核心") }));
 
 		setting.addToggle((toggle) => {

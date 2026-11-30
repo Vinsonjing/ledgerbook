@@ -7,6 +7,7 @@ import { fmtMoney, monthLabel, todayISO } from "../utils";
 import {capturePageScroll, clear, el } from "./dom";
 import { buildSavingTrend } from "./saving-chart";
 import { buildToolbar } from "./toolbar";
+import { licenseGate } from "./license-gate";
 
 /**
  * 统计 = 全期看板。看的是「这些年整体怎么变的」：
@@ -44,6 +45,8 @@ export class StatsView extends ItemView {
 	}
 
 	render(): void {
+		// 没授权就只画提示卡（LICENSE_ENFORCE 关着时这里永远放行）
+		if (!licenseGate(this.contentEl, this.plugin)) return;
 		const c = this.contentEl;
 		const restoreScroll = capturePageScroll(c);
 		clear(c);

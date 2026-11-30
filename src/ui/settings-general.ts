@@ -319,8 +319,8 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 function licenseDesc(state: LicenseState, raw: string): string {
 	if (!raw) {
 		return state.mode === "preview"
-			? t("还没填。现在是预览模式：暂不校验，付费模块全部可用。")
-			: t("还没填。填了才会打开付费模块。");
+			? t("还没填。现在是预览模式：暂不校验，全部功能都能用。")
+			: t("还没填。填了才能打开账本。");
 	}
 	if (state.info) {
 		return t("已激活：{e} · 签发 {d} · 大版本 {m}", {

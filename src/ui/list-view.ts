@@ -14,6 +14,7 @@ import { MergeSpreadModal } from "./merge-spread-modal";
 import { MergeItemsModal } from "./merge-items-modal";
 import { ProjectModal } from "./project-modal";
 import { tripSettleBlock } from "./trip-settle";
+import { licenseGate } from "./license-gate";
 
 const CHUNK = 200;
 
@@ -92,6 +93,8 @@ export class ListView extends ItemView {
 	/* ---------------- 渲染 ---------------- */
 
 	render(): void {
+		// 没授权就只画提示卡（LICENSE_ENFORCE 关着时这里永远放行）
+		if (!licenseGate(this.contentEl, this.plugin)) return;
 		// 有人正在日期框里敲字（比如自动保存刚好在这一刻 notify 了一下）：
 		// 整页重画会把那一格换掉 —— 光标没了、刚敲的半截年份也丢了。
 		// 这种时候只把表格和数据刷一遍，等这一格离开再补完整的一次。
