@@ -1988,12 +1988,6 @@ input.lg-input.is-error {
 	margin-top: 6px;
 }
 
-.lg-set-stats {
-	font-size: 11px;
-	color: var(--text-faint);
-	margin: 10px 0;
-}
-
 .lg-set-tips {
 	display: flex;
 	flex-direction: column;
@@ -9119,14 +9113,4 @@ input.lg-sav-amt {
 	.lg-qr-img {
 		width: 118px;
 	}
-}
-
-/* 「关于」页把插件信息和作者合成一页，中间用一道细线分开 —— 少一个 tab，也少一次点击 */
-.lg-set-sep {
-	margin: 30px 0 4px;
-	border-top: 1px solid color-mix(in srgb, var(--background-modifier-border) 70%, transparent);
-}
-
-.lg-set-sep + .lg-maker {
-	margin-top: 14px;
 }

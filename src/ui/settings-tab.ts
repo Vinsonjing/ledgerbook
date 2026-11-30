@@ -194,50 +194,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 		return card;
 	}
 
-	/** 「关于」页：版本、数据在哪、出了事去哪找。不放广告，不放二维码 */
+	/** 「关于」页：只讲这个插件背后的人。版本、数据路径这些归 Obsidian 的插件列表和「常规」页管 */
 	renderAbout(body: HTMLElement): void {
-		const version = this.plugin.manifest?.version || "";
-		new Setting(body).setName(t("Ledgerbook")).setDesc(`v${version}`).setHeading();
-
-		body.createEl("p", {
-			cls: "setting-item-description",
-			text: t("一本用 Markdown 存的私人账本：记一笔、看月度、算大件摊下来每天多少钱。数据全部在你自己库里，插件不联网、不上传、不埋点。")
-		});
-
-		new Setting(body).setName(t("数据存在哪")).setDesc(this.plugin.settings.dataPath).addButton((btn) =>
-			btn.setButtonText(t("打开")).onClick(() => {
-				this.app.workspace.openLinkText(this.plugin.settings.dataPath, "", false);
-			})
-		);
-
-		new Setting(body)
-			.setName(t("数据格式"))
-			.setDesc(t("一个 Markdown 文件，正文里一个 JSON 代码块，一条记录一行。所以能 git diff、能同步盘、能被别的脚本读。"));
-
-		new Setting(body)
-			.setName(t("查看源码 / 反馈"))
-			.setDesc(t("github.com/Vinsonjing/ledgerbook"))
-			.addButton((btn) =>
-				btn.setButtonText(t("打开仓库")).onClick(() => {
-					window.open("https://github.com/Vinsonjing/ledgerbook", "_blank");
-				})
-			);
-
-		const stats = this.plugin.store?.data;
-		if (stats) {
-			const box = el("div", { cls: "lg-set-stats" });
-			box.setText(
-				t("当前：{n} 笔记录 · {c} 个分类 · {p} 个大件", {
-					n: stats.entries.length,
-					c: stats.categories.length,
-					p: (stats.services || []).length
-				})
-			);
-			body.appendChild(box);
-		}
-
-		// 插件说完了，接着是这个插件背后的人 —— 合成一页，不必再多一个 tab
-		body.appendChild(el("div", { cls: "lg-set-sep" }));
 		this.renderMaker(body);
 	}
 
