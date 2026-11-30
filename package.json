@@ -1,6 +1,6 @@
 {
   "name": "ledgerbook",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Markdown-native personal ledger for Obsidian: calendar expenses, monthly income, budgets, subscriptions, prepaid cards and cost-per-use.",
   "main": "main.js",
   "scripts": {
@@ -19,7 +19,7 @@
     "budget",
     "finance"
   ],
-  "author": "CieuDziengx",
+  "author": "Cieu",
   "license": "MIT",
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -1,20 +1,43 @@
-import { App, Notice, PluginSettingTab, Setting, TFile, normalizePath, setIcon } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting, SettingPage, TFile, normalizePath, setIcon } from "obsidian";
+import type { SettingControl, SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { EntryInput } from "../store";
 import type { ActivityKind, Kind } from "../types";
 import { MODULES } from "../modules";
 import type { ModuleDef, ModuleGroup } from "../modules";
-import { exportRows, previewImport, toCSV } from "../csv";
-import { ACTIVITY_KIND_LABEL, createDefaultData } from "../defaults";
-import { fileStamp, fmtMoney, todayISO } from "../utils";
+import { previewImport } from "../csv";
+import { ACTIVITY_KIND_LABEL } from "../defaults";
+import { fmtMoney, todayISO } from "../utils";
 import { clear, el, iconBtn } from "./dom";
 import { setUiLang, t } from "../i18n";
-import { ConfirmModal, CsvPasteModal } from "./modals";
+import { ConfirmModal } from "./modals";
 import { SkippedRowsModal } from "./skipped-modal";
 import { MigrateCategoryModal } from "./migrate-modal";
-import { CategoryManagerModal } from "./category-manager";
 import { openIconPicker } from "./icon-picker";
 import { QR_ALIPAY, QR_WECHAT } from "./maker-assets";
+import { generalSpec, renderGeneral } from "./settings-general";
+import type { CtrlSpec } from "./settings-general";
+
+/** 表里的控件描述 → Obsidian 的声明式控件 */
+function mapControl(c: CtrlSpec): SettingControl {
+	switch (c.type) {
+		case "toggle":
+			return { type: "toggle", key: c.key };
+		case "dropdown":
+			return {
+				type: "dropdown",
+				key: c.key,
+				defaultValue: c.defaultValue,
+				options: Object.fromEntries(Object.entries(c.options).map(([k, v]) => [k, t(v)]))
+			};
+		case "number":
+			return { type: "number", key: c.key, placeholder: c.placeholder, min: c.min, max: c.max, step: c.step };
+		case "folder":
+			return { type: "folder", key: c.key, placeholder: c.placeholder };
+		default:
+			return { type: "text", key: c.key, placeholder: c.placeholder, validate: c.validate };
+	}
+}
 
 /**
  * 作者页上所有对外身份信息集中在这里 —— 换名字、换账号、换码都不用翻界面代码。
@@ -22,8 +45,9 @@ import { QR_ALIPAY, QR_WECHAT } from "./maker-assets";
  */
 const MAKER = {
 	name: "Cieu",
+	brand: "粥记",
 	alias: "CieuDziengx",
-	role: "一个人做的记账工具",
+	role: "粥记 · 一个人做的记账工具",
 	tagline: "代码是自己写的，账是自己记的。现在开的这个插件，我每天在用。",
 	works: [
 		{ name: "Ledgerbook", desc: "Obsidian 记账插件 —— 就是你现在打开的这一个" },
@@ -50,7 +74,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 	/** 当前在哪个 tab 上：常规 / 模块 / 关于。切 tab 就整页重画，逻辑简单不易错 */
 	private activeTab: "general" | "modules" | "about" | "maker" = "general";
 
-	constructor(app: App, private plugin: FinanceLedgerPlugin) {
+	constructor(app: App, public readonly plugin: FinanceLedgerPlugin) {
 		super(app, plugin);
 	}
 
@@ -92,31 +116,21 @@ export class LedgerSettingTab extends PluginSettingTab {
 		// 顶级标题只在有多个分区时才加，而且别写插件名
 		body.createEl("p", {
 			cls: "setting-item-description",
-			text: "按日记录支出、按月记录收入，自动汇总月/年开销。所有数据保存在下面这个 Markdown 文件里，可以直接备份、同步、diff。分类、单位这类东西也能在记账弹窗里就地改，这里只是批量管理台。"
+			text: t("按日记录支出、按月记录收入，自动汇总月/年开销。所有数据保存在下面这个 Markdown 文件里，可以直接备份、同步、diff。分类、单位这类东西也能在记账弹窗里就地改，这里只是批量管理台。")
 		});
 
-		this.renderDataSection(body);
-		this.renderPrefsSection(body);
-		// 分类不再占设置页：它们已经能在记账 / 物品弹窗里点铅笔就地改，
-		// 这里只留两个入口，需要批量收拾的时候再进浮层
-		this.renderTaxonomySection(body);
-		this.renderDataActions(body);
-
-		new Setting(body).setName(t("使用提示")).setHeading();
-		const tips = body.createDiv({ cls: "lg-set-tips" });
-		[
-			"月视图点任意一天即可记账，点已有记录可以修改或删除。",
-			"「保存并继续」适合一周集中补记：日期条可以直接点本周的某一天。",
-			"金额框支持 12+8 这种算式，不用自己算。",
-			"收入只需要选月份，不用精确到某一天。",
-			"分类是独立对象，改名后所有历史记录自动跟着变（相当于 Notion 的 relation）。",
-			"「大件」摊大件有三种基准：买了就一直用的按天，有打卡记录的按活跃天，一次买多次的按次。",
-			"东西搁置了就去「大件」设置里暂停，并补上那段闲置区间 —— 那段时间不进分母，均价不会被稀释得虚低。",
-			"大件按「活跃天」算均价时，分母来自「训练日志」插件的打卡天数 —— 练得越多越便宜。",
-			"想看「这个月花了多少、练了几天」的那种一屏总览，装另一个插件「生活大盘」——账本只记账。",
-			"有记录的分类不能删除，但可以停用，停用后不再出现在记账弹窗里。"
-		].forEach((t) => tips.createDiv({ cls: "lg-set-tip", text: "· " + t }));
+		// 常规页的每一项都写在 settings-general.ts 的同一张表里，
+		// 1.13+ 用它生成声明式定义，1.13 以下用同一个 renderGeneral 画成行
+		renderGeneral(this, body);
 	}
+
+	/** 1.13+ 有 update()，老版本没有；统一从这里走 */
+	refresh(): void {
+		const maybe = this as unknown as { update?: () => void };
+		if (typeof maybe.update === "function") maybe.update();
+		else this.display();
+	}
+
 
 	/** 顶上三个胶囊 tab。只重画 body，不重开设置页 */
 	private renderTabs(containerEl: HTMLElement): void {
@@ -155,7 +169,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 	 * 再打开就全回来了。这一页也是以后分免费/付费的落点：标签上的「付费」
 	 * 直接来自 modules.ts 的登记表。
 	 */
-	private renderModules(body: HTMLElement): void {
+	renderModules(body: HTMLElement): void {
 		body.createEl("p", {
 			cls: "setting-item-description",
 			text: t("只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。")
@@ -209,7 +223,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 	}
 
 	/** 「关于」页：版本、数据在哪、出了事去哪找。不放广告，不放二维码 */
-	private renderAbout(body: HTMLElement): void {
+	renderAbout(body: HTMLElement): void {
 		const version = this.plugin.manifest?.version || "";
 		new Setting(body).setName(t("Ledgerbook")).setDesc(`v${version}`).setHeading();
 
@@ -257,12 +271,12 @@ export class LedgerSettingTab extends PluginSettingTab {
 	 * 原则是「不推销」：不弹窗、不打扰、不放在首屏，只在设置里留一页，
 	 * 想看的人自己点进来。收款码也是同理 —— 放在最下面，写清楚自愿。
 	 */
-	private renderMaker(body: HTMLElement): void {
+	renderMaker(body: HTMLElement): void {
 		const wrap = el("div", { cls: "lg-maker" });
 
-		// 头像位不放照片，用首字母做标记：换风格时不用换图
+		// 头像位不放照片，用品牌首字做标记：换风格时不用换图
 		const hero = el("div", { cls: "lg-maker-hero" });
-		hero.appendChild(el("div", { cls: "lg-maker-mark", text: MAKER.name.slice(0, 1) }));
+		hero.appendChild(el("div", { cls: "lg-maker-mark", text: MAKER.brand.slice(0, 1) }));
 		hero.appendChild(el("div", { cls: "lg-maker-name", text: MAKER.name }));
 		hero.appendChild(el("div", { cls: "lg-maker-role", text: t(MAKER.role) }));
 		hero.appendChild(el("div", { cls: "lg-maker-line", text: t(MAKER.tagline) }));
@@ -362,570 +376,169 @@ export class LedgerSettingTab extends PluginSettingTab {
 		body.appendChild(wrap);
 	}
 
-	private renderDataSection(containerEl: HTMLElement): void {
-		new Setting(containerEl).setName(t("界面")).setHeading();
-		new Setting(containerEl)
-			.setName(t("界面语言"))
-			.setDesc(t("界面语言。跟随 Obsidian 走；英文目前只翻了外壳、首页卡片和记账表单。"))
-			.addDropdown((dd) =>
-				dd
-					.addOption("auto", t("跟随 Obsidian"))
-					.addOption("zh", t("中文"))
-					.addOption("en", t("English"))
-					.setValue(this.plugin.settings.uiLang || "auto")
-					.onChange(async (v) => {
-						this.plugin.settings.uiLang = v as "auto" | "zh" | "en";
-						await this.plugin.savePluginSettings();
-						setUiLang(this.plugin.settings.uiLang);
-						// 语言一换整页都得重画：已经渲染出去的标题不会自己变
-						this.display();
-					})
-			);
-
-		new Setting(containerEl).setName(t("数据")).setHeading();
-
-		new Setting(containerEl)
-			.setName(t("数据文件"))
-			.setDesc(t("账本存放在 vault 里的相对路径，切换后会读取新文件（不会删除旧文件）。改完按回车或点别处生效。"))
-			.addText((text) => {
-				text.setPlaceholder(t("Ledgerbook/Ledger.md")).setValue(this.plugin.settings.dataPath);
-				const commit = async () => {
-					const next = text.getValue().trim();
-					if (!next || next === this.plugin.settings.dataPath) return;
-					await this.plugin.changeDataPath(next);
-					new Notice("已切换数据文件");
-				};
-				text.inputEl.addEventListener("blur", () => void commit());
-				text.inputEl.addEventListener("keydown", (ev) => {
-					if (ev.key === "Enter") {
-						ev.preventDefault();
-						void commit();
-					}
-				});
-			})
-			.addExtraButton((btn) =>
-				btn
-					.setIcon("file-text")
-					.setTooltip("打开数据文件")
-					.onClick(() => {
-						this.app.workspace.openLinkText(this.plugin.settings.dataPath, "", false);
-					})
-			);
-
-		new Setting(containerEl)
-			.setName(t("每天自动备份"))
-			.setDesc(t("每天第一次写入前留一份 账本备份-*.md，最多保留 12 份。"))
-			.addToggle((toggle) =>
-				toggle.setValue(this.plugin.settings.autoBackup).onChange(async (value) => {
-					this.plugin.settings.autoBackup = value;
-					await this.plugin.savePluginSettings();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(t("备份放在哪"))
-			.setDesc(t("留空就跟账本放一起。建议单独一个文件夹，数据归数据、历史归历史，翻起来不打架。"))
-			.addText((text) => {
-				text.setPlaceholder(t("Ledgerbook/_backups")).setValue(this.plugin.settings.backupFolder || "");
-				const commit = async () => {
-					const next = text.getValue().trim();
-					if (next === (this.plugin.settings.backupFolder || "")) return;
-					this.plugin.settings.backupFolder = next;
-					await this.plugin.savePluginSettings();
-				};
-				text.inputEl.addEventListener("blur", () => void commit());
-				text.inputEl.addEventListener("keydown", (ev) => {
-					if (ev.key === "Enter") {
-						ev.preventDefault();
-						void commit();
-					}
-				});
-			});
-
-		new Setting(containerEl)
-			.setName(t("立即备份"))
-			.setDesc(t("手动生成一份当前账本的快照。"))
-			.addButton((btn) =>
-				btn.setButtonText("备份").onClick(async () => {
-					const path = await this.plugin.store.backup("手动");
-					new Notice(path ? `已备份到 ${path}` : "备份失败");
-				})
-			);
-	}
-
-	private renderPrefsSection(containerEl: HTMLElement): void {
-		const s = this.plugin.store.data.settings;
-		new Setting(containerEl).setName(t("记账")).setHeading();
-
-		new Setting(containerEl)
-			.setName(t("货币符号"))
-			.setDesc(t("显示在金额前面，比如 ¥ 或 $。"))
-			.addText((text) =>
-				text.setValue(s.currency).onChange((v) => {
-					s.currency = v.trim() || "¥";
-					this.debounced(() => {
-						this.plugin.store.notify();
-						this.plugin.store.save();
-					});
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(t("每周从哪天开始"))
-			.setDesc(t("影响日历表头和记账弹窗里的本周日期条。"))
-			.addDropdown((dd) =>
-				dd
-					.addOption("1", t("周一"))
-					.addOption("0", t("周日"))
-					.setValue(String(s.weekStart))
-					.onChange((v) => {
-						s.weekStart = v === "0" ? 0 : 1;
-						this.plugin.store.notify();
-						this.plugin.store.save();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName(t("默认月预算"))
-			.setDesc(t("0 表示不设预算。某个月想单独设，可以在月视图点「预算」按钮。"))
-			.addText((text) =>
-				text.setValue(s.defaultBudget ? String(s.defaultBudget) : "").onChange((v) => {
-					const n = Number.parseFloat(v);
-					s.defaultBudget = Number.isFinite(n) && n > 0 ? n : 0;
-					this.debounced(() => {
-						this.plugin.store.notify();
-						this.plugin.store.save();
-					});
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(t("出差补贴 / 天"))
-			.setDesc(t("新建报销单时带出来的默认标准，按自然日算。某一段想单独改，在单子里改就行。"))
-			.addText((text) =>
-				text.setValue(String(s.travelPerDay || 180)).onChange((v) => {
-					const n = Number.parseFloat(v);
-					s.travelPerDay = Number.isFinite(n) && n >= 0 ? n : 180;
-					this.debounced(() => {
-						this.plugin.store.notify();
-						this.plugin.store.save();
-					});
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(t("小数位"))
-			.setDesc(t("金额展示保留几位小数。"))
-			.addDropdown((dd) =>
-				dd
-					.addOption("0", t("0 位"))
-					.addOption("1", t("1 位"))
-					.addOption("2", t("2 位"))
-					.setValue(String(s.decimal))
-					.onChange((v) => {
-						s.decimal = Number(v);
-						this.plugin.store.notify();
-						this.plugin.store.save();
-					})
-			);
-
-		new Setting(containerEl)
-			.setName(t("日历里显示收入"))
-			.setDesc(t("关闭后月历只显示支出，收入仍然计入汇总。"))
-			.addToggle((t) =>
-				t.setValue(s.showIncomeInCalendar).onChange((v) => {
-					s.showIncomeInCalendar = v;
-					this.plugin.store.notify();
-					this.plugin.store.save();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(t("高亮超日均的日期"))
-			.setDesc(t("某天支出超过「月预算 ÷ 当月天数」时，把当天合计标红。"))
-			.addToggle((t) =>
-				t.setValue(s.dailyBudgetHint).onChange((v) => {
-					s.dailyBudgetHint = v;
-					this.plugin.store.notify();
-					this.plugin.store.save();
-				})
-			);
-	}
-
 	/**
-	 * 分类只剩入口，不再是设置项。
+	 * 声明式设置（Obsidian 1.13+）。
 	 *
-	 * 名字、颜色、图标、单位、排序、停用、并入、删除全在浮层里 ——
-	 * 和记账弹窗里那把铅笔是同一个界面，学一次就够。
+	 * 1.13 起 Obsidian 会先问这里，拿到非空数组就直接按定义渲染、并跳过 display()；
+	 * 1.13 以下根本不会调这个方法，照旧走 display()。所以两条路并存：
+	 * 老用户一个都不用升级，新用户拿到的是能被全局设置搜索索引到的版本。
+	 *
+	 * 定义都来自 settings-general.ts 那张表，不是第二份实现 —— 文档里警告的
+	 * 「两份实现必然走样」在这里不成立。
 	 */
-	private renderTaxonomySection(containerEl: HTMLElement): void {
-		new Setting(containerEl).setName(t("分类与单位")).setHeading();
-
-		const link = (name: string, desc: string, open: () => void): void => {
-			new Setting(containerEl)
-				.setName(name)
-				.setDesc(desc)
-				.addButton((btn) => btn.setButtonText(t("管理")).onClick(open));
-		};
-
-		link(t("支出分类"), t("记账时点「支出分类」右边的「管理」，就能改名、换色、停用；这一页适合批量收拾和调整顺序。"), () =>
-			new CategoryManagerModal(this.app, this.plugin, { kind: "expense" }).open()
-		);
-		link(t("收入分类"), t("「计入总额」在这里改 —— 勾上之后，这类收入会拿去抵当月超支。"), () =>
-			new CategoryManagerModal(this.app, this.plugin, { kind: "income" }).open()
-		);
-		link(t("物品分类"), t("单位决定物品页怎么比价：同类同单位才比得了。"), () =>
-			new CategoryManagerModal(this.app, this.plugin, { goods: true }).open()
-		);
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{ type: "page", name: t("常规"), items: this.generalDefinitions() },
+			{ type: "page", name: t("模块"), page: () => this.page(t("模块"), (c) => this.renderModules(c)) },
+			{ type: "page", name: t("关于"), page: () => this.page(t("关于"), (c) => this.renderAbout(c)) },
+			{ type: "page", name: t("作者"), page: () => this.page(t("作者"), (c) => this.renderMaker(c)) }
+		];
 	}
 
-	private renderCategories(containerEl: HTMLElement): void {
-		const store = this.plugin.store;
-		new Setting(containerEl).setName(t("收支分类")).setHeading();
-		containerEl.createEl("p", {
-			cls: "setting-item-description",
-			text: "分类决定颜色和图标，改名会自动同步到所有历史记录。收入分类可以标成「计入总额」：里面的钱会拿去抵超支（默认只打开了「兼职」）。"
-		});
+	/** 把「常规」那张表翻成 SettingDefinitionItem：连续的项归到上一个 heading 下面 */
+	private generalDefinitions(): SettingDefinitionItem[] {
+		const out: SettingDefinitionItem[] = [];
+		let group: SettingDefinitionGroup | null = null;
 
-		(["expense", "income"] as Kind[]).forEach((kind) => {
-			const block = el("div", { cls: "lg-set-block" });
-			block.appendChild(el("div", { cls: "lg-set-sub", text: kind === "expense" ? "支出分类" : "收入分类" }));
-
-			const list = el("div", { cls: "lg-set-list" });
-			store.categoriesOf(kind, true).forEach((cat) => {
-				const row = el("div", { cls: "lg-set-row" });
-
-				const ico = el("button", {
-					cls: "lg-set-ico" + (cat.icon ? "" : " is-empty"),
-					attr: { type: "button", title: cat.icon ? "换图标" : "给这个分类挑个图标" },
-					text: cat.icon || "＋"
+		for (const item of generalSpec(this)) {
+			if (item.kind === "heading") {
+				group = { type: "group", heading: t(item.name), items: [] };
+				out.push(group);
+				continue;
+			}
+			const target: SettingDefinition[] = group?.items
+				? (group.items as SettingDefinition[])
+				: (out as unknown as SettingDefinition[]);
+			if (item.kind === "control") {
+				target.push({ name: t(item.name), desc: item.desc ? t(item.desc) : undefined, control: mapControl(item.control) });
+			} else if (item.kind === "render") {
+				target.push({
+					name: item.name ? t(item.name) : "",
+					desc: item.desc ? t(item.desc) : undefined,
+					render: (setting) => item.render(setting, this)
 				});
-				ico.addEventListener("click", (ev) => {
-					ev.preventDefault();
-					openIconPicker(ico, cat.icon || "", (icon) => {
-						store.updateCategory(cat.id, { icon: icon || undefined });
-						this.display();
-					});
+			} else {
+				target.push({
+					name: t(item.name),
+					desc: item.desc ? t(item.desc) : undefined,
+					action: () => void item.action(this)
 				});
-
-				const color = el("input", { cls: "lg-set-color", attr: { type: "color", title: "颜色" } });
-				color.value = cat.color;
-				color.addEventListener("change", () => store.updateCategory(cat.id, { color: color.value }));
-
-				const name = el("input", { cls: "lg-input lg-set-name", attr: { type: "text" } });
-				name.value = cat.name;
-				name.addEventListener("change", () => {
-					const v = name.value.trim();
-					if (!v) {
-						name.value = cat.name;
-						return;
-					}
-					store.updateCategory(cat.id, { name: v });
-				});
-
-				const count = store.countEntriesOfCategory(cat.id);
-				const meta = el("span", { cls: "lg-set-count" + (cat.archived ? " is-archived" : ""), text: cat.archived ? `已停用 · ${count} 笔` : `${count} 笔` });
-
-				const arch = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: cat.archived ? "恢复启用" : "停用" });
-				arch.addEventListener("click", () => {
-					store.updateCategory(cat.id, { archived: !cat.archived });
-					this.display();
-				});
-
-				const del = iconBtn(
-					"trash-2",
-					"删除分类",
-					() => {
-						if (count > 0) {
-							new Notice(`「${cat.name}」下有 ${count} 笔记录，不能直接删除。先用「迁移」把记录挪走，或者改为停用。`);
-							return;
-						}
-						new ConfirmModal(this.app, {
-							title: "删除分类",
-							message: `确定删除「${cat.name}」吗？`,
-							onConfirm: () => {
-								store.deleteCategory(cat.id);
-								this.display();
-							}
-						}).open();
-					},
-					"lg-icon-btn lg-icon-btn-sm"
-				);
-
-				row.appendChild(ico);
-				row.appendChild(color);
-				row.appendChild(name);
-				row.appendChild(meta);
-				// 收入分类才有「计入总额」这一说：支出分类不产生收入，工资也不该拿来抵超支
-				if (cat.kind === "income") {
-					const pool = el("button", {
-						cls: "lg-link-btn lg-pool-toggle" + (cat.extra ? " is-on" : ""),
-						attr: {
-							type: "button",
-							title: "这个分类的收入算进年度预算池 —— 花超了的月份能靠它抵回来。工资别打开"
-						},
-						text: cat.extra ? "计入总额 ✓" : "计入总额"
-					});
-					pool.addEventListener("click", () => {
-						// 明确写 true / false：读盘时「没有这个字段」会被当成没设过，又默认打开
-						store.updateCategory(cat.id, { extra: !cat.extra });
-						this.display();
-					});
-					row.appendChild(pool);
-				}
-				if (count > 0) {
-					const move = el("button", {
-						cls: "lg-link-btn",
-						attr: { type: "button", title: "把这个分类下的记录整批挪到另一个分类" },
-						text: "迁移"
-					});
-					move.addEventListener("click", () => {
-						new MigrateCategoryModal(this.app, this.plugin, cat, () => this.display()).open();
-					});
-					row.appendChild(move);
-				}
-				row.appendChild(arch);
-				row.appendChild(del);
-				list.appendChild(row);
-			});
-			block.appendChild(list);
-
-			/* 新增 */
-			const addRow = el("div", { cls: "lg-set-row lg-set-add" });
-			const newName = el("input", { cls: "lg-input lg-set-name", attr: { type: "text", placeholder: "新分类名称" } });
-			const newColor = el("input", { cls: "lg-set-color", attr: { type: "color" } });
-			newColor.value = "#8FA6C0";
-			const addBtn = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: "添加分类" });
-			const commit = () => {
-				const v = newName.value.trim();
-				if (!v) return;
-				store.addCategory(v, kind, newColor.value);
-				this.display();
-			};
-			addBtn.addEventListener("click", commit);
-			newName.addEventListener("keydown", (ev) => {
-				if (ev.key === "Enter") commit();
-			});
-			addRow.appendChild(newColor);
-			addRow.appendChild(newName);
-			addRow.appendChild(addBtn);
-			block.appendChild(addRow);
-
-			containerEl.appendChild(block);
-		});
-	}
-
-	/** 物品分类和收支分类是两套：只给「物品」页归类，不进账本统计 */
-	private renderGoodsCategories(containerEl: HTMLElement): void {
-		const store = this.plugin.store;
-		new Setting(containerEl).setName(t("物品分类")).setHeading();
-		containerEl.createEl("p", {
-			cls: "setting-item-description",
-			text: "给「物品」页归类：宠物、护肤、日用、食品…… 和上面的收支分类互不影响。每类带一个计价单位（猫粮按 g、水乳按 ml、纸巾按包）—— 同类同单位才比得了，记物品时单位就锁成这里的。改名会同步到已有记录；删掉分类时，它下面的物品会变回「未分类」，记录本身不删。"
-		});
-
-		const block = el("div", { cls: "lg-set-block" });
-		block.appendChild(el("div", { cls: "lg-set-sub", text: "物品分类" }));
-
-		const list = el("div", { cls: "lg-set-list" });
-		if (!store.goodsCategoriesOf(true).length) {
-			list.appendChild(el("div", { cls: "lg-field-note", text: "还没有分类。在下面起个名字就能加，比如「宠物」「护肤」「日用」。" }));
+			}
 		}
-
-		store.goodsCategoriesOf(true).forEach((cat) => {
-			const row = el("div", { cls: "lg-set-row" });
-
-			const ico = el("button", {
-				cls: "lg-set-ico" + (cat.icon ? "" : " is-empty"),
-				attr: { type: "button", title: cat.icon ? "换图标" : "给这个分类挑个图标" },
-				text: cat.icon || "＋"
-			});
-			ico.addEventListener("click", (ev) => {
-				ev.preventDefault();
-				openIconPicker(ico, cat.icon || "", (icon) => {
-					store.updateGoodsCategory(cat.id, { icon: icon || undefined });
-					this.display();
-				});
-			});
-
-			const color = el("input", { cls: "lg-set-color", attr: { type: "color", title: "颜色" } });
-			color.value = cat.color;
-			color.addEventListener("change", () => store.updateGoodsCategory(cat.id, { color: color.value }));
-
-			const name = el("input", { cls: "lg-input lg-set-name", attr: { type: "text" } });
-			name.value = cat.name;
-			name.addEventListener("change", () => {
-				const v = name.value.trim();
-				if (!v) {
-					name.value = cat.name;
-					return;
-				}
-				store.updateGoodsCategory(cat.id, { name: v });
-			});
-
-			// 单位是分类的属性：同类的东西只按这个单位比，记物品时不给改
-			const unit = el("input", {
-				cls: "lg-input lg-set-unit",
-				attr: { type: "text", placeholder: "单位（g / ml / 包）", autocomplete: "off" }
-			});
-			unit.value = cat.unit || "";
-			unit.addEventListener("change", () => {
-				store.updateGoodsCategory(cat.id, { unit: unit.value.trim() || undefined });
-			});
-
-			const count = store.countGoodsOfCategory(cat.id);
-			const meta = el("span", {
-				cls: "lg-set-count" + (cat.archived ? " is-archived" : ""),
-				text: cat.archived ? `已停用 · ${count} 次` : `${count} 次`
-			});
-
-			const arch = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: cat.archived ? "恢复启用" : "停用" });
-			arch.addEventListener("click", () => {
-				store.updateGoodsCategory(cat.id, { archived: !cat.archived });
-				this.display();
-			});
-
-			const del = iconBtn(
-				"trash-2",
-				"删除分类",
-				() => {
-					new ConfirmModal(this.app, {
-						title: "删除物品分类",
-						message: count
-							? `确定删除「${cat.name}」吗？它下面的 ${count} 次记录会变回「未分类」，记录本身不会删。`
-							: `确定删除「${cat.name}」吗？`,
-						confirmText: "删除",
-						onConfirm: () => {
-							const n = store.deleteGoodsCategory(cat.id);
-							new Notice(n ? `已删除，${n} 次记录变回未分类` : "已删除");
-							this.display();
-						}
-					}).open();
-				},
-				"lg-icon-btn lg-icon-btn-sm"
-			);
-
-			row.appendChild(ico);
-			row.appendChild(color);
-			row.appendChild(name);
-			row.appendChild(unit);
-			row.appendChild(meta);
-			row.appendChild(arch);
-			row.appendChild(del);
-			list.appendChild(row);
-		});
-		block.appendChild(list);
-
-		const addRow = el("div", { cls: "lg-set-row lg-set-add" });
-		const newName = el("input", { cls: "lg-input lg-set-name", attr: { type: "text", placeholder: "新分类名称（宠物 / 护肤 / 日用）" } });
-		const newUnit = el("input", { cls: "lg-input lg-set-unit", attr: { type: "text", placeholder: "单位（g / ml）", autocomplete: "off" } });
-		const newColor = el("input", { cls: "lg-set-color", attr: { type: "color" } });
-		newColor.value = "#8FA6C0";
-		const addBtn = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: "添加分类" });
-		const commit = () => {
-			const v = newName.value.trim();
-			if (!v) return;
-			store.addGoodsCategory(v, newColor.value, undefined, newUnit.value);
-			this.display();
-		};
-		addBtn.addEventListener("click", commit);
-		newName.addEventListener("keydown", (ev) => {
-			if (ev.key === "Enter") commit();
-		});
-		addRow.appendChild(newColor);
-		addRow.appendChild(newName);
-		addRow.appendChild(newUnit);
-		addRow.appendChild(addBtn);
-		block.appendChild(addRow);
-		containerEl.appendChild(block);
+		return out;
 	}
 
-	private renderDataActions(containerEl: HTMLElement): void {
-		const store = this.plugin.store;
-		new Setting(containerEl).setName(t("导入与导出")).setHeading();
-
-		new Setting(containerEl)
-			.setName(t("从 CSV 导入"))
-			.setDesc(t("支持 Notion / Excel 导出的 CSV。需要「日期」和「金额」两列，其余列会自动识别。"))
-			.addButton((btn) =>
-				btn.setButtonText("选择文件").onClick(() => {
-					const input = createEl("input");
-					input.type = "file";
-					input.accept = ".csv,text/csv,.txt";
-					// 必须挂到 DOM 上，Electron 里游离的 input 有时弹不出选择框。
-					// 样式走 CSS 类，不写内联 —— 社区指南不允许硬编码样式
-					input.className = "lg-file-input";
-					document.body.appendChild(input);
-					const cleanup = () => window.setTimeout(() => input.remove(), 1000);
-					input.addEventListener("change", async () => {
-						const file = input.files?.[0];
-						if (!file) {
-							cleanup();
-							return;
-						}
-						const text = await file.text();
-						cleanup();
-						this.handleImport(text);
-					});
-					input.addEventListener("cancel", cleanup);
-					input.click();
-				})
-			)
-			.addButton((btn) =>
-				btn.setButtonText("粘贴文本").onClick(() => {
-					new CsvPasteModal(this.app, (text) => this.handleImport(text)).open();
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(t("导出 CSV"))
-			.setDesc(t("导出成表格，方便在 Excel / Numbers 里看。"))
-			.addButton((btn) =>
-				btn.setButtonText("导出").onClick(async () => {
-					const path = await this.writeExport(`账本导出-${fileStamp()}.csv`, toCSV(exportRows(store)));
-					if (path) new Notice(`已导出到 ${path}`);
-				})
-			);
-
-		new Setting(containerEl)
-			.setName(t("导出 JSON"))
-			.setDesc(t("完整数据结构，可用于迁移或自己写脚本分析。"))
-			.addButton((btn) =>
-				btn.setButtonText("导出").onClick(async () => {
-					const path = await this.writeExport(`账本导出-${fileStamp()}.json`, JSON.stringify(store.data, null, 2));
-					if (path) new Notice(`已导出到 ${path}`);
-				})
-			);
-
-		const stats = el("div", { cls: "lg-set-stats" });
-		const total = store.data.entries.reduce((s, e) => s + (e.kind === "expense" ? e.amount : 0), 0);
-		stats.setText(`当前账本：${store.data.entries.length} 笔记录 · 累计支出 ${fmtMoney(total, store.data.settings.currency)} · ${store.data.categories.length} 个分类`);
-		containerEl.appendChild(stats);
-
-		new Setting(containerEl)
-			.setName(t("清空账本"))
-			.setDesc(t("删除所有记录、分类和账户设置，恢复成初始模板。操作不可撤销，建议先备份。"))
-			.addButton((btn) =>
-				btn
-					.setButtonText("清空")
-					.setWarning()
-					.onClick(() => {
-						new ConfirmModal(this.app, {
-							title: "清空账本",
-							message: "所有记录都会被删除，且无法恢复。确定要继续吗？",
-							confirmText: "确认清空",
-							onConfirm: async () => {
-								await store.backup("清空前");
-								store.replaceAll(createDefaultData());
-								new Notice("账本已清空");
-								this.display();
-							}
-						}).open();
-					})
-			);
+	/** 模块 / 关于 / 作者这三页本来就是手写 DOM，用 SettingPage 原样接管 */
+	private page(title: string, draw: (container: HTMLElement) => void): SettingPage {
+		const Base = SettingPage as unknown as new () => SettingPage;
+		return new (class extends Base {
+			title = title;
+			display(): void {
+				clear(this.containerEl);
+				this.containerEl.addClass("lg-settings");
+				draw(this.containerEl);
+			}
+		})();
 	}
 
-	private handleImport(text: string): void {
+	getControlValue(key: string): unknown {
+		const s = this.plugin.store?.data?.settings;
+		switch (key) {
+			case "uiLang":
+				return this.plugin.settings.uiLang || "auto";
+			case "dataPath":
+				return this.plugin.settings.dataPath;
+			case "autoBackup":
+				return Boolean(this.plugin.settings.autoBackup);
+			case "backupFolder":
+				return this.plugin.settings.backupFolder || "";
+			default:
+				return s ? (s as unknown as Record<string, unknown>)[key] : undefined;
+		}
+	}
+
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		const s = this.plugin.store.data.settings;
+		switch (key) {
+			case "uiLang": {
+				this.plugin.settings.uiLang = (value as "auto" | "zh" | "en") || "auto";
+				await this.plugin.savePluginSettings();
+				setUiLang(this.plugin.settings.uiLang);
+				// 语言一换整页都得重画：已经渲染出去的标题不会自己变
+				this.refresh();
+				return;
+			}
+			case "dataPath": {
+				const next = String(value ?? "").trim();
+				if (!next || next === this.plugin.settings.dataPath) return;
+				await this.plugin.changeDataPath(next);
+				new Notice(t("已切换数据文件"));
+				return;
+			}
+			case "autoBackup":
+				this.plugin.settings.autoBackup = Boolean(value);
+				await this.plugin.savePluginSettings();
+				return;
+			case "backupFolder":
+				this.plugin.settings.backupFolder = String(value ?? "").trim();
+				await this.plugin.savePluginSettings();
+				return;
+			case "currency":
+				s.currency = String(value ?? "").trim() || "¥";
+				break;
+			case "weekStart":
+				s.weekStart = String(value) === "0" ? 0 : 1;
+				break;
+			case "decimal":
+				s.decimal = Number(value) || 0;
+				break;
+			case "defaultBudget": {
+				const n = Number(value);
+				s.defaultBudget = Number.isFinite(n) && n > 0 ? n : 0;
+				break;
+			}
+			case "travelPerDay": {
+				const n = Number(value);
+				s.travelPerDay = Number.isFinite(n) && n >= 0 ? n : 180;
+				break;
+			}
+			case "showIncomeInCalendar":
+				s.showIncomeInCalendar = Boolean(value);
+				break;
+			case "dailyBudgetHint":
+				s.dailyBudgetHint = Boolean(value);
+				break;
+			default:
+				return;
+		}
+		this.plugin.store.notify();
+		await this.plugin.store.save();
+	}
+
+	/** 选 CSV 文件：必须挂到 DOM 上，Electron 里游离的 input 有时弹不出选择框 */
+	pickCsvFile(): void {
+		const input = createEl("input");
+		input.type = "file";
+		input.accept = ".csv,text/csv,.txt";
+		// 样式走 CSS 类，不写内联 —— 社区指南不允许硬编码样式
+		input.className = "lg-file-input";
+		document.body.appendChild(input);
+		const cleanup = () => window.setTimeout(() => input.remove(), 1000);
+		input.addEventListener("change", async () => {
+			const file = input.files?.[0];
+			if (!file) {
+				cleanup();
+				return;
+			}
+			const text = await file.text();
+			cleanup();
+			this.handleImport(text);
+		});
+		input.addEventListener("cancel", cleanup);
+		input.click();
+	}
+
+	handleImport(text: string): void {
 		const store = this.plugin.store;
 		const preview = previewImport(text, store);
 		if (!preview.rows.length) {
@@ -1005,7 +618,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		}).open();
 	}
 
-	private async writeExport(name: string, content: string): Promise<string | null> {
+	async writeExport(name: string, content: string): Promise<string | null> {
 		const folder = this.plugin.settings.dataPath.split("/").slice(0, -1).join("/");
 		const path = normalizePath(folder ? `${folder}/${name}` : name);
 		try {

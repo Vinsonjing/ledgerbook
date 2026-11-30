@@ -292,6 +292,13 @@
 
 ## 开发
 
+设置页有两套渲染路径，共用同一份定义：
+
+- **Obsidian 1.13+** 走声明式 `getSettingDefinitions()` —— 设置项能被全局设置搜索搜到，`minAppVersion` 也不用抬
+- **1.13 以下** 走原来的 `display()` —— 老用户一个都不用升级
+
+「常规」页的每一项都写在 `src/ui/settings-general.ts` 的一张表里，两条路径都是把这张表翻译出来，所以不会出现「两个版本看到的设置不一样」。
+
 ```bash
 npm run dev        # 监听构建，产物直接落进 vault 的插件目录
 npm run build      # 生产包
@@ -304,4 +311,4 @@ node scripts/bench-data.mjs 10000   # 万条数据的读写基准
 
 - 仓库：https://github.com/Vinsonjing/ledgerbook
 - 问题与建议：在仓库提 issue
-- 作者：CieuDziengx
+- 作者：Cieu（粥记）

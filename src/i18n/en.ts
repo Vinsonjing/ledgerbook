@@ -522,4 +522,21 @@ export const EN: Record<string, string> = {
 		"The plugin is free, and everyday bookkeeping will stay free. If it saved you some time, you can buy me a coffee — or not, it makes no difference. Using it comfortably is reward enough.",
 	"扫之前看一眼收款人：{n}（{a}）。除了这两个码，我不会用任何方式向你要钱。":
 		"Check the payee before scanning: {n} ({a}). Apart from these two codes, I will never ask you for money by any other means.",
+	"粥记 · 一个人做的记账工具": "Zhouji · a bookkeeping tool by one person",
+
+	// 设置页（声明式那一版的标题与动作）
+	"常规": "General",
+	"模块": "Modules",
+	"关于": "About",
+	"打开数据文件": "Open data file",
+	"已切换数据文件": "Switched to the new data file",
+	"已备份到 {p}": "Backed up to {p}",
+	"备份失败": "Backup failed",
+	"已导出到 {p}": "Exported to {p}",
+	"当前账本": "Current ledger",
+	"当前账本：{n} 笔记录 · 累计支出 {m} · {c} 个分类":
+		"Current ledger: {n} entries · {m} spent in total · {c} categories",
+	"所有记录都会被删除，且无法恢复。确定要继续吗？": "Every entry will be deleted and cannot be recovered. Continue?",
+	"确认清空": "Clear everything",
+	"账本已清空": "Ledger cleared",
 };

@@ -1,0 +1,339 @@
+import { Notice, Setting } from "obsidian";
+import type { LedgerSettingTab } from "./settings-tab";
+import { t } from "../i18n";
+import { el } from "./dom";
+import { fileStamp, fmtMoney } from "../utils";
+import { exportRows, toCSV } from "../csv";
+import { createDefaultData } from "../defaults";
+import { ConfirmModal, CsvPasteModal } from "./modals";
+import { CategoryManagerModal } from "./category-manager";
+
+/**
+ * 「常规」这一页的设置项，用一份表描述一次，两个渲染器共用。
+ *
+ * 为什么不用两份代码：Obsidian 1.13 起设置页可以声明式描述（getSettingDefinitions），
+ * 但 1.13 以前的版本只会调 display()。两份实现各写一遍必然走样（文档里也专门警告了），
+ * 所以这里只留一份「表」：
+ *   - 1.13+ 由 settings-tab 把表翻译成 SettingDefinitionItem
+ *   - 1.13 以下由 renderGeneral 把表翻译成一排 Setting 行
+ * 加设置项只改这张表。
+ */
+
+export type CtrlSpec =
+	| { type: "text"; key: string; placeholder?: string; validate?: (v: string) => string | void }
+	| { type: "number"; key: string; placeholder?: string; min?: number; max?: number; step?: number | "any" }
+	| { type: "toggle"; key: string }
+	| { type: "dropdown"; key: string; options: Record<string, string>; defaultValue?: string }
+	| { type: "folder"; key: string; placeholder?: string };
+
+export type ItemSpec =
+	| { kind: "heading"; name: string }
+	| { kind: "control"; name: string; desc?: string; control: CtrlSpec }
+	| { kind: "render"; name: string; desc?: string; render: (setting: Setting, tab: LedgerSettingTab) => void }
+	| { kind: "action"; name: string; desc?: string; button?: string; danger?: boolean; action: (tab: LedgerSettingTab) => void };
+
+export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
+	const plugin = tab.plugin;
+	const store = plugin.store;
+
+	return [
+		{ kind: "heading", name: "界面" },
+		{
+			kind: "control",
+			name: "界面语言",
+			desc: "跟随 Obsidian 走，或者单独指定。切换后这一页会立刻重画。",
+			control: {
+				type: "dropdown",
+				key: "uiLang",
+				defaultValue: "auto",
+				options: { auto: "跟随 Obsidian", zh: "中文", en: "English" }
+			}
+		},
+
+		{ kind: "heading", name: "数据" },
+		{
+			kind: "render",
+			name: "数据文件",
+			desc: "账本存放在 vault 里的相对路径，切换后会读取新文件（不会删除旧文件）。改完按回车或点别处生效。",
+			render: (setting) => {
+				setting.addText((text) => {
+					text.setPlaceholder("Ledgerbook/Ledger.md").setValue(plugin.settings.dataPath);
+					const commit = async () => {
+						const next = text.getValue().trim();
+						if (!next || next === plugin.settings.dataPath) return;
+						await plugin.changeDataPath(next);
+						new Notice(t("已切换数据文件"));
+					};
+					text.inputEl.addEventListener("blur", () => void commit());
+					text.inputEl.addEventListener("keydown", (ev) => {
+						if (ev.key === "Enter") {
+							ev.preventDefault();
+							void commit();
+						}
+					});
+				});
+				setting.addExtraButton((btn) =>
+					btn
+						.setIcon("file-text")
+						.setTooltip(t("打开数据文件"))
+						.onClick(() => {
+							tab.app.workspace.openLinkText(plugin.settings.dataPath, "", false);
+						})
+				);
+			}
+		},
+		{
+			kind: "control",
+			name: "每天自动备份",
+			desc: "每天第一次写入前留一份备份，最多保留 12 份。",
+			control: { type: "toggle", key: "autoBackup" }
+		},
+		{
+			kind: "control",
+			name: "备份放在哪",
+			desc: "留空就跟账本放一起。建议单独一个文件夹，数据归数据、历史归历史。",
+			control: { type: "folder", key: "backupFolder", placeholder: "Ledgerbook/_backups" }
+		},
+		{
+			kind: "action",
+			name: "立即备份",
+			desc: "手动生成一份当前账本的快照。",
+			button: "备份",
+			action: async (host) => {
+				const path = await plugin.store.backup("手动");
+				new Notice(path ? t("已备份到 {p}", { p: path }) : t("备份失败"));
+				void host;
+			}
+		},
+
+		{ kind: "heading", name: "记账" },
+		{
+			kind: "control",
+			name: "货币符号",
+			desc: "显示在金额前面，比如 ¥ 或 $。",
+			control: { type: "text", key: "currency", placeholder: "¥" }
+		},
+		{
+			kind: "control",
+			name: "每周从哪天开始",
+			desc: "影响日历表头和记账弹窗里的本周日期条。",
+			control: { type: "dropdown", key: "weekStart", options: { "1": "周一", "0": "周日" } }
+		},
+		{
+			kind: "control",
+			name: "默认月预算",
+			desc: "0 表示不设预算。某个月想单独设，在月视图点「预算」按钮。",
+			control: { type: "number", key: "defaultBudget", min: 0, step: "any", placeholder: "0" }
+		},
+		{
+			kind: "control",
+			name: "出差补贴 / 天",
+			desc: "新建报销单时带出来的默认标准，按自然日算。某一段想单独改，在单子里改就行。",
+			control: { type: "number", key: "travelPerDay", min: 0, step: "any", placeholder: "180" }
+		},
+		{
+			kind: "control",
+			name: "小数位",
+			desc: "金额展示保留几位小数。",
+			control: { type: "dropdown", key: "decimal", options: { "0": "0 位", "1": "1 位", "2": "2 位" } }
+		},
+		{
+			kind: "control",
+			name: "日历里显示收入",
+			desc: "关闭后月历只显示支出，收入仍然计入汇总。",
+			control: { type: "toggle", key: "showIncomeInCalendar" }
+		},
+		{
+			kind: "control",
+			name: "高亮超日均的日期",
+			desc: "某天支出超过「月预算 ÷ 当月天数」时，把当天合计标红。",
+			control: { type: "toggle", key: "dailyBudgetHint" }
+		},
+
+		{ kind: "heading", name: "分类与单位" },
+		{
+			kind: "action",
+			name: "支出分类",
+			desc: "改名、换色、图标、排序、停用、并入其他分类 —— 都在浮层里改。",
+			button: "管理",
+			action: () => new CategoryManagerModal(tab.app, plugin, { kind: "expense" }).open()
+		},
+		{
+			kind: "action",
+			name: "收入分类",
+			desc: "「计入总额」在这里改 —— 勾上之后，这类收入会拿去抵当月超支。",
+			button: "管理",
+			action: () => new CategoryManagerModal(tab.app, plugin, { kind: "income" }).open()
+		},
+		{
+			kind: "action",
+			name: "物品分类",
+			desc: "单位决定物品页怎么比价：同类同单位才比得了。",
+			button: "管理",
+			action: () => new CategoryManagerModal(tab.app, plugin, { goods: true }).open()
+		},
+
+		{ kind: "heading", name: "导入与导出" },
+		{
+			kind: "render",
+			name: "从 CSV 导入",
+			desc: "支持 Notion / Excel 导出的 CSV。需要「日期」和「金额」两列，其余列会自动识别。",
+			render: (setting) => {
+				setting.addButton((btn) =>
+					btn.setButtonText(t("选择文件")).onClick(() => tab.pickCsvFile())
+				);
+				setting.addButton((btn) =>
+					btn
+						.setButtonText(t("粘贴文本"))
+						.onClick(() => new CsvPasteModal(tab.app, (text) => tab.handleImport(text)).open())
+				);
+			}
+		},
+		{
+			kind: "action",
+			name: "导出 CSV",
+			desc: "导出成表格，方便在 Excel / Numbers 里看。",
+			button: "导出",
+			action: async () => {
+				const path = await tab.writeExport(`账本导出-${fileStamp()}.csv`, toCSV(exportRows(store)));
+				if (path) new Notice(t("已导出到 {p}", { p: path }));
+			}
+		},
+		{
+			kind: "action",
+			name: "导出 JSON",
+			desc: "完整数据结构，可用于迁移或自己写脚本分析。",
+			button: "导出",
+			action: async () => {
+				const path = await tab.writeExport(`账本导出-${fileStamp()}.json`, JSON.stringify(store.data, null, 2));
+				if (path) new Notice(t("已导出到 {p}", { p: path }));
+			}
+		},
+		{
+			kind: "render",
+			name: "当前账本",
+			render: (setting) => {
+				const total = store.data.entries.reduce((s, e) => s + (e.kind === "expense" ? e.amount : 0), 0);
+				setting.setDesc(
+					t("当前账本：{n} 笔记录 · 累计支出 {m} · {c} 个分类", {
+						n: store.data.entries.length,
+						m: fmtMoney(total, store.data.settings.currency),
+						c: store.data.categories.length
+					})
+				);
+				setting.settingEl.addClass("lg-set-stats-row");
+			}
+		},
+		{
+			kind: "action",
+			name: "清空账本",
+			desc: "删除所有记录、分类和账户设置，恢复成初始模板。操作不可撤销，会先自动备份一份。",
+			button: "清空",
+			danger: true,
+			action: () =>
+				new ConfirmModal(tab.app, {
+					title: t("清空账本"),
+					message: t("所有记录都会被删除，且无法恢复。确定要继续吗？"),
+					confirmText: t("确认清空"),
+					onConfirm: async () => {
+						await store.backup("清空前");
+						store.replaceAll(createDefaultData());
+						new Notice(t("账本已清空"));
+						tab.refresh();
+					}
+				}).open()
+		},
+
+		{ kind: "heading", name: "使用提示" },
+		{
+			kind: "render",
+			name: "",
+			render: (setting) => {
+				setting.settingEl.addClass("lg-set-tips-row");
+				setting.settingEl.empty();
+				const tips = setting.settingEl.createDiv({ cls: "lg-set-tips" });
+				TIPS.forEach((tip) => tips.createDiv({ cls: "lg-set-tip", text: "· " + t(tip) }));
+			}
+		}
+	];
+}
+
+const TIPS = [
+	"月视图点任意一天即可记账，点已有记录可以修改或删除。",
+	"「保存并继续」适合一周集中补记：日期条可以直接点本周的某一天。",
+	"金额框支持 12+8 这种算式，不用自己算。",
+	"收入只需要选月份，不用精确到某一天。",
+	"分类是独立对象，改名后所有历史记录自动跟着变（相当于 Notion 的 relation）。",
+	"「大件」摊大件有三种基准：买了就一直用的按天，有打卡记录的按活跃天，一次买多次的按次。",
+	"东西搁置了就去「大件」设置里暂停，并补上那段闲置区间 —— 那段时间不进分母，均价不会被稀释得虚低。",
+	"大件按「活跃天」算均价时，分母来自「训练日志」插件的打卡天数 —— 练得越多越便宜。",
+	"想看「这个月花了多少、练了几天」的那种一屏总览，装另一个插件「生活大盘」——账本只记账。",
+	"有记录的分类不能删除，但可以停用，停用后不再出现在记账弹窗里。"
+];
+
+/**
+ * 1.13 以前的 Obsidian 用这个把同一张表画成设置行。
+ * 用 `el` 手写周边结构，控件仍然交给 Obsidian 的 Setting 组件，保证和原生一致。
+ */
+export function renderGeneral(tab: LedgerSettingTab, container: HTMLElement): void {
+	for (const item of generalSpec(tab)) {
+		if (item.kind === "heading") {
+			new Setting(container).setName(t(item.name)).setHeading();
+			continue;
+		}
+		if (item.kind === "render") {
+			const row = new Setting(container).setName(t(item.name));
+			if (item.desc) row.setDesc(t(item.desc));
+			item.render(row, tab);
+			continue;
+		}
+		if (item.kind === "action") {
+			const row = new Setting(container).setName(t(item.name));
+			if (item.desc) row.setDesc(t(item.desc));
+			const btn = el("button", { cls: "lg-set-action" + (item.danger ? " mod-warning" : ""), attr: { type: "button" } });
+			btn.setText(t(item.button || "打开"));
+			btn.addEventListener("click", () => void item.action(tab));
+			row.controlEl.appendChild(btn);
+			continue;
+		}
+		const row = new Setting(container).setName(t(item.name));
+		if (item.desc) row.setDesc(t(item.desc));
+		const control = item.control;
+		if (control.type === "toggle") {
+			row.addToggle((toggle) => {
+				toggle.setValue(Boolean(tab.getControlValue(control.key)));
+				toggle.onChange((v) => void tab.setControlValue(control.key, v));
+			});
+		} else if (control.type === "dropdown") {
+			row.addDropdown((dd) => {
+				for (const [k, label] of Object.entries(control.options)) dd.addOption(k, t(label));
+				dd.setValue(String(tab.getControlValue(control.key) ?? control.defaultValue ?? ""));
+				dd.onChange((v) => void tab.setControlValue(control.key, v));
+			});
+		} else {
+			row.addText((text) => {
+				if (control.placeholder) text.setPlaceholder(t(control.placeholder));
+				const cur = tab.getControlValue(control.key);
+				text.setValue(cur === undefined || cur === null ? "" : String(cur));
+				if (control.type === "number") text.inputEl.type = "text";
+				const commit = () => {
+					const raw = text.getValue().trim();
+					if (control.type === "number") {
+						const n = Number.parseFloat(raw);
+						void tab.setControlValue(control.key, Number.isFinite(n) ? n : 0);
+					} else {
+						void tab.setControlValue(control.key, raw);
+					}
+				};
+				text.inputEl.addEventListener("blur", commit);
+				text.inputEl.addEventListener("keydown", (ev) => {
+					if (ev.key === "Enter") {
+						ev.preventDefault();
+						commit();
+					}
+				});
+			});
+		}
+	}
+}
+
