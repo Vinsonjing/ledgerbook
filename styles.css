@@ -8935,3 +8935,186 @@ input.lg-sav-amt {
 		font-size: 11px;
 	}
 }
+
+/* ================= 设置 · 作者页 ================= */
+
+/* 居中的窄栏，像一页名片，不是设置项列表 —— 所以这里不用 Setting，纯手写结构 */
+.lg-maker {
+	max-width: 560px;
+	margin: 6px auto 40px;
+	text-align: center;
+}
+
+.lg-maker-mark {
+	width: 46px;
+	height: 46px;
+	margin: 0 auto 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 15px;
+	font-size: 21px;
+	font-weight: 650;
+	line-height: 1;
+	color: var(--text-on-accent);
+	background: var(--interactive-accent);
+}
+
+.lg-maker-name {
+	font-size: 18px;
+	font-weight: 650;
+	letter-spacing: 0.3px;
+}
+
+.lg-maker-role {
+	margin-top: 4px;
+	font-size: 11.5px;
+	color: var(--text-muted);
+}
+
+.lg-maker-line {
+	max-width: 400px;
+	margin: 10px auto 0;
+	font-size: 12px;
+	line-height: 1.75;
+	color: var(--text-faint);
+}
+
+.lg-maker-sec {
+	margin-top: 26px;
+}
+
+.lg-maker-pill {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 12px;
+	border-radius: 999px;
+	font-size: 10.5px;
+	letter-spacing: 0.5px;
+	color: var(--interactive-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 13%, transparent);
+}
+
+.lg-maker-work {
+	display: flex;
+	align-items: baseline;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	margin-top: 10px;
+	font-size: 12.5px;
+}
+
+.lg-maker-work-name {
+	font-weight: 600;
+}
+
+.lg-maker-work-desc {
+	color: var(--text-faint);
+}
+
+.lg-maker-list {
+	margin-top: 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 12px;
+	overflow: hidden;
+	background: var(--background-primary);
+}
+
+.lg-maker-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 12px;
+	font-size: 12.5px;
+}
+
+.lg-maker-row + .lg-maker-row {
+	border-top: 1px solid color-mix(in srgb, var(--background-modifier-border) 60%, transparent);
+}
+
+.lg-maker-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-maker-row-k {
+	flex: 0 0 50px;
+	text-align: left;
+	font-size: 10.5px;
+	color: var(--text-faint);
+}
+
+.lg-maker-row-v {
+	flex: 1 1 auto;
+	min-width: 0;
+	text-align: left;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-maker-row-btns {
+	display: flex;
+	gap: 2px;
+	opacity: 0.5;
+	transition: opacity 0.12s ease;
+}
+
+.lg-maker-row:hover .lg-maker-row-btns {
+	opacity: 1;
+}
+
+.lg-maker-note {
+	max-width: 400px;
+	margin: 12px auto 0;
+	font-size: 11.5px;
+	line-height: 1.75;
+	color: var(--text-faint);
+}
+
+.lg-maker-qrs {
+	display: flex;
+	justify-content: center;
+	gap: 14px;
+	margin-top: 16px;
+}
+
+/* 码必须留白底：暗色主题下压在深色背景上会扫不出来 */
+.lg-qr {
+	padding: 8px 8px 6px;
+	border-radius: 12px;
+	border: 1px solid var(--background-modifier-border);
+	background: #fff;
+}
+
+.lg-qr-img {
+	display: block;
+	width: 132px;
+	height: auto;
+	border-radius: 6px;
+}
+
+.lg-qr-tag {
+	margin-top: 4px;
+	font-size: 10.5px;
+	color: #6f6f76;
+}
+
+.lg-maker-foot {
+	max-width: 380px;
+	margin: 14px auto 0;
+	font-size: 10.5px;
+	line-height: 1.7;
+	color: var(--text-faint);
+}
+
+@media (max-width: 560px) {
+	.lg-maker-qrs {
+		gap: 10px;
+	}
+
+	.lg-qr-img {
+		width: 118px;
+	}
+}

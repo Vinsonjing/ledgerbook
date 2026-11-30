@@ -497,4 +497,29 @@ export const EN: Record<string, string> = {
 	"1 位": "1 decimal",
 	"2 位": "2 decimals",
 	"新账户": "New account",
+
+	// 作者页
+	"作者": "Maker",
+	"我在做": "What I build",
+	"关注我": "Follow",
+	"联系我": "Contact",
+	"支持开发": "Support",
+	"一个人做的记账工具": "A bookkeeping tool by one person",
+	"代码是自己写的，账是自己记的。现在开的这个插件，我每天在用。": "Written by me, used by me. I open this plugin every day.",
+	"Obsidian 记账插件 —— 就是你现在打开的这一个": "An Obsidian bookkeeping plugin — the one you have open right now",
+	"生活大盘": "Life Dashboard",
+	"Obsidian 一屏总览：这个月花了多少、练了几天": "A one-screen overview for Obsidian: what you spent this month, how many days you trained",
+	"公众号": "WeChat Official Account",
+	"插件更新、记账方法、一些没处放的碎念": "Release notes, bookkeeping methods, and thoughts with nowhere else to go",
+	"微信": "WeChat",
+	"邮箱": "Email",
+	"复制": "Copy",
+	"已复制：{v}": "Copied: {v}",
+	"复制失败，请手动选中复制": "Copy failed — select the text and copy it manually",
+	"支付宝": "Alipay",
+	"{p}收款码": "{p} payment code",
+	"插件是免费的，日常记账这部分不会变成收费的。如果你觉得它省了你的时间，可以请我喝杯咖啡；不请也完全没关系，用得顺手就是最好的回报。":
+		"The plugin is free, and everyday bookkeeping will stay free. If it saved you some time, you can buy me a coffee — or not, it makes no difference. Using it comfortably is reward enough.",
+	"扫之前看一眼收款人：{n}（{a}）。除了这两个码，我不会用任何方式向你要钱。":
+		"Check the payee before scanning: {n} ({a}). Apart from these two codes, I will never ask you for money by any other means.",
 };

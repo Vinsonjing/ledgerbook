@@ -14,6 +14,28 @@ import { SkippedRowsModal } from "./skipped-modal";
 import { MigrateCategoryModal } from "./migrate-modal";
 import { CategoryManagerModal } from "./category-manager";
 import { openIconPicker } from "./icon-picker";
+import { QR_ALIPAY, QR_WECHAT } from "./maker-assets";
+
+/**
+ * 作者页上所有对外身份信息集中在这里 —— 换名字、换账号、换码都不用翻界面代码。
+ * 名字定了就改这一处，GitHub / README / 商店页跟着统一。
+ */
+const MAKER = {
+	name: "Cieu",
+	alias: "CieuDziengx",
+	role: "一个人做的记账工具",
+	tagline: "代码是自己写的，账是自己记的。现在开的这个插件，我每天在用。",
+	works: [
+		{ name: "Ledgerbook", desc: "Obsidian 记账插件 —— 就是你现在打开的这一个" },
+		{ name: "生活大盘", desc: "Obsidian 一屏总览：这个月花了多少、练了几天" }
+	],
+	follow: [{ label: "公众号", value: "今日喝什么粥", desc: "插件更新、记账方法、一些没处放的碎念" }],
+	contacts: [
+		{ label: "微信", value: "CieuDziengx", copy: true, url: "" },
+		{ label: "GitHub", value: "Vinsonjing", copy: false, url: "https://github.com/Vinsonjing" },
+		{ label: "邮箱", value: "zjv8324@163.com", copy: true, url: "" }
+	]
+};
 
 const MAP_LABEL: Record<string, string> = {
 	date: "日期",
@@ -26,7 +48,7 @@ const MAP_LABEL: Record<string, string> = {
 export class LedgerSettingTab extends PluginSettingTab {
 	private timer: number | null = null;
 	/** 当前在哪个 tab 上：常规 / 模块 / 关于。切 tab 就整页重画，逻辑简单不易错 */
-	private activeTab: "general" | "modules" | "about" = "general";
+	private activeTab: "general" | "modules" | "about" | "maker" = "general";
 
 	constructor(app: App, private plugin: FinanceLedgerPlugin) {
 		super(app, plugin);
@@ -59,6 +81,10 @@ export class LedgerSettingTab extends PluginSettingTab {
 		}
 		if (this.activeTab === "about") {
 			this.renderAbout(body);
+			return;
+		}
+		if (this.activeTab === "maker") {
+			this.renderMaker(body);
 			return;
 		}
 
@@ -99,7 +125,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 			[
 				["general", "常规", "sliders-horizontal"],
 				["modules", "模块", "layout-grid"],
-				["about", "关于", "info"]
+				["about", "关于", "info"],
+				["maker", "作者", "user-round"]
 			] as const
 		).forEach(([key, label, icon]) => {
 			const btn = el("button", {
@@ -222,6 +249,117 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 			body.appendChild(box);
 		}
+	}
+
+	/**
+	 * 「作者」页：我是谁、在做什么、去哪找我、怎么支持。
+	 *
+	 * 原则是「不推销」：不弹窗、不打扰、不放在首屏，只在设置里留一页，
+	 * 想看的人自己点进来。收款码也是同理 —— 放在最下面，写清楚自愿。
+	 */
+	private renderMaker(body: HTMLElement): void {
+		const wrap = el("div", { cls: "lg-maker" });
+
+		// 头像位不放照片，用首字母做标记：换风格时不用换图
+		const hero = el("div", { cls: "lg-maker-hero" });
+		hero.appendChild(el("div", { cls: "lg-maker-mark", text: MAKER.name.slice(0, 1) }));
+		hero.appendChild(el("div", { cls: "lg-maker-name", text: MAKER.name }));
+		hero.appendChild(el("div", { cls: "lg-maker-role", text: t(MAKER.role) }));
+		hero.appendChild(el("div", { cls: "lg-maker-line", text: t(MAKER.tagline) }));
+		wrap.appendChild(hero);
+
+		const section = (title: string): HTMLElement => {
+			const sec = el("div", { cls: "lg-maker-sec" });
+			const pill = el("div", { cls: "lg-maker-pill" });
+			pill.appendChild(el("span", { text: t(title) }));
+			sec.appendChild(pill);
+			wrap.appendChild(sec);
+			return sec;
+		};
+
+		// 我在做：列出自己的作品，本插件排第一
+		const works = section("我在做");
+		for (const w of MAKER.works) {
+			const row = el("div", { cls: "lg-maker-work" });
+			row.appendChild(el("span", { cls: "lg-maker-work-name", text: w.name }));
+			row.appendChild(el("span", { cls: "lg-maker-work-desc", text: t(w.desc) }));
+			works.appendChild(row);
+		}
+
+		// 关注我：公众号
+		const follow = section("关注我");
+		for (const f of MAKER.follow) {
+			const row = el("div", { cls: "lg-maker-work" });
+			row.appendChild(el("span", { cls: "lg-maker-work-name", text: f.value }));
+			row.appendChild(el("span", { cls: "lg-maker-work-desc", text: t(f.desc) }));
+			follow.appendChild(row);
+		}
+
+		// 联系我：账号 + 一键复制，GitHub 直接开页面
+		const contact = section("联系我");
+		const list = el("div", { cls: "lg-maker-list" });
+		for (const c of MAKER.contacts) {
+			const row = el("div", { cls: "lg-maker-row" });
+			row.appendChild(el("span", { cls: "lg-maker-row-k", text: t(c.label) }));
+			const val = el("span", { cls: "lg-maker-row-v", text: c.value });
+			val.setAttribute("title", c.value);
+			row.appendChild(val);
+			const btns = el("span", { cls: "lg-maker-row-btns" });
+			if (c.copy) {
+				const btn = iconBtn("copy", t("复制"), async () => {
+					try {
+						await navigator.clipboard.writeText(c.value);
+						new Notice(t("已复制：{v}", { v: c.value }));
+					} catch {
+						new Notice(t("复制失败，请手动选中复制"));
+					}
+				});
+				btns.appendChild(btn);
+			}
+			if (c.url) {
+				btns.appendChild(iconBtn("external-link", t("打开"), () => window.open(c.url, "_blank")));
+			}
+			row.appendChild(btns);
+			list.appendChild(row);
+		}
+		contact.appendChild(list);
+
+		// 支持开发：写清楚是自愿，别搞得像付费墙
+		const support = section("支持开发");
+		support.appendChild(
+			el("div", {
+				cls: "lg-maker-note",
+				text: t("插件是免费的，日常记账这部分不会变成收费的。如果你觉得它省了你的时间，可以请我喝杯咖啡；不请也完全没关系，用得顺手就是最好的回报。")
+			})
+		);
+		const qrs = el("div", { cls: "lg-maker-qrs" });
+		(
+			[
+				["支付宝", QR_ALIPAY, "alipay"],
+				["微信", QR_WECHAT, "wechat"]
+			] as const
+		).forEach(([label, src, kind]) => {
+			const card = el("div", { cls: "lg-qr is-" + kind });
+			const img = el("img", { cls: "lg-qr-img" });
+			img.src = src;
+			img.alt = t("{p}收款码", { p: t(label) });
+			img.draggable = false;
+			card.appendChild(img);
+			card.appendChild(el("div", { cls: "lg-qr-tag", text: t(label) }));
+			qrs.appendChild(card);
+		});
+		support.appendChild(qrs);
+		support.appendChild(
+			el("div", {
+				cls: "lg-maker-foot",
+				text: t("扫之前看一眼收款人：{n}（{a}）。除了这两个码，我不会用任何方式向你要钱。", {
+					n: MAKER.name,
+					a: MAKER.alias
+				})
+			})
+		);
+
+		body.appendChild(wrap);
 	}
 
 	private renderDataSection(containerEl: HTMLElement): void {
