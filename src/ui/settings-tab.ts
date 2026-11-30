@@ -315,12 +315,12 @@ export class LedgerSettingTab extends PluginSettingTab {
 		}
 		contact.appendChild(list);
 
-		// 支持开发：写清楚是自愿，别搞得像付费墙
+		// 支持开发：一句话，别搞得像付费墙
 		const support = section("支持开发");
 		support.appendChild(
 			el("div", {
 				cls: "lg-maker-note",
-				text: t("插件是免费的，日常记账这部分不会变成收费的。如果你觉得它省了你的时间，可以请我喝杯咖啡；不请也完全没关系，用得顺手就是最好的回报。")
+				text: t("如果这个插件帮到了你，欢迎请我喝杯咖啡。")
 			})
 		);
 		const qrs = el("div", { cls: "lg-maker-qrs" });
@@ -340,15 +340,6 @@ export class LedgerSettingTab extends PluginSettingTab {
 			qrs.appendChild(card);
 		});
 		support.appendChild(qrs);
-		support.appendChild(
-			el("div", {
-				cls: "lg-maker-foot",
-				text: t("扫之前看一眼收款人：{n}（{a}）。除了这两个码，我不会用任何方式向你要钱。", {
-					n: MAKER.name,
-					a: MAKER.alias
-				})
-			})
-		);
 
 		body.appendChild(wrap);
 	}

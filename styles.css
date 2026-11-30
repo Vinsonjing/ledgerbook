@@ -9102,14 +9102,6 @@ input.lg-sav-amt {
 	color: #6f6f76;
 }
 
-.lg-maker-foot {
-	max-width: 380px;
-	margin: 14px auto 0;
-	font-size: 10.5px;
-	line-height: 1.7;
-	color: var(--text-faint);
-}
-
 @media (max-width: 560px) {
 	.lg-maker-qrs {
 		gap: 10px;

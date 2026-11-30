@@ -518,10 +518,7 @@ export const EN: Record<string, string> = {
 	"复制失败，请手动选中复制": "Copy failed — select the text and copy it manually",
 	"支付宝": "Alipay",
 	"{p}收款码": "{p} payment code",
-	"插件是免费的，日常记账这部分不会变成收费的。如果你觉得它省了你的时间，可以请我喝杯咖啡；不请也完全没关系，用得顺手就是最好的回报。":
-		"The plugin is free, and everyday bookkeeping will stay free. If it saved you some time, you can buy me a coffee — or not, it makes no difference. Using it comfortably is reward enough.",
-	"扫之前看一眼收款人：{n}（{a}）。除了这两个码，我不会用任何方式向你要钱。":
-		"Check the payee before scanning: {n} ({a}). Apart from these two codes, I will never ask you for money by any other means.",
+	"如果这个插件帮到了你，欢迎请我喝杯咖啡。": "If this plugin has been useful, you're welcome to buy me a coffee.",
 	"粥记 · 一个人做的记账工具": "Zhouji · a bookkeeping tool by one person",
 
 	// 设置页（声明式那一版的标题与动作）
