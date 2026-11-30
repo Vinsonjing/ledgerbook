@@ -32,7 +32,7 @@
 	display: flex;
 	flex-direction: column;
 	height: 100%;
-	padding: 0 !important;
+	padding: 0;
 	overflow: hidden;
 	background: var(--background-primary);
 }
@@ -1193,14 +1193,14 @@
 	font-weight: 500;
 }
 
-.lg-amount-input {
+input.lg-amount-input {
 	flex: 1;
-	border: none !important;
-	background: transparent !important;
-	box-shadow: none !important;
+	border: none;
+	background: transparent;
+	box-shadow: none;
 	font-size: 32px;
 	font-weight: 650;
-	padding: 0 !important;
+	padding: 0;
 	height: 44px;
 	line-height: 1.1;
 	font-variant-numeric: tabular-nums;
@@ -1239,16 +1239,16 @@
 	border-bottom: 1px solid var(--lg-border);
 }
 
-.lg-hero-name {
+input.lg-hero-name {
 	flex: 1 1 auto;
 	min-width: 0;
-	border: none !important;
-	background: transparent !important;
-	box-shadow: none !important;
+	border: none;
+	background: transparent;
+	box-shadow: none;
 	font-size: 16px;
 	font-weight: 500;
 	height: 30px;
-	padding: 0 0 5px !important;
+	padding: 0 0 5px;
 }
 
 .lg-hero-name::placeholder {
@@ -1375,12 +1375,12 @@
 	color: var(--text-faint);
 }
 
-.lg-multi-date {
-	border: none !important;
-	background: transparent !important;
-	box-shadow: none !important;
+input.lg-multi-date {
+	border: none;
+	background: transparent;
+	box-shadow: none;
 	height: 30px;
-	padding: 0 2px !important;
+	padding: 0 2px;
 	font-size: 11.5px;
 	min-width: 0;
 	color: var(--text-muted);
@@ -1410,13 +1410,13 @@
 }
 
 /* 表格里的输入框不该长得像输入框，一格一行才像在填表 */
-.lg-multi-name,
-.lg-multi-amt {
-	border: none !important;
-	background: transparent !important;
-	box-shadow: none !important;
+input.lg-multi-name,
+input.lg-multi-amt {
+	border: none;
+	background: transparent;
+	box-shadow: none;
 	height: 30px;
-	padding: 0 2px !important;
+	padding: 0 2px;
 	font-size: 13px;
 	min-width: 0;
 }
@@ -1605,9 +1605,9 @@
 }
 
 /* 填得不对的输入框（比如日期框里那个 0002 的年份） */
-.lg-input.is-error {
-	border-color: color-mix(in srgb, var(--lg-danger) 55%, transparent) !important;
-	box-shadow: 0 0 0 1px color-mix(in srgb, var(--lg-danger) 25%, transparent) !important;
+input.lg-input.is-error {
+	border-color: color-mix(in srgb, var(--lg-danger) 55%, transparent);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--lg-danger) 25%, transparent);
 }
 
 .lg-cat-grid {
@@ -3222,8 +3222,10 @@ body.is-mobile .lg-container .view-header {
 	opacity: 0.6;
 }
 
-.lg-lrow-edit:hover {
-	opacity: 1 !important;
+/* 悬停整行时铅笔是 0.6，指向铅笔本身要更亮；用 `.lg-lrow .lg-lrow-edit:hover`
+   把权重抬到和上面那条一样，靠位置在后取胜，不需要 !important */
+.lg-lrow .lg-lrow-edit:hover {
+	opacity: 1;
 }
 
 .lg-list-empty {
@@ -4448,10 +4450,11 @@ body.is-mobile .lg-container .view-header {
 	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 
-/* 拖动过程中整页都是「抓着」的手型，免得停在半路上光标乱跳 */
+/* 拖动过程中整页都是「抓着」的手型，免得停在半路上光标乱跳。
+   `body.lg-dragging-chip *` 已经压过 Obsidian 给按钮设的 pointer，不用 !important */
 body.lg-dragging-chip,
 body.lg-dragging-chip * {
-	cursor: grabbing !important;
+	cursor: grabbing;
 }
 
 .lg-cell.is-drop-target {
@@ -5461,7 +5464,7 @@ body.lg-dragging-chip * {
 }
 
 .lg-svc-card.is-paused::before {
-	background: var(--lg-warn) !important;
+	background: var(--lg-warn);
 	opacity: 0.5;
 }
 
@@ -6710,13 +6713,13 @@ body.lg-dragging-chip * {
 	line-height: 1.4;
 }
 
-.lg-sav-name-input,
-.lg-sav-amt {
-	border: none !important;
-	background: transparent !important;
-	box-shadow: none !important;
+input.lg-sav-name-input,
+input.lg-sav-amt {
+	border: none;
+	background: transparent;
+	box-shadow: none;
 	height: 30px;
-	padding: 0 2px !important;
+	padding: 0 2px;
 	font-size: 13px;
 	min-width: 0;
 }
@@ -6823,7 +6826,7 @@ body.lg-dragging-chip * {
 
 .lg-acc-ico {
 	width: 36px;
-	padding: 2px 0 !important;
+	padding: 2px 0;
 	text-align: center;
 	font-size: 13px;
 }
