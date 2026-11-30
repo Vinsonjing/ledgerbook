@@ -12,9 +12,9 @@
  * 为什么是 Ed25519 而不是自己拼一串：Ed25519 只有 64 字节签名、纯离线可验、
  * 一段 JS 就能跑（@noble/ed25519，约 5KB），手机上也能用。
  *
- * ⚠️ 现在 LICENSE_ENFORCE = false：所有非空码都算激活，界面上会写「预览模式」。
- * 等真要收钱时把这一行改成 true，从那一刻起只有验签通过的码才算数。
- * 这样现在就能把界面和流程跑通，不用等到开卖那天才第一次测。
+ * ⚠️ 现在 LICENSE_ENFORCE = false：还没开卖，验签照跑但谁都不拦（界面上写「预览模式」）。
+ * 开卖时把这一行改成 true：真码 → 永久可用，没码 → 7 天试用，试用过了才拦。
+ * 这样现在就能把界面、发码、试用整条流程跑通，不用等到开卖那天才第一次测。
  */
 import * as ed from "@noble/ed25519";
 import { sha512 } from "@noble/hashes/sha2.js";
@@ -122,8 +122,51 @@ export function licenseState(code: string | undefined): LicenseState {
 	return { active: true, info, mode: "preview" };
 }
 
-/** 邮箱打码：zjv8324@163.com → zj***4@163.com，截图上不会暴露买家 */
-export function maskEmail(email: string): string {
+/** 试用天数：装好就能用一周，到期才需要码，免得下载了半天打不开 */
+export const TRIAL_DAYS = 7;
+
+export type AccessReason = "preview" | "licensed" | "trial" | "trial-end";
+
+export interface AccessState {
+	allowed: boolean;
+	/** preview = 还没开始校验；licensed = 有真码；trial = 还在试用期；trial-end = 试用到期 */
+	reason: AccessReason;
+	info: LicensePayload | null;
+	/** 试用还剩几天（最后一天算 1）；已授权或预览模式下是 0 */
+	daysLeft: number;
+}
+
+/** 试用剩几天；0 表示到期。trialStart 为空或坏掉时按「还没开始」算满额 */
+export function trialDaysLeft(trialStart: string | undefined, now: number = Date.now()): number {
+	if (!trialStart) return TRIAL_DAYS;
+	const start = Date.parse(trialStart);
+	if (!Number.isFinite(start)) return TRIAL_DAYS;
+	const used = Math.floor((now - start) / 86_400_000);
+	if (used < 0) return TRIAL_DAYS;
+	return Math.max(0, TRIAL_DAYS - used);
+}
+
+/**
+ * 插件里真正问「现在能不能用」的地方 —— 授权码优先，其次试用，最后才是拦。
+ *
+ * 预览模式（还没开卖）一律放行；开卖后：真码 → 永久；没码但在 7 天内 → 试用；
+ * 试用过了 → 只画那张提示卡。试用起点由 main.ts 在启用插件时写进 data.json。
+ */
+export function accessState(
+	code: string | undefined,
+	trialStart: string | undefined,
+	now: number = Date.now()
+): AccessState {
+	const lic = licenseState(code);
+	if (lic.info) return { allowed: true, reason: "licensed", info: lic.info, daysLeft: 0 };
+	if (!LICENSE_ENFORCE) return { allowed: true, reason: "preview", info: null, daysLeft: 0 };
+
+	const left = trialDaysLeft(trialStart, now);
+	if (left > 0) return { allowed: true, reason: "trial", info: null, daysLeft: left };
+	return { allowed: false, reason: "trial-end", info: null, daysLeft: 0 };
+}
+
+/** 邮箱打码：zjv8324@163.com → zj***4@163.com，截图上不会暴露买家 */export function maskEmail(email: string): string {
 	const at = email.indexOf("@");
 	if (at <= 0) return email;
 	const name = email.slice(0, at);

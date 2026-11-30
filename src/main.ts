@@ -40,7 +40,8 @@ const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
 	dataPath: "Ledgerbook/Ledger.md",
 	autoBackup: true,
 	uiLang: "auto",
-	licenseKey: ""
+	licenseKey: "",
+	trialStart: ""
 };
 
 const ALL_VIEWS = [
@@ -229,6 +230,12 @@ export default class FinanceLedgerPlugin extends Plugin {
 	async loadPluginSettings(): Promise<void> {
 		const raw = (await this.loadData()) as Partial<PluginSettings> | null;
 		this.settings = Object.assign({}, DEFAULT_PLUGIN_SETTINGS, raw || {});
+		// 试用从「第一次启用这个插件」开始算，写死在本地 data.json 里，
+		// 不上报、不联网。老用户升级上来也会在这一刻起算，不会突然被锁。
+		if (!this.settings.trialStart) {
+			this.settings.trialStart = new Date().toISOString();
+			await this.savePluginSettings();
+		}
 	}
 
 	async savePluginSettings(): Promise<void> {

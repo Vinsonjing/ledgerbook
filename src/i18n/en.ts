@@ -560,4 +560,11 @@ export const EN: Record<string, string> = {
 	"这个插件是一次买断的。在设置里填上授权码就能用，校验在本地做，插件不联网。":
 		"This plugin is a one-time purchase. Enter your license key in settings — it's checked locally, the plugin never goes online.",
 	"去填授权码": "Enter license key",
+
+	"试用结束了": "Your trial has ended",
+	"这七天里记的东西一条都没动，还在这份账本里。填上授权码就能接着用，校验在本地做，插件不联网。":
+		"Everything you recorded this week is untouched, still in the same ledger. Enter a license key to keep going — the check is local, the plugin never goes online.",
+	"试用中：还剩 {n} 天，到期后填码继续用。": "Trial: {n} days left, then a license key keeps it going.",
+	"7 天试用已结束。填上授权码就能接着用，账本没有任何改动。":
+		"The 7-day trial has ended. Enter a license key to continue — the ledger is untouched.",
 };

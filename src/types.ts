@@ -654,6 +654,8 @@ export interface PluginSettings {
 	 * 存在 data.json 里而不是账本里：这是「这台机器上的授权」，不是账目数据。
 	 */
 	licenseKey?: string;
+	/** 试用起点（ISO 时间）：第一次启用插件时写入，只在本机，不上报 */
+	trialStart?: string;
 }
 
 /** 「明细」视图的筛选条件，存在内存里，切页签回来还在 */

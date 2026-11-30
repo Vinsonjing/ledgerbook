@@ -1,28 +1,30 @@
 /**
  * 整插件共用的「先看授权」闸门。
  *
- * 现在是全付费：没授权码就一个视图也不给进（设置页除外 —— 不然你连码都没地方填）。
- * 但 LICENSE_ENFORCE 仍是 false，所以这道闸门现在整个是放行的；开卖那天
- * 把那一行改成 true，八个视图会同时变成同一张提示卡，不用改每个视图的逻辑。
+ * 现在是全付费，但有 7 天试用：装上就能用一周，到期才需要码。
+ * 设置页永远不拦 —— 不然你连码都没地方填。
+ *
+ * 真正的判断在 license.ts 的 accessState 里（授权码 → 试用 → 拦截），
+ * 这里只负责「把结果画成一张卡」。八个视图的 render 开头都调这一个函数。
  *
  * 返回 true = 放行，false = 已经画好提示、调用方直接 return。
  */
 import { t } from "../i18n";
-import { licenseState } from "../license";
+import { accessState } from "../license";
 import type FinanceLedgerPlugin from "../main";
 
 export function licenseGate(c: HTMLElement, plugin: FinanceLedgerPlugin): boolean {
-	const st = licenseState(plugin.settings.licenseKey);
-	if (st.active) return true;
+	const st = accessState(plugin.settings.licenseKey, plugin.settings.trialStart);
+	if (st.allowed) return true;
 
 	c.empty();
 	c.addClass("lg-locked");
 
 	const box = c.createDiv({ cls: "lg-locked-box" });
-	box.createDiv({ cls: "lg-locked-title", text: t("需要授权码") });
+	box.createDiv({ cls: "lg-locked-title", text: t("试用结束了") });
 	box.createDiv({
 		cls: "lg-locked-desc",
-		text: t("这个插件是一次买断的。在设置里填上授权码就能用，校验在本地做，插件不联网。")
+		text: t("这七天里记的东西一条都没动，还在这份账本里。填上授权码就能接着用，校验在本地做，插件不联网。")
 	});
 	const btn = box.createEl("button", { cls: "lg-locked-btn", text: t("去填授权码") });
 	btn.addEventListener("click", () => openLicenseSettings(plugin));

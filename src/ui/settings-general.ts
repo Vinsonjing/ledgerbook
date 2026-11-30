@@ -8,8 +8,8 @@ import { exportRows, toCSV } from "../csv";
 import { createDefaultData } from "../defaults";
 import { ConfirmModal, CsvPasteModal } from "./modals";
 import { CategoryManagerModal } from "./category-manager";
-import { licenseState, maskEmail } from "../license";
-import type { LicenseState } from "../license";
+import { accessState, licenseState, maskEmail } from "../license";
+import type { AccessState, LicenseState } from "../license";
 
 /**
  * 「常规」这一页的设置项，用一份表描述一次，两个渲染器共用。
@@ -273,7 +273,8 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 	const plugin = tab.plugin;
 	const saved = (plugin.settings.licenseKey || "").trim();
 	const state = licenseState(saved);
-	setting.setDesc(licenseDesc(state, saved));
+	const access = accessState(saved, plugin.settings.trialStart);
+	setting.setDesc(licenseDesc(state, access, saved));
 
 	let input: TextComponent | null = null;
 	setting.addText((text) => {
@@ -316,22 +317,27 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 	}
 }
 
-function licenseDesc(state: LicenseState, raw: string): string {
-	if (!raw) {
-		return state.mode === "preview"
-			? t("还没填。现在是预览模式：暂不校验，全部功能都能用。")
-			: t("还没填。填了才能打开账本。");
-	}
-	if (state.info) {
+function licenseDesc(state: LicenseState, access: AccessState, raw: string): string {
+	if (access.reason === "licensed") {
 		return t("已激活：{e} · 签发 {d} · 大版本 {m}", {
-			e: maskEmail(state.info.e),
-			d: state.info.d,
-			m: String(state.info.m)
+			e: maskEmail(access.info!.e),
+			d: access.info!.d,
+			m: String(access.info!.m)
 		});
 	}
-	return state.mode === "preview"
-		? t("已填写，但还没开始校验（预览模式）。")
-		: t("这个码验不过：可能抄漏了字符，或者不是这个插件的码。");
+	if (access.reason === "preview") {
+		return raw
+			? t("已填写，但还没开始校验（预览模式）。")
+			: t("还没填。现在是预览模式：暂不校验，全部功能都能用。");
+	}
+	if (access.reason === "trial") {
+		return t("试用中：还剩 {n} 天，到期后填码继续用。", { n: String(access.daysLeft) });
+	}
+	// trial-end：码填了但验不过，或者压根没填
+	if (raw && !state.info) {
+		return t("这个码验不过：可能抄漏了字符，或者不是这个插件的码。");
+	}
+	return t("7 天试用已结束。填上授权码就能接着用，账本没有任何改动。");
 }
 
 const TIPS = [
