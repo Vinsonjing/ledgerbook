@@ -25,13 +25,12 @@ const MAKER = {
 	name: "Cieu",
 	brand: "粥记",
 	alias: "CieuDziengx",
-	role: "粥记 · 一个人做的记账工具",
-	tagline: "代码是自己写的，账是自己记的。现在开的这个插件，我每天在用。",
+	role: "粥记 · 一个人的工具箱",
 	works: [
-		{ name: "Ledgerbook", desc: "Obsidian 记账插件 —— 就是你现在打开的这一个" },
-		{ name: "生活大盘", desc: "Obsidian 一屏总览：这个月花了多少、练了几天" }
+		{ name: "Ledgerbook", desc: "Obsidian 记账插件" },
+		{ name: "生活大盘", desc: "Obsidian 一屏总览" }
 	],
-	follow: [{ label: "公众号", value: "今日喝什么粥", desc: "插件更新、记账方法、一些没处放的碎念" }],
+	follow: [{ label: "公众号", value: "今日喝什么粥", desc: "插件更新与记账方法" }],
 	contacts: [
 		{ label: "微信", value: "CieuDziengx", copy: true, url: "" },
 		{ label: "GitHub", value: "Vinsonjing", copy: false, url: "https://github.com/Vinsonjing" },
@@ -256,7 +255,6 @@ export class LedgerSettingTab extends PluginSettingTab {
 		hero.appendChild(el("div", { cls: "lg-maker-mark", text: MAKER.brand.slice(0, 1) }));
 		hero.appendChild(el("div", { cls: "lg-maker-name", text: MAKER.name }));
 		hero.appendChild(el("div", { cls: "lg-maker-role", text: t(MAKER.role) }));
-		hero.appendChild(el("div", { cls: "lg-maker-line", text: t(MAKER.tagline) }));
 		wrap.appendChild(hero);
 
 		const section = (title: string): HTMLElement => {

@@ -8973,14 +8973,6 @@ input.lg-sav-amt {
 	color: var(--text-muted);
 }
 
-.lg-maker-line {
-	max-width: 400px;
-	margin: 10px auto 0;
-	font-size: 12px;
-	line-height: 1.75;
-	color: var(--text-faint);
-}
-
 .lg-maker-sec {
 	margin-top: 26px;
 }
