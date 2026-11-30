@@ -537,4 +537,22 @@ export const EN: Record<string, string> = {
 	"所有记录都会被删除，且无法恢复。确定要继续吗？": "Every entry will be deleted and cannot be recovered. Continue?",
 	"确认清空": "Clear everything",
 	"账本已清空": "Ledger cleared",
+
+	"授权": "License",
+	"授权码": "License key",
+	"一人一码，离线校验 —— 插件不会把码发到任何地方。":
+		"One key per person, verified offline — the key never leaves your device.",
+	"激活": "Activate",
+	"清除授权码": "Remove license key",
+	"先把授权码粘进来": "Paste your license key first",
+	"已激活：{e}": "Activated: {e}",
+	"已保存（预览模式，暂不校验）": "Saved (preview mode, not verified yet)",
+	"这个码验不过，检查一下有没有抄漏": "That key doesn't check out — look for a missing character",
+	"还没填。现在是预览模式：暂不校验，付费模块全部可用。":
+		"Empty. This is preview mode: nothing is verified, all paid modules are open.",
+	"还没填。填了才会打开付费模块。": "Empty. Paid modules open once a key is entered.",
+	"已激活：{e} · 签发 {d} · 大版本 {m}": "Activated: {e} · issued {d} · major v{m}",
+	"已填写，但还没开始校验（预览模式）。": "Filled in, but not verified yet (preview mode).",
+	"这个码验不过：可能抄漏了字符，或者不是这个插件的码。":
+		"This key doesn't check out: a character may be missing, or it isn't a key for this plugin.",
 };

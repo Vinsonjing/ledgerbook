@@ -39,7 +39,8 @@ const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
 	// 默认路径里带中文会让同步/命令行工具很别扭
 	dataPath: "Ledgerbook/Ledger.md",
 	autoBackup: true,
-	uiLang: "auto"
+	uiLang: "auto",
+	licenseKey: ""
 };
 
 const ALL_VIEWS = [

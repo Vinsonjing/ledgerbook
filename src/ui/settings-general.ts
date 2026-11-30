@@ -1,4 +1,5 @@
 import { Notice, Setting } from "obsidian";
+import type { TextComponent } from "obsidian";
 import type { LedgerSettingTab } from "./settings-tab";
 import { t } from "../i18n";
 import { el } from "./dom";
@@ -7,6 +8,8 @@ import { exportRows, toCSV } from "../csv";
 import { createDefaultData } from "../defaults";
 import { ConfirmModal, CsvPasteModal } from "./modals";
 import { CategoryManagerModal } from "./category-manager";
+import { licenseState, maskEmail } from "../license";
+import type { LicenseState } from "../license";
 
 /**
  * 「常规」这一页的设置项，用一份表描述一次，两个渲染器共用。
@@ -254,8 +257,81 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 				const tips = setting.settingEl.createDiv({ cls: "lg-set-tips" });
 				TIPS.forEach((tip) => tips.createDiv({ cls: "lg-set-tip", text: "· " + t(tip) }));
 			}
+		},
+		{ kind: "heading", name: "授权" },
+		{
+			kind: "render",
+			name: "授权码",
+			desc: "一人一码，离线校验 —— 插件不会把码发到任何地方。",
+			render: (setting, tab) => renderLicense(setting, tab)
 		}
 	];
+}
+
+/** 授权那一行：输入框 + 激活 + 清除，状态直接写在描述里，不多弹一层窗 */
+function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
+	const plugin = tab.plugin;
+	const saved = (plugin.settings.licenseKey || "").trim();
+	const state = licenseState(saved);
+	setting.setDesc(licenseDesc(state, saved));
+
+	let input: TextComponent | null = null;
+	setting.addText((text) => {
+		input = text;
+		text.setPlaceholder("LB1.…").setValue(saved);
+		text.inputEl.spellcheck = false;
+		text.inputEl.style.minWidth = "300px";
+	});
+
+	setting.addButton((btn) => {
+		btn.setButtonText(t("激活"))
+			.setCta()
+			.onClick(async () => {
+				const code = (input?.getValue() || "").trim();
+				if (!code) {
+					new Notice(t("先把授权码粘进来"));
+					return;
+				}
+				plugin.settings.licenseKey = code;
+				await plugin.savePluginSettings();
+				const st = licenseState(code);
+				if (st.info) new Notice(t("已激活：{e}", { e: maskEmail(st.info.e) }));
+				else if (st.mode === "preview") new Notice(t("已保存（预览模式，暂不校验）"));
+				else new Notice(t("这个码验不过，检查一下有没有抄漏"));
+				tab.display();
+			});
+	});
+
+	if (saved) {
+		setting.addExtraButton((btn) =>
+			btn
+				.setIcon("trash-2")
+				.setTooltip(t("清除授权码"))
+				.onClick(async () => {
+					plugin.settings.licenseKey = "";
+					await plugin.savePluginSettings();
+					tab.display();
+				})
+		);
+	}
+}
+
+function licenseDesc(state: LicenseState, raw: string): string {
+	if (!raw) {
+		return state.mode === "preview"
+			? t("还没填。现在是预览模式：暂不校验，付费模块全部可用。")
+			: t("还没填。填了才会打开付费模块。");
+	}
+	if (state.info) {
+		return t("已激活：{e} · 签发 {d} · 大版本 {m}", {
+			e: maskEmail(state.info.e),
+			d: state.info.d,
+			m: String(state.info.m)
+		});
+	}
+	return state.mode === "preview"
+		? t("已填写，但还没开始校验（预览模式）。")
+		: t("这个码验不过：可能抄漏了字符，或者不是这个插件的码。");
 }
 
 const TIPS = [
@@ -266,7 +342,7 @@ const TIPS = [
 	"分类是独立对象，改名后所有历史记录自动跟着变（相当于 Notion 的 relation）。",
 	"「大件」摊大件有三种基准：买了就一直用的按天，有打卡记录的按活跃天，一次买多次的按次。",
 	"东西搁置了就去「大件」设置里暂停，并补上那段闲置区间 —— 那段时间不进分母，均价不会被稀释得虚低。",
-	"大件按「活跃天」算均价时，分母来自「训练日志」插件的打卡天数 —— 练得越多越便宜。",
+	"大件按「活跃天」算均价时，分母来自「生活日志」插件的打卡；没装这个插件，就用手动打点。",
 	"想看「这个月花了多少、练了几天」的那种一屏总览，装另一个插件「生活大盘」——账本只记账。",
 	"有记录的分类不能删除，但可以停用，停用后不再出现在记账弹窗里。"
 ];

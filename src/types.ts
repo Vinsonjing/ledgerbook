@@ -649,6 +649,11 @@ export interface PluginSettings {
 	 * 就把人家在用的页签全藏了。
 	 */
 	modules?: Record<string, boolean>;
+	/**
+	 * 授权码（一人一码，离线验签）。
+	 * 存在 data.json 里而不是账本里：这是「这台机器上的授权」，不是账目数据。
+	 */
+	licenseKey?: string;
 }
 
 /** 「明细」视图的筛选条件，存在内存里，切页签回来还在 */
