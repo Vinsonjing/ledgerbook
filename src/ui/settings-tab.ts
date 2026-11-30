@@ -1,5 +1,5 @@
-import { App, Notice, PluginSettingTab, Setting, SettingPage, TFile, normalizePath, setIcon } from "obsidian";
-import type { SettingControl, SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting, TFile, normalizePath, setIcon } from "obsidian";
+import type { SettingDefinitionItem } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { EntryInput } from "../store";
 import type { ActivityKind, Kind } from "../types";
@@ -16,28 +16,6 @@ import { MigrateCategoryModal } from "./migrate-modal";
 import { openIconPicker } from "./icon-picker";
 import { QR_ALIPAY, QR_WECHAT } from "./maker-assets";
 import { generalSpec, renderGeneral } from "./settings-general";
-import type { CtrlSpec } from "./settings-general";
-
-/** 表里的控件描述 → Obsidian 的声明式控件 */
-function mapControl(c: CtrlSpec): SettingControl {
-	switch (c.type) {
-		case "toggle":
-			return { type: "toggle", key: c.key };
-		case "dropdown":
-			return {
-				type: "dropdown",
-				key: c.key,
-				defaultValue: c.defaultValue,
-				options: Object.fromEntries(Object.entries(c.options).map(([k, v]) => [k, t(v)]))
-			};
-		case "number":
-			return { type: "number", key: c.key, placeholder: c.placeholder, min: c.min, max: c.max, step: c.step };
-		case "folder":
-			return { type: "folder", key: c.key, placeholder: c.placeholder };
-		default:
-			return { type: "text", key: c.key, placeholder: c.placeholder, validate: c.validate };
-	}
-}
 
 /**
  * 作者页上所有对外身份信息集中在这里 —— 换名字、换账号、换码都不用翻界面代码。
@@ -116,7 +94,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		});
 
 		// 常规页的每一项都写在 settings-general.ts 的同一张表里，
-		// 1.13+ 用它生成声明式定义，1.13 以下用同一个 renderGeneral 画成行
+		// 这张表同时供 1.13 的声明式回退口和这里的 classic 渲染使用
 		renderGeneral(this, body);
 	}
 
@@ -378,65 +356,16 @@ export class LedgerSettingTab extends PluginSettingTab {
 	/**
 	 * 声明式设置（Obsidian 1.13+）。
 	 *
-	 * 1.13 起 Obsidian 会先问这里，拿到非空数组就直接按定义渲染、并跳过 display()；
-	 * 1.13 以下根本不会调这个方法，照旧走 display()。所以两条路并存：
-	 * 老用户一个都不用升级，新用户拿到的是能被全局设置搜索索引到的版本。
+	 * 这里故意返回空数组 —— 不是没做，是做了之后发现这条路和本插件的设置页冲突：
+	 * 1.13 只把 page 渲染成「一行一页、点进去看」的导航列表，插件自己的三个 tab
+	 * 就会被替换成三行，打开设置要先点一次才看到内容，页面还被压成一列窄条。
 	 *
-	 * 定义都来自 settings-general.ts 那张表，不是第二份实现 —— 文档里警告的
-	 * 「两份实现必然走样」在这里不成立。
+	 * 空数组是官方留的回退口：定义为空时 Obsidian 照旧调 display()，
+	 * 也就是下面那套 tab 界面，宽度和 layout 都由插件自己说了算。
+	 * 设置项本来就没有多到需要全局搜索索引的程度，换来的是少一次点击。
 	 */
 	getSettingDefinitions(): SettingDefinitionItem[] {
-		return [
-			{ type: "page", name: t("常规"), items: this.generalDefinitions() },
-			{ type: "page", name: t("模块"), page: () => this.page(t("模块"), (c) => this.renderModules(c)) },
-			{ type: "page", name: t("关于"), page: () => this.page(t("关于"), (c) => this.renderAbout(c)) }
-		];
-	}
-
-	/** 把「常规」那张表翻成 SettingDefinitionItem：连续的项归到上一个 heading 下面 */
-	private generalDefinitions(): SettingDefinitionItem[] {
-		const out: SettingDefinitionItem[] = [];
-		let group: SettingDefinitionGroup | null = null;
-
-		for (const item of generalSpec(this)) {
-			if (item.kind === "heading") {
-				group = { type: "group", heading: t(item.name), items: [] };
-				out.push(group);
-				continue;
-			}
-			const target: SettingDefinition[] = group?.items
-				? (group.items as SettingDefinition[])
-				: (out as unknown as SettingDefinition[]);
-			if (item.kind === "control") {
-				target.push({ name: t(item.name), desc: item.desc ? t(item.desc) : undefined, control: mapControl(item.control) });
-			} else if (item.kind === "render") {
-				target.push({
-					name: item.name ? t(item.name) : "",
-					desc: item.desc ? t(item.desc) : undefined,
-					render: (setting) => item.render(setting, this)
-				});
-			} else {
-				target.push({
-					name: t(item.name),
-					desc: item.desc ? t(item.desc) : undefined,
-					action: () => void item.action(this)
-				});
-			}
-		}
-		return out;
-	}
-
-	/** 模块 / 关于 / 作者这三页本来就是手写 DOM，用 SettingPage 原样接管 */
-	private page(title: string, draw: (container: HTMLElement) => void): SettingPage {
-		const Base = SettingPage as unknown as new () => SettingPage;
-		return new (class extends Base {
-			title = title;
-			display(): void {
-				clear(this.containerEl);
-				this.containerEl.addClass("lg-settings");
-				draw(this.containerEl);
-			}
-		})();
+		return [];
 	}
 
 	getControlValue(key: string): unknown {

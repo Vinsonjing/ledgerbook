@@ -1807,16 +1807,17 @@ input.lg-input.is-error {
 
 /* ---------- 设置页 ---------- */
 
-/* 观察窗宽度：设置项一行铺满 1180px 会读不过来，卡片和开关离太远也难对应 */
+/* 宽度交给 Obsidian 自己的设置区留白决定，插件不再额外收窄：
+   设置窗口开大就该铺开，收窄只会在右边留一大片空白 */
 .lg-settings {
-	max-width: 860px;
-	padding: 6px 12px 40px;
+	max-width: 100%;
+	padding: 6px 0 40px;
 }
 
 @media (max-width: 520px) {
 	/* 手机上把横向留白收掉，不然开关被挤到屏幕外 */
 	.lg-settings {
-		padding: 4px 6px 32px;
+		padding: 4px 0 32px;
 	}
 }
 
