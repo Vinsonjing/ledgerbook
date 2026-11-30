@@ -72,7 +72,7 @@ const MAP_LABEL: Record<string, string> = {
 export class LedgerSettingTab extends PluginSettingTab {
 	private timer: number | null = null;
 	/** 当前在哪个 tab 上：常规 / 模块 / 关于。切 tab 就整页重画，逻辑简单不易错 */
-	private activeTab: "general" | "modules" | "about" | "maker" = "general";
+	private activeTab: "general" | "modules" | "about" = "general";
 
 	constructor(app: App, public readonly plugin: FinanceLedgerPlugin) {
 		super(app, plugin);
@@ -107,10 +107,6 @@ export class LedgerSettingTab extends PluginSettingTab {
 			this.renderAbout(body);
 			return;
 		}
-		if (this.activeTab === "maker") {
-			this.renderMaker(body);
-			return;
-		}
 
 		// 设置页不放插件名当大标题：Obsidian 的指南要求分区用 setHeading()，
 		// 顶级标题只在有多个分区时才加，而且别写插件名
@@ -132,15 +128,14 @@ export class LedgerSettingTab extends PluginSettingTab {
 	}
 
 
-	/** 顶上三个胶囊 tab。只重画 body，不重开设置页 */
+	/** 顶上三个胶囊 tab：常规 / 模块 / 关于。只重画 body，不重开设置页 */
 	private renderTabs(containerEl: HTMLElement): void {
 		const bar = el("div", { cls: "lg-set-tabs" });
 		(
 			[
 				["general", "常规", "sliders-horizontal"],
 				["modules", "模块", "layout-grid"],
-				["about", "关于", "info"],
-				["maker", "作者", "user-round"]
+				["about", "关于", "info"]
 			] as const
 		).forEach(([key, label, icon]) => {
 			const btn = el("button", {
@@ -263,6 +258,10 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 			body.appendChild(box);
 		}
+
+		// 插件说完了，接着是这个插件背后的人 —— 合成一页，不必再多一个 tab
+		body.appendChild(el("div", { cls: "lg-set-sep" }));
+		this.renderMaker(body);
 	}
 
 	/**
@@ -390,8 +389,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		return [
 			{ type: "page", name: t("常规"), items: this.generalDefinitions() },
 			{ type: "page", name: t("模块"), page: () => this.page(t("模块"), (c) => this.renderModules(c)) },
-			{ type: "page", name: t("关于"), page: () => this.page(t("关于"), (c) => this.renderAbout(c)) },
-			{ type: "page", name: t("作者"), page: () => this.page(t("作者"), (c) => this.renderMaker(c)) }
+			{ type: "page", name: t("关于"), page: () => this.page(t("关于"), (c) => this.renderAbout(c)) }
 		];
 	}
 
