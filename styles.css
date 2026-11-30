@@ -9006,6 +9006,23 @@ input.lg-sav-amt {
 	color: var(--text-faint);
 }
 
+/* 关注我：上面一行名字，下面一行平台，用圆点隔着 —— 只报「在哪能找到我」 */
+.lg-maker-follow {
+	margin-top: 10px;
+}
+
+.lg-maker-follow-name {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+
+.lg-maker-follow-ch {
+	margin-top: 3px;
+	font-size: 12.5px;
+	color: var(--text-faint);
+}
+
 .lg-maker-list {
 	margin-top: 12px;
 	border: 1px solid var(--background-modifier-border);

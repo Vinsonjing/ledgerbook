@@ -30,7 +30,7 @@ const MAKER = {
 		{ name: "Ledgerbook", desc: "Obsidian 记账插件" },
 		{ name: "生活大盘", desc: "Obsidian 一屏总览" }
 	],
-	follow: [{ label: "公众号", value: "今日喝什么粥", desc: "插件更新与记账方法" }],
+	follow: [{ name: "今日喝什么粥", channels: ["公众号", "小红书", "B站"] }],
 	contacts: [
 		{ label: "微信", value: "CieuDziengx", copy: true, url: "" },
 		{ label: "GitHub", value: "Vinsonjing", copy: false, url: "https://github.com/Vinsonjing" },
@@ -275,12 +275,14 @@ export class LedgerSettingTab extends PluginSettingTab {
 			works.appendChild(row);
 		}
 
-		// 关注我：公众号
+		// 关注我：一个名字 + 一串平台，不写「这个号发什么」那种自夸
 		const follow = section("关注我");
 		for (const f of MAKER.follow) {
-			const row = el("div", { cls: "lg-maker-work" });
-			row.appendChild(el("span", { cls: "lg-maker-work-name", text: f.value }));
-			row.appendChild(el("span", { cls: "lg-maker-work-desc", text: t(f.desc) }));
+			const row = el("div", { cls: "lg-maker-follow" });
+			row.appendChild(el("div", { cls: "lg-maker-follow-name", text: f.name }));
+			row.appendChild(
+				el("div", { cls: "lg-maker-follow-ch", text: f.channels.map((c) => t(c)).join(" · ") })
+			);
 			follow.appendChild(row);
 		}
 
