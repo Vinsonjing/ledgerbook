@@ -260,7 +260,7 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 		input = text;
 		text.setPlaceholder("LB1.…").setValue(saved);
 		text.inputEl.spellcheck = false;
-		text.inputEl.style.minWidth = "300px";
+		text.inputEl.addClass("lg-license-input");
 	});
 
 	setting.addButton((btn) => {

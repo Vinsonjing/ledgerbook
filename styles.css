@@ -9139,3 +9139,7 @@ input.lg-sav-amt {
 .lg-locked-btn:hover {
 	background: var(--interactive-accent-hover);
 }
+/* 授权码输入框：比别的输入框长一点，一串码 paste 进来能看全 */
+.lg-license-input {
+	min-width: 300px;
+}
