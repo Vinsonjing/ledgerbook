@@ -34,6 +34,7 @@ import { TrainView } from "./ui/train-view";
 import { setExternalWorkouts } from "./workout-bridge";
 import { setUiLang, t } from "./i18n";
 import { YearView } from "./ui/year-view";
+import { MODULE_BY_ID, VIEW_MODULE, moduleOn } from "./modules";
 
 const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
 	// 默认放一个中性的英文路径：社区版的用户多半不是中文用户，
@@ -95,14 +96,14 @@ export default class FinanceLedgerPlugin extends Plugin {
 		this.addRibbonIcon(PLUGIN_ICON, t("财务账本"), () => void this.activateView(VIEW_TYPE_MONTH));
 
 		this.addCommand({ id: "open-ledger", name: t("打开财务账本"), callback: () => void this.activateView(VIEW_TYPE_MONTH) });
-		this.addCommand({ id: "open-year", name: t("打开年度汇总"), callback: () => void this.activateView(VIEW_TYPE_YEAR) });
-		this.addCommand({ id: "open-list", name: t("打开明细（筛选 / 批量修改）"), callback: () => void this.activateView(VIEW_TYPE_LIST) });
-		this.addCommand({ id: "open-service", name: t("打开大件（服役中的耐用品）"), callback: () => void this.activateView(VIEW_TYPE_SERVICE) });
-		this.addCommand({ id: "open-saving", name: t("打开储蓄（每月抄一次余额）"), callback: () => void this.activateView(VIEW_TYPE_SAVING) });
-		this.addCommand({ id: "open-goods", name: t("打开物品（比单价）"), callback: () => void this.activateView(VIEW_TYPE_GOODS) });
-		this.addCommand({ id: "open-trip", name: t("打开出差报销单（总览）"), callback: () => void this.activateView(VIEW_TYPE_TRIP) });
-		this.addCommand({ id: "add-trip", name: t("新建出差报销单"), callback: () => this.openTrip() });
-		this.addCommand({ id: "add-goods", name: t("记一件物品（容量 + 价格）"), callback: () => this.openGoods() });
+		this.addCommand({ id: "open-year", name: t("打开年度汇总"), callback: this.whenOn("year", () => this.activateView(VIEW_TYPE_YEAR)) });
+		this.addCommand({ id: "open-list", name: t("打开明细（筛选 / 批量修改）"), callback: this.whenOn("list", () => this.activateView(VIEW_TYPE_LIST)) });
+		this.addCommand({ id: "open-service", name: t("打开大件（服役中的耐用品）"), callback: this.whenOn("service", () => this.activateView(VIEW_TYPE_SERVICE)) });
+		this.addCommand({ id: "open-saving", name: t("打开储蓄（每月抄一次余额）"), callback: this.whenOn("saving", () => this.activateView(VIEW_TYPE_SAVING)) });
+		this.addCommand({ id: "open-goods", name: t("打开物品（比单价）"), callback: this.whenOn("goods", () => this.activateView(VIEW_TYPE_GOODS)) });
+		this.addCommand({ id: "open-trip", name: t("打开出差报销单（总览）"), callback: this.whenOn("trip", () => this.activateView(VIEW_TYPE_TRIP)) });
+		this.addCommand({ id: "add-trip", name: t("新建出差报销单"), callback: this.whenOn("trip", () => this.openTrip()) });
+		this.addCommand({ id: "add-goods", name: t("记一件物品（容量 + 价格）"), callback: this.whenOn("goods", () => this.openGoods()) });
 		this.addCommand({ id: "add-entry", name: t("记一笔"), callback: () => this.openEntry({}) });
 		this.addCommand({ id: "add-income", name: t("记一笔收入"), callback: () => this.openEntry({ kind: "income" }) });
 		this.addCommand({ id: "search-ledger", name: t("搜索账目"), callback: () => this.openSearch() });
@@ -250,6 +251,12 @@ export default class FinanceLedgerPlugin extends Plugin {
 	}
 
 	async activateView(type: string): Promise<void> {
+		// 模块关掉了就别把人送进一个空壳：说一声去哪儿打开，比直接开一页空白强
+		const mod = VIEW_MODULE[type];
+		if (mod && !this.moduleOn(mod)) {
+			this.noticeModuleOff(mod);
+			return;
+		}
 		const workspace = this.app.workspace;
 		// 已经开着账本相关视图的话，直接在那个 leaf 上切换，不重复开 tab
 		const existing = ALL_VIEWS.flatMap((t) => workspace.getLeavesOfType(t));
@@ -365,6 +372,50 @@ export default class FinanceLedgerPlugin extends Plugin {
 				? monthLabel(entry.month)
 				: `${monthLabel(entry.month)}${Number(entry.date.slice(8, 10))}日`;
 		new Notice(`已定位：${when} · ${entry.note || cat?.name || "记录"} ${fmtMoney(entry.amount, currency, decimal)}`);
+	}
+
+	/* ---------------- 模块开关 ---------------- */
+
+	/** 这个模块开着没（没设置过就走 modules.ts 的默认值） */
+	moduleOn(id: string): boolean {
+		return moduleOn(this.settings.modules, id);
+	}
+
+	/**
+	 * 命令面板里的守卫：模块关着就提示一句，而不是让人点了没反应。
+	 * 命令本身不能撤销注册（Obsidian 没有这个 API），所以在回调里拦。
+	 */
+	private whenOn(id: string, run: () => void | Promise<void>): () => void {
+		return () => {
+			if (!this.moduleOn(id)) {
+				this.noticeModuleOff(id);
+				return;
+			}
+			void run();
+		};
+	}
+
+	private noticeModuleOff(id: string): void {
+		const name = MODULE_BY_ID.get(id)?.label ?? id;
+		new Notice(t("「{name}」在设置里关掉了。设置 → Ledgerbook → 模块，打开就能用。", { name }), 6000);
+	}
+
+	/**
+	 * 改一个模块的开关。
+	 *
+	 * 关掉的时候顺手把它的标签页合上 —— 不然页面还开着，用户以为设置没生效。
+	 * 数据一律不动：关模块只是不展示，不是删。
+	 */
+	async setModule(id: string, on: boolean): Promise<void> {
+		const def = MODULE_BY_ID.get(id);
+		if (!def || def.locked) return;
+		this.settings.modules = { ...(this.settings.modules || {}), [id]: on };
+		await this.savePluginSettings();
+		if (!on && def.views?.length) {
+			for (const type of def.views) {
+				for (const leaf of this.app.workspace.getLeavesOfType(type)) leaf.detach();
+			}
+		}
 	}
 
 }

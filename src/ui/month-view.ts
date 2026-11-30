@@ -145,15 +145,18 @@ export class MonthView extends ItemView {
 				onToday: () => this.goto(todayISO().slice(0, 7)),
 				onAdd: () => this.plugin.openEntry({ date: this.defaultAddDate(key) }),
 				onSearch: () => this.plugin.openSearch(),
-				extra: [budgetBtn]
+				// 预算模块关掉时，按钮也不留 —— 不然点进去是一张空表
+				extra: this.plugin.moduleOn("budget") ? [budgetBtn] : []
 			})
 		);
 
 		c.appendChild(this.buildTopCards(year));
 
-		const pool = buildPoolBanner(budgetPool(data, year), data.settings.currency, data.settings.decimal, () =>
-			new BudgetTableModal(this.app, this.plugin, year).open()
-		);
+		const pool = this.plugin.moduleOn("budget")
+			? buildPoolBanner(budgetPool(data, year), data.settings.currency, data.settings.decimal, () =>
+					new BudgetTableModal(this.app, this.plugin, year).open()
+				)
+			: null;
 		if (pool) c.appendChild(pool);
 
 		const body = el("div", { cls: "lg-body" });
@@ -167,7 +170,10 @@ export class MonthView extends ItemView {
 	private buildTopCards(year: number): HTMLElement {
 		const wrap = el("div", { cls: "lg-topcards" });
 		wrap.appendChild(this.buildGoalCard(year));
-		wrap.appendChild(this.buildWuCard());
+		// 「大件」是能关的模块：关掉就少一张卡，栅格跟着从四列变三列，不留空位
+		const withService = this.plugin.moduleOn("service");
+		if (withService) wrap.appendChild(this.buildWuCard());
+		else wrap.addClass("is-three");
 		wrap.appendChild(this.buildFlagCard("bad"));
 		wrap.appendChild(this.buildFlagCard("lucky"));
 		return wrap;
@@ -997,8 +1003,8 @@ export class MonthView extends ItemView {
 		const dec = data.settings.decimal;
 		const side = el("aside", { cls: "lg-side" });
 
-		/* 订阅放最上面：它管的是「别忘了续费」，比看账更急 */
-		side.appendChild(this.buildRecurBoard());
+		/* 订阅放最上面：它管的是「别忘了续费」，比看账更急。关掉这个模块就整块不画 */
+		if (this.plugin.moduleOn("recur")) side.appendChild(this.buildRecurBoard());
 
 		/* 概览 */
 		const card = el("div", { cls: "lg-card" });
@@ -1044,6 +1050,8 @@ export class MonthView extends ItemView {
 
 		/* 预算 */
 		const budgetBox = el("div", { cls: "lg-budget" });
+		// 预算模块关掉：整块不画。数据照旧算，「结余」那一行不受影响 —— 关的是展示，不是口径
+		if (!this.plugin.moduleOn("budget")) budgetBox.addClass("lg-mod-off");
 		const budget = agg.budget;
 		// 月初就说了「这个月不用管预算」：不画进度条，也不提示超支，只留个入口能改回来
 		const budgetSkipped = this.plugin.store.data.budgetSkip?.[agg.key] === true;

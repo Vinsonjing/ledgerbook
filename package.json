@@ -1,12 +1,16 @@
 {
   "name": "ledgerbook",
-  "version": "2.0.4",
+  "version": "2.1.0",
   "description": "Markdown-native personal ledger for Obsidian: calendar expenses, monthly income, budgets, subscriptions, prepaid cards and cost-per-use.",
   "main": "main.js",
   "scripts": {
     "dev": "node build.mjs",
     "build": "node build.mjs production",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bench": "node scripts/bench-data.mjs 10000",
+    "i18n:gaps": "node scripts/i18n-gaps.mjs"
   },
   "keywords": [
     "obsidian",
@@ -20,6 +24,7 @@
   "devDependencies": {
     "esbuild": "^0.28.2",
     "obsidian": "^1.11.4",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
   }
 }

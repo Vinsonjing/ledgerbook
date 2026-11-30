@@ -307,6 +307,14 @@ export class LedgerStore {
 	private degraded = false;
 	/** 我们自己最后写进磁盘的原文，用来分辨「盘上的变化是不是别人改的」 */
 	private lastWritten: string | null = null;
+	/**
+	 * 上次写完时磁盘上的 (大小, mtime)。
+	 *
+	 * 用途只有一个：判断「盘上有没有别人动过」。以前是每次保存都把整个文件读回来比字符串，
+	 * 一万条账本（约 1.8MB）就是每敲一次字多读 1.8MB。先比大小和 mtime，对不上才去读全文，
+	 * 省掉的是最贵的那一步 I/O。
+	 */
+	private lastStat: { size: number; mtime: number } | null = null;
 
 	constructor(private app: App, private plugin: FinanceLedgerPlugin) {
 		this.data = createDefaultData();
@@ -341,6 +349,7 @@ export class LedgerStore {
 			const migrated = this.migrate(parsed);
 			this.data = migrated;
 			this.lastWritten = raw;
+			this.lastStat = await this.statPath();
 			if ((parsed.version || 0) !== DATA_VERSION) {
 				await this.backup("升级前");
 				await this.writeNow();
@@ -790,11 +799,17 @@ export class LedgerStore {
 		}
 		// 盘上的内容如果既不是我们上次写的、也不是这次要写的 → 有别的程序（同步盘、另一个窗口）动过它。
 		// 这种情况宁可停下来让人看一眼，也不要两边互相覆盖。
-		const onDisk = await this.readRaw();
-		if (onDisk != null && this.lastWritten != null && onDisk !== this.lastWritten) {
-			console.error("[ledgerbook] 磁盘内容被外部修改，取消这次写入");
-			new Notice("账本文件被其他程序改过了（可能是同步盘或另一个窗口）。为免覆盖，这次没有保存。重开一下这个库再记。", 12000);
-			return;
+		//
+		// 判断分两步：先比 (大小, mtime) —— 便宜；对不上才把全文读回来比 —— 贵但极少发生。
+		// 一万条账本 1.8MB，写完一次就整份读回一次的话，光是这份 I/O 就比序列化本身贵几十倍。
+		const st = await this.statPath();
+		if (st && this.lastStat && (st.size !== this.lastStat.size || st.mtime !== this.lastStat.mtime)) {
+			const onDisk = await this.readRaw();
+			if (onDisk != null && this.lastWritten != null && onDisk !== this.lastWritten) {
+				console.error("[ledgerbook] 磁盘内容被外部修改，取消这次写入");
+				new Notice("账本文件被其他程序改过了（可能是同步盘或另一个窗口）。为免覆盖，这次没有保存。重开一下这个库再记。", 12000);
+				return;
+			}
 		}
 		// 最后一道保险：不许用「0 条记录」覆盖一个本来有记录的文件
 		if (!this.data.entries.length) {
@@ -806,6 +821,9 @@ export class LedgerStore {
 			}
 		}
 		const content = this.serialize();
+		// 内容一模一样就别写：一次多余的写入 = 同步盘传 1.8MB + 编辑器整篇重排 + 一次 diff 噪音
+		// （典型场景：只点开了弹窗按取消、或者改了又改回原值）
+		if (content === this.lastWritten) return;
 		this.writing = true;
 		try {
 			const adapter = this.app.vault.adapter;
@@ -820,6 +838,8 @@ export class LedgerStore {
 				await this.app.vault.create(this.path, content);
 			}
 			this.lastWritten = content;
+			// 记下自己写完后的指纹，下次保存才有得比
+			this.lastStat = (await this.statPath()) ?? this.lastStat;
 		} catch (err) {
 			console.error("[ledgerbook] 写入失败", err);
 			new Notice("账本保存失败，请检查数据文件路径");
@@ -860,9 +880,21 @@ export class LedgerStore {
 		}
 	}
 
+	/**
+	 * 只问文件的大小和修改时间，不读内容。
+	 * 拿来判断「盘上是不是被别人动过」—— 比读全文便宜三个数量级。
+	 */
+	private async statPath(): Promise<{ size: number; mtime: number } | null> {
+		try {
+			const st = await this.app.vault.adapter?.stat(this.path);
+			return st ? { size: st.size, mtime: st.mtime } : null;
+		} catch {
+			return null;
+		}
+	}
+
 	/** 直接问磁盘，不依赖 vault 索引（启动初期索引可能还没建好）。三条路都走一遍，再重试一次 */
-	private async readRaw(): Promise<string | null> {
-		const attempt = async (): Promise<string | null> => {
+	private async readRaw(): Promise<string | null> {		const attempt = async (): Promise<string | null> => {
 			try {
 				const adapter = this.app.vault.adapter;
 				if (adapter && (await adapter.exists(this.path))) return await adapter.read(this.path);

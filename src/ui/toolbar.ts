@@ -1,6 +1,7 @@
 import type { WorkspaceLeaf } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import { VIEW_TYPE_GOODS, VIEW_TYPE_LIST, VIEW_TYPE_MONTH, VIEW_TYPE_SAVING, VIEW_TYPE_SERVICE, VIEW_TYPE_STATS, VIEW_TYPE_TRIP, VIEW_TYPE_YEAR } from "../constants";
+import { TAB_MODULE } from "../modules";
 import { el, iconBtn } from "./dom";
 
 export type TabKey = "month" | "year" | "stats" | "saving" | "goods" | "trip" | "list" | "service";
@@ -60,7 +61,8 @@ export function buildToolbar(plugin: FinanceLedgerPlugin, leaf: WorkspaceLeaf, a
 	bar.appendChild(nav);
 
 	const tabs = el("div", { cls: "lg-tabs" });
-	TABS.forEach((t) => {
+	// 只画开着的模块的页签：设置里关掉「物品」，这里就不该还留着那一格
+	TABS.filter((tab) => plugin.moduleOn(TAB_MODULE[tab.key] || "month")).forEach((t) => {
 		const btn = el("button", {
 			cls: "lg-tab" + (t.key === active ? " is-active" : ""),
 			attr: { type: "button", title: t.title },

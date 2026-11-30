@@ -24,7 +24,8 @@ export function saneDate(raw: string): string | null {
 	const m = Number(text.slice(5, 7));
 	const d = Number(text.slice(8, 10));
 	if (y < 1900 || y > 2100 || m < 1 || m > 12) return null;
-	if (d < 1 || d > daysInMonth(y, m)) return null;
+	// daysInMonth 的月份是 0 基，这里拿到的是 1 基 —— 少减这一下，4/31、6/31 这种日子会被放进来
+	if (d < 1 || d > daysInMonth(y, m - 1)) return null;
 	return text;
 }
 

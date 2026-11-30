@@ -1807,10 +1807,123 @@
 
 /* ---------- 设置页 ---------- */
 
+/* 观察窗宽度：设置项一行铺满 1180px 会读不过来，卡片和开关离太远也难对应 */
+.lg-settings {
+	max-width: 860px;
+	padding: 6px 12px 40px;
+}
+
+@media (max-width: 520px) {
+	/* 手机上把横向留白收掉，不然开关被挤到屏幕外 */
+	.lg-settings {
+		padding: 4px 6px 32px;
+	}
+}
+
 .lg-settings h3 {
 	margin-top: 26px;
 	font-size: 14px;
 }
+
+/* 顶上三个胶囊 tab：常规 / 模块 / 关于。
+   一条灰底轨道上滑一个实心块 —— 比三个带下划线的标题更像「开关」而不是「目录」 */
+.lg-set-tabs {
+	display: flex;
+	gap: 2px;
+	width: fit-content;
+	max-width: 100%;
+	margin: 0 0 18px;
+	padding: 3px;
+	overflow-x: auto;
+	border-radius: 10px;
+	background: var(--background-modifier-hover);
+	scrollbar-width: none;
+}
+
+.lg-set-tab {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 0 0 auto;
+	padding: 5px 14px;
+	border: none;
+	border-radius: 7px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+	font-size: 13px;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.lg-set-tab:hover {
+	background: var(--background-modifier-active-hover);
+	color: var(--text-normal);
+}
+
+.lg-set-tab.is-active {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.lg-set-tab-ico {
+	display: flex;
+	align-items: center;
+}
+
+.lg-set-tab-ico svg {
+	width: 14px;
+	height: 14px;
+}
+
+/* 模块开关：一张卡一行，右边一个开关，和系统设置一个手感 */
+.lg-mod-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 20px;
+}
+
+.lg-mod-card {
+	padding: 2px 14px;
+	border: 1px solid var(--lg-border);
+	border-radius: 10px;
+	background: var(--background-primary);
+}
+
+.lg-mod-card .setting-item {
+	padding: 12px 0;
+	border: none;
+}
+
+.lg-mod-card .setting-item-name {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.lg-mod-badge {
+	padding: 1px 6px;
+	border-radius: 5px;
+	background: var(--background-modifier-hover);
+	color: var(--text-faint);
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.3px;
+}
+
+.lg-mod-badge.is-paid {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.lg-mod-badge.is-core {
+	background: transparent;
+	border: 1px solid var(--lg-border);
+	color: var(--text-faint);
+}
+
 
 .lg-set-block {
 	margin-bottom: 12px;
@@ -3188,6 +3301,17 @@ body.is-mobile .lg-container .view-header {
 	padding: 10px 12px 0;
 	flex-shrink: 0;
 }
+
+/* 关了「大件」模块就只剩三张卡，别让第四列留个空洞 */
+.lg-topcards.is-three {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 模块关掉后保留在 DOM 里但不可见的块（比如预算条）：这样统计口径不用跟着改 */
+.lg-mod-off {
+	display: none;
+}
+
 
 .lg-goal-card,
 .lg-wu-card {
@@ -8649,3 +8773,162 @@ body.lg-dragging-chip * {
 
 /* 可点击的图表列 */
 .lg-chart-col.is-clickable { cursor: pointer; }
+
+/* ============ 窄屏（手机 / 半屏分栏） ============ */
+
+/*
+ * 这一段整段放在文件最后，靠「同权重、后出现者赢」去覆盖前面按桌面写的规则，
+ * 所以这里**不需要 !important** —— 这也是之前 25 处 !important 一直降不下来的原因：
+ * 大家习惯在文件中间随手加一句就靠 !important 压，谁也不敢删。
+ *
+ * 断点定在 560：再窄就放不下七个日历格和七个页签。Obsidian 手机端视口一般 360~430。
+ */
+
+@media (max-width: 560px) {
+	/* 工具栏：标题一行、页签一行、动作一行，页签可以横向滑，别撑破屏幕 */
+	.lg-toolbar {
+		gap: 8px;
+		padding: 8px 10px;
+	}
+
+	.lg-nav {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.lg-title {
+		min-width: 0;
+		font-size: 14px;
+		text-align: left;
+	}
+
+	.lg-tabs {
+		order: 2;
+		width: 100%;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.lg-tabs::-webkit-scrollbar {
+		display: none;
+	}
+
+	.lg-tab {
+		padding: 4px 10px;
+	}
+
+	.lg-actions {
+		order: 1;
+	}
+
+	/* 主体：日历与右栏已经纵向堆叠（860 断点），这里只收紧留白 */
+	.lg-main {
+		padding: 8px 8px 12px;
+	}
+
+	.lg-week-head,
+	.lg-grid {
+		gap: 3px;
+	}
+
+	.lg-grid {
+		grid-auto-rows: minmax(76px, auto);
+	}
+
+	.lg-cell {
+		padding: 3px;
+	}
+
+	.lg-cell-items {
+		font-size: 10px;
+	}
+
+	.lg-daynum {
+		font-size: 11px;
+	}
+
+	/* 顶部四张卡片：一行一张，别挤成两条竖线 */
+	.lg-topcards,
+	.lg-topcards.is-three {
+		grid-template-columns: minmax(0, 1fr);
+		padding: 8px 8px 0;
+	}
+
+	/* 弹窗：手机上铺满，别留一圈 24px 的白边 */
+	.lg-modal {
+		width: 100%;
+		max-width: 100%;
+		max-height: 92vh;
+		border-radius: 12px 12px 0 0;
+	}
+
+	/* 设置页：模块卡片的开关贴右，说明文字能换行 */
+	.lg-mod-card {
+		padding: 2px 10px;
+	}
+
+	.lg-mod-card .setting-item {
+		gap: 10px;
+	}
+
+	.lg-set-tabs {
+		width: 100%;
+	}
+}
+
+/* 明细表：手机上六列排不下，改成「金额一行、名称一行、日期分类一行」的小卡片 */
+@media (max-width: 560px) {
+	.lg-lhead {
+		/* 表头和列对不上就别留着误导人；排序入口在筛选栏里还有一份 */
+		display: none;
+	}
+
+	.lg-lrow {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		height: auto;
+		padding: 8px 10px;
+		column-gap: 8px;
+		row-gap: 3px;
+	}
+
+	.lg-lcheck {
+		order: 0;
+		flex: 0 0 auto;
+	}
+
+	.lg-lamt {
+		order: 1;
+		margin-left: auto;
+		font-size: 14px;
+	}
+
+	.lg-lrow-edit {
+		order: 2;
+	}
+
+	.lg-lnote {
+		order: 3;
+		flex: 1 1 100%;
+		min-width: 0;
+		font-size: 13px;
+	}
+
+	.lg-ldate {
+		order: 4;
+		font-size: 11px;
+		color: var(--text-muted);
+	}
+
+	.lg-lcat {
+		order: 5;
+		font-size: 11px;
+		color: var(--text-muted);
+	}
+
+	.lg-lnote-memo,
+	.lg-lnote-custom {
+		font-size: 11px;
+	}
+}

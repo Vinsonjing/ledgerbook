@@ -1,7 +1,9 @@
-import { App, Notice, PluginSettingTab, Setting, TFile, normalizePath } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting, TFile, normalizePath, setIcon } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { EntryInput } from "../store";
 import type { ActivityKind, Kind } from "../types";
+import { MODULES } from "../modules";
+import type { ModuleDef, ModuleGroup } from "../modules";
 import { exportRows, previewImport, toCSV } from "../csv";
 import { ACTIVITY_KIND_LABEL, createDefaultData } from "../defaults";
 import { fileStamp, fmtMoney, todayISO } from "../utils";
@@ -23,6 +25,8 @@ const MAP_LABEL: Record<string, string> = {
 
 export class LedgerSettingTab extends PluginSettingTab {
 	private timer: number | null = null;
+	/** 当前在哪个 tab 上：常规 / 模块 / 关于。切 tab 就整页重画，逻辑简单不易错 */
+	private activeTab: "general" | "modules" | "about" = "general";
 
 	constructor(app: App, private plugin: FinanceLedgerPlugin) {
 		super(app, plugin);
@@ -46,22 +50,34 @@ export class LedgerSettingTab extends PluginSettingTab {
 		clear(containerEl);
 		containerEl.addClass("lg-settings");
 
+		this.renderTabs(containerEl);
+		const body = containerEl.createDiv({ cls: "lg-set-body" });
+
+		if (this.activeTab === "modules") {
+			this.renderModules(body);
+			return;
+		}
+		if (this.activeTab === "about") {
+			this.renderAbout(body);
+			return;
+		}
+
 		// 设置页不放插件名当大标题：Obsidian 的指南要求分区用 setHeading()，
 		// 顶级标题只在有多个分区时才加，而且别写插件名
-		containerEl.createEl("p", {
+		body.createEl("p", {
 			cls: "setting-item-description",
 			text: "按日记录支出、按月记录收入，自动汇总月/年开销。所有数据保存在下面这个 Markdown 文件里，可以直接备份、同步、diff。分类、单位这类东西也能在记账弹窗里就地改，这里只是批量管理台。"
 		});
 
-		this.renderDataSection(containerEl);
-		this.renderPrefsSection(containerEl);
+		this.renderDataSection(body);
+		this.renderPrefsSection(body);
 		// 分类不再占设置页：它们已经能在记账 / 物品弹窗里点铅笔就地改，
 		// 这里只留两个入口，需要批量收拾的时候再进浮层
-		this.renderTaxonomySection(containerEl);
-		this.renderDataActions(containerEl);
+		this.renderTaxonomySection(body);
+		this.renderDataActions(body);
 
-		new Setting(containerEl).setName(t("使用提示")).setHeading();
-		const tips = containerEl.createDiv({ cls: "lg-set-tips" });
+		new Setting(body).setName(t("使用提示")).setHeading();
+		const tips = body.createDiv({ cls: "lg-set-tips" });
 		[
 			"月视图点任意一天即可记账，点已有记录可以修改或删除。",
 			"「保存并继续」适合一周集中补记：日期条可以直接点本周的某一天。",
@@ -76,6 +92,138 @@ export class LedgerSettingTab extends PluginSettingTab {
 		].forEach((t) => tips.createDiv({ cls: "lg-set-tip", text: "· " + t }));
 	}
 
+	/** 顶上三个胶囊 tab。只重画 body，不重开设置页 */
+	private renderTabs(containerEl: HTMLElement): void {
+		const bar = el("div", { cls: "lg-set-tabs" });
+		(
+			[
+				["general", "常规", "sliders-horizontal"],
+				["modules", "模块", "layout-grid"],
+				["about", "关于", "info"]
+			] as const
+		).forEach(([key, label, icon]) => {
+			const btn = el("button", {
+				cls: "lg-set-tab" + (this.activeTab === key ? " is-active" : ""),
+				attr: { type: "button" }
+			});
+			const glyph = el("span", { cls: "lg-set-tab-ico" });
+			setIcon(glyph, icon);
+			btn.appendChild(glyph);
+			btn.appendChild(el("span", { text: t(label) }));
+			btn.addEventListener("click", () => {
+				if (this.activeTab === key) return;
+				this.activeTab = key;
+				this.display();
+				containerEl.scrollTo({ top: 0 });
+			});
+			bar.appendChild(btn);
+		});
+		containerEl.appendChild(bar);
+	}
+
+	/**
+	 * 「模块」页：决定界面长什么样，不决定数据长什么样。
+	 *
+	 * 关掉一个模块只是把入口收起来 —— 记录、分类、卡里的余额一条都不动，
+	 * 再打开就全回来了。这一页也是以后分免费/付费的落点：标签上的「付费」
+	 * 直接来自 modules.ts 的登记表。
+	 */
+	private renderModules(body: HTMLElement): void {
+		body.createEl("p", {
+			cls: "setting-item-description",
+			text: t("只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。")
+		});
+
+		const groups: { key: ModuleGroup; title: string; note: string }[] = [
+			{ key: "daily", title: "记账", note: "每天要用的，建议都开着。" },
+			{ key: "review", title: "看账", note: "翻旧账、找规律时用。" },
+			{ key: "pro", title: "重度工具", note: "记账之外的专项：预算、订阅、摊销、比价、报销。" },
+			{ key: "extra", title: "扩展", note: "要和别的插件配合才用得上。" }
+		];
+
+		for (const g of groups) {
+			const mods = MODULES.filter((m) => m.group === g.key);
+			if (!mods.length) continue;
+			new Setting(body).setName(t(g.title)).setHeading();
+			body.createEl("p", { cls: "setting-item-description", text: t(g.note) });
+			const wrap = el("div", { cls: "lg-mod-list" });
+			for (const m of mods) wrap.appendChild(this.moduleCard(m));
+			body.appendChild(wrap);
+		}
+	}
+
+	private moduleCard(m: ModuleDef): HTMLElement {
+		const on = this.plugin.moduleOn(m.id);
+		const card = el("div", { cls: "lg-mod-card" + (on ? " is-on" : "") });
+
+		const setting = new Setting(card);
+		const name = setting.setName(t(m.label)).setDesc(t(m.desc));
+
+		// 名字后面挂两个小牌：付费标识 + 不可关闭说明
+		const head = name.nameEl;
+		const badge = el("span", { cls: "lg-mod-badge" + (m.tier === "paid" ? " is-paid" : ""), text: m.tier === "paid" ? t("付费") : t("免费") });
+		head.appendChild(badge);
+		if (m.locked) head.appendChild(el("span", { cls: "lg-mod-badge is-core", text: t("核心") }));
+
+		setting.addToggle((toggle) => {
+			toggle.setValue(on);
+			if (m.locked) {
+				toggle.setDisabled(true);
+				toggle.toggleEl.setAttribute("title", t("这一页就是账本本身，关不掉"));
+				return;
+			}
+			toggle.onChange(async (value) => {
+				await this.plugin.setModule(m.id, value);
+				card.toggleClass("is-on", value);
+			});
+		});
+
+		return card;
+	}
+
+	/** 「关于」页：版本、数据在哪、出了事去哪找。不放广告，不放二维码 */
+	private renderAbout(body: HTMLElement): void {
+		const version = this.plugin.manifest?.version || "";
+		new Setting(body).setName(t("Ledgerbook")).setDesc(`v${version}`).setHeading();
+
+		body.createEl("p", {
+			cls: "setting-item-description",
+			text: t("一本用 Markdown 存的私人账本：记一笔、看月度、算大件摊下来每天多少钱。数据全部在你自己库里，插件不联网、不上传、不埋点。")
+		});
+
+		new Setting(body).setName(t("数据存在哪")).setDesc(this.plugin.settings.dataPath).addButton((btn) =>
+			btn.setButtonText(t("打开")).onClick(() => {
+				this.app.workspace.openLinkText(this.plugin.settings.dataPath, "", false);
+			})
+		);
+
+		new Setting(body)
+			.setName(t("数据格式"))
+			.setDesc(t("一个 Markdown 文件，正文里一个 JSON 代码块，一条记录一行。所以能 git diff、能同步盘、能被别的脚本读。"));
+
+		new Setting(body)
+			.setName(t("查看源码 / 反馈"))
+			.setDesc(t("github.com/Vinsonjing/ledgerbook"))
+			.addButton((btn) =>
+				btn.setButtonText(t("打开仓库")).onClick(() => {
+					window.open("https://github.com/Vinsonjing/ledgerbook", "_blank");
+				})
+			);
+
+		const stats = this.plugin.store?.data;
+		if (stats) {
+			const box = el("div", { cls: "lg-set-stats" });
+			box.setText(
+				t("当前：{n} 笔记录 · {c} 个分类 · {p} 个大件", {
+					n: stats.entries.length,
+					c: stats.categories.length,
+					p: (stats.services || []).length
+				})
+			);
+			body.appendChild(box);
+		}
+	}
+
 	private renderDataSection(containerEl: HTMLElement): void {
 		new Setting(containerEl).setName(t("界面")).setHeading();
 		new Setting(containerEl)
@@ -84,8 +232,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 			.addDropdown((dd) =>
 				dd
 					.addOption("auto", t("跟随 Obsidian"))
-					.addOption("zh", "中文")
-					.addOption("en", "English")
+					.addOption("zh", t("中文"))
+					.addOption("en", t("English"))
 					.setValue(this.plugin.settings.uiLang || "auto")
 					.onChange(async (v) => {
 						this.plugin.settings.uiLang = v as "auto" | "zh" | "en";
@@ -99,10 +247,10 @@ export class LedgerSettingTab extends PluginSettingTab {
 		new Setting(containerEl).setName(t("数据")).setHeading();
 
 		new Setting(containerEl)
-			.setName("数据文件")
-			.setDesc("账本存放在 vault 里的相对路径，切换后会读取新文件（不会删除旧文件）。改完按回车或点别处生效。")
+			.setName(t("数据文件"))
+			.setDesc(t("账本存放在 vault 里的相对路径，切换后会读取新文件（不会删除旧文件）。改完按回车或点别处生效。"))
 			.addText((text) => {
-				text.setPlaceholder("Ledgerbook/Ledger.md").setValue(this.plugin.settings.dataPath);
+				text.setPlaceholder(t("Ledgerbook/Ledger.md")).setValue(this.plugin.settings.dataPath);
 				const commit = async () => {
 					const next = text.getValue().trim();
 					if (!next || next === this.plugin.settings.dataPath) return;
@@ -127,8 +275,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("每天自动备份")
-			.setDesc("每天第一次写入前留一份 账本备份-*.md，最多保留 12 份。")
+			.setName(t("每天自动备份"))
+			.setDesc(t("每天第一次写入前留一份 账本备份-*.md，最多保留 12 份。"))
 			.addToggle((toggle) =>
 				toggle.setValue(this.plugin.settings.autoBackup).onChange(async (value) => {
 					this.plugin.settings.autoBackup = value;
@@ -137,10 +285,10 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("备份放在哪")
-			.setDesc("留空就跟账本放一起。建议单独一个文件夹，数据归数据、历史归历史，翻起来不打架。")
+			.setName(t("备份放在哪"))
+			.setDesc(t("留空就跟账本放一起。建议单独一个文件夹，数据归数据、历史归历史，翻起来不打架。"))
 			.addText((text) => {
-				text.setPlaceholder("Ledgerbook/_backups").setValue(this.plugin.settings.backupFolder || "");
+				text.setPlaceholder(t("Ledgerbook/_backups")).setValue(this.plugin.settings.backupFolder || "");
 				const commit = async () => {
 					const next = text.getValue().trim();
 					if (next === (this.plugin.settings.backupFolder || "")) return;
@@ -157,8 +305,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName("立即备份")
-			.setDesc("手动生成一份当前账本的快照。")
+			.setName(t("立即备份"))
+			.setDesc(t("手动生成一份当前账本的快照。"))
 			.addButton((btn) =>
 				btn.setButtonText("备份").onClick(async () => {
 					const path = await this.plugin.store.backup("手动");
@@ -172,8 +320,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 		new Setting(containerEl).setName(t("记账")).setHeading();
 
 		new Setting(containerEl)
-			.setName("货币符号")
-			.setDesc("显示在金额前面，比如 ¥ 或 $。")
+			.setName(t("货币符号"))
+			.setDesc(t("显示在金额前面，比如 ¥ 或 $。"))
 			.addText((text) =>
 				text.setValue(s.currency).onChange((v) => {
 					s.currency = v.trim() || "¥";
@@ -185,12 +333,12 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("每周从哪天开始")
-			.setDesc("影响日历表头和记账弹窗里的本周日期条。")
+			.setName(t("每周从哪天开始"))
+			.setDesc(t("影响日历表头和记账弹窗里的本周日期条。"))
 			.addDropdown((dd) =>
 				dd
-					.addOption("1", "周一")
-					.addOption("0", "周日")
+					.addOption("1", t("周一"))
+					.addOption("0", t("周日"))
 					.setValue(String(s.weekStart))
 					.onChange((v) => {
 						s.weekStart = v === "0" ? 0 : 1;
@@ -200,8 +348,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("默认月预算")
-			.setDesc("0 表示不设预算。某个月想单独设，可以在月视图点「预算」按钮。")
+			.setName(t("默认月预算"))
+			.setDesc(t("0 表示不设预算。某个月想单独设，可以在月视图点「预算」按钮。"))
 			.addText((text) =>
 				text.setValue(s.defaultBudget ? String(s.defaultBudget) : "").onChange((v) => {
 					const n = Number.parseFloat(v);
@@ -214,8 +362,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("出差补贴 / 天")
-			.setDesc("新建报销单时带出来的默认标准，按自然日算。某一段想单独改，在单子里改就行。")
+			.setName(t("出差补贴 / 天"))
+			.setDesc(t("新建报销单时带出来的默认标准，按自然日算。某一段想单独改，在单子里改就行。"))
 			.addText((text) =>
 				text.setValue(String(s.travelPerDay || 180)).onChange((v) => {
 					const n = Number.parseFloat(v);
@@ -228,13 +376,13 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("小数位")
-			.setDesc("金额展示保留几位小数。")
+			.setName(t("小数位"))
+			.setDesc(t("金额展示保留几位小数。"))
 			.addDropdown((dd) =>
 				dd
-					.addOption("0", "0 位")
-					.addOption("1", "1 位")
-					.addOption("2", "2 位")
+					.addOption("0", t("0 位"))
+					.addOption("1", t("1 位"))
+					.addOption("2", t("2 位"))
 					.setValue(String(s.decimal))
 					.onChange((v) => {
 						s.decimal = Number(v);
@@ -244,8 +392,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("日历里显示收入")
-			.setDesc("关闭后月历只显示支出，收入仍然计入汇总。")
+			.setName(t("日历里显示收入"))
+			.setDesc(t("关闭后月历只显示支出，收入仍然计入汇总。"))
 			.addToggle((t) =>
 				t.setValue(s.showIncomeInCalendar).onChange((v) => {
 					s.showIncomeInCalendar = v;
@@ -255,8 +403,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("高亮超日均的日期")
-			.setDesc("某天支出超过「月预算 ÷ 当月天数」时，把当天合计标红。")
+			.setName(t("高亮超日均的日期"))
+			.setDesc(t("某天支出超过「月预算 ÷ 当月天数」时，把当天合计标红。"))
 			.addToggle((t) =>
 				t.setValue(s.dailyBudgetHint).onChange((v) => {
 					s.dailyBudgetHint = v;
@@ -295,7 +443,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 
 	private renderCategories(containerEl: HTMLElement): void {
 		const store = this.plugin.store;
-		new Setting(containerEl).setName("收支分类").setHeading();
+		new Setting(containerEl).setName(t("收支分类")).setHeading();
 		containerEl.createEl("p", {
 			cls: "setting-item-description",
 			text: "分类决定颜色和图标，改名会自动同步到所有历史记录。收入分类可以标成「计入总额」：里面的钱会拿去抵超支（默认只打开了「兼职」）。"
@@ -432,7 +580,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 	/** 物品分类和收支分类是两套：只给「物品」页归类，不进账本统计 */
 	private renderGoodsCategories(containerEl: HTMLElement): void {
 		const store = this.plugin.store;
-		new Setting(containerEl).setName("物品分类").setHeading();
+		new Setting(containerEl).setName(t("物品分类")).setHeading();
 		containerEl.createEl("p", {
 			cls: "setting-item-description",
 			text: "给「物品」页归类：宠物、护肤、日用、食品…… 和上面的收支分类互不影响。每类带一个计价单位（猫粮按 g、水乳按 ml、纸巾按包）—— 同类同单位才比得了，记物品时单位就锁成这里的。改名会同步到已有记录；删掉分类时，它下面的物品会变回「未分类」，记录本身不删。"
@@ -559,8 +707,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 		new Setting(containerEl).setName(t("导入与导出")).setHeading();
 
 		new Setting(containerEl)
-			.setName("从 CSV 导入")
-			.setDesc("支持 Notion / Excel 导出的 CSV。需要「日期」和「金额」两列，其余列会自动识别。")
+			.setName(t("从 CSV 导入"))
+			.setDesc(t("支持 Notion / Excel 导出的 CSV。需要「日期」和「金额」两列，其余列会自动识别。"))
 			.addButton((btn) =>
 				btn.setButtonText("选择文件").onClick(() => {
 					const input = createEl("input");
@@ -592,8 +740,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("导出 CSV")
-			.setDesc("导出成表格，方便在 Excel / Numbers 里看。")
+			.setName(t("导出 CSV"))
+			.setDesc(t("导出成表格，方便在 Excel / Numbers 里看。"))
 			.addButton((btn) =>
 				btn.setButtonText("导出").onClick(async () => {
 					const path = await this.writeExport(`账本导出-${fileStamp()}.csv`, toCSV(exportRows(store)));
@@ -602,8 +750,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("导出 JSON")
-			.setDesc("完整数据结构，可用于迁移或自己写脚本分析。")
+			.setName(t("导出 JSON"))
+			.setDesc(t("完整数据结构，可用于迁移或自己写脚本分析。"))
 			.addButton((btn) =>
 				btn.setButtonText("导出").onClick(async () => {
 					const path = await this.writeExport(`账本导出-${fileStamp()}.json`, JSON.stringify(store.data, null, 2));
@@ -617,8 +765,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 		containerEl.appendChild(stats);
 
 		new Setting(containerEl)
-			.setName("清空账本")
-			.setDesc("删除所有记录、分类和账户设置，恢复成初始模板。操作不可撤销，建议先备份。")
+			.setName(t("清空账本"))
+			.setDesc(t("删除所有记录、分类和账户设置，恢复成初始模板。操作不可撤销，建议先备份。"))
 			.addButton((btn) =>
 				btn
 					.setButtonText("清空")
