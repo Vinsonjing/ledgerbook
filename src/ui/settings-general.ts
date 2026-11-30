@@ -3,7 +3,7 @@ import type { TextComponent } from "obsidian";
 import type { LedgerSettingTab } from "./settings-tab";
 import { t } from "../i18n";
 import { el } from "./dom";
-import { fileStamp, fmtMoney } from "../utils";
+import { fileStamp } from "../utils";
 import { exportRows, toCSV } from "../csv";
 import { createDefaultData } from "../defaults";
 import { ConfirmModal, CsvPasteModal } from "./modals";
@@ -128,12 +128,17 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 			desc: "0 表示不设预算。某个月想单独设，在月视图点「预算」按钮。",
 			control: { type: "number", key: "defaultBudget", min: 0, step: "any", placeholder: "0" }
 		},
-		{
-			kind: "control",
-			name: "出差补贴 / 天",
-			desc: "新建报销单时带出来的默认标准，按自然日算。某一段想单独改，在单子里改就行。",
-			control: { type: "number", key: "travelPerDay", min: 0, step: "any", placeholder: "180" }
-		},
+		// 出差模块关掉的人不该看见这一行：没有报销单，补贴标准就没地方用
+		...(plugin.moduleOn("trip")
+			? [
+					{
+						kind: "control" as const,
+						name: "出差补贴 / 天",
+						desc: "新建报销单时带出来的默认标准，按自然日算。某一段想单独改，在单子里改就行。",
+						control: { type: "number" as const, key: "travelPerDay", min: 0, step: "any" as const, placeholder: "180" }
+					}
+				]
+			: []),
 		{
 			kind: "control",
 			name: "小数位",
@@ -213,21 +218,6 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 			}
 		},
 		{
-			kind: "render",
-			name: "当前账本",
-			render: (setting) => {
-				const total = store.data.entries.reduce((s, e) => s + (e.kind === "expense" ? e.amount : 0), 0);
-				setting.setDesc(
-					t("当前账本：{n} 笔记录 · 累计支出 {m} · {c} 个分类", {
-						n: store.data.entries.length,
-						m: fmtMoney(total, store.data.settings.currency),
-						c: store.data.categories.length
-					})
-				);
-				setting.settingEl.addClass("lg-set-stats-row");
-			}
-		},
-		{
 			kind: "action",
 			name: "清空账本",
 			desc: "删除所有记录、分类和账户设置，恢复成初始模板。操作不可撤销，会先自动备份一份。",
@@ -247,17 +237,6 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 				}).open()
 		},
 
-		{ kind: "heading", name: "使用提示" },
-		{
-			kind: "render",
-			name: "",
-			render: (setting) => {
-				setting.settingEl.addClass("lg-set-tips-row");
-				setting.settingEl.empty();
-				const tips = setting.settingEl.createDiv({ cls: "lg-set-tips" });
-				TIPS.forEach((tip) => tips.createDiv({ cls: "lg-set-tip", text: "· " + t(tip) }));
-			}
-		},
 		{ kind: "heading", name: "授权" },
 		{
 			kind: "render",
@@ -340,18 +319,6 @@ function licenseDesc(state: LicenseState, access: AccessState, raw: string): str
 	return t("7 天试用已结束。填上授权码就能接着用，账本没有任何改动。");
 }
 
-const TIPS = [
-	"月视图点任意一天即可记账，点已有记录可以修改或删除。",
-	"「保存并继续」适合一周集中补记：日期条可以直接点本周的某一天。",
-	"金额框支持 12+8 这种算式，不用自己算。",
-	"收入只需要选月份，不用精确到某一天。",
-	"分类是独立对象，改名后所有历史记录自动跟着变（相当于 Notion 的 relation）。",
-	"「大件」摊大件有三种基准：买了就一直用的按天，有打卡记录的按活跃天，一次买多次的按次。",
-	"东西搁置了就去「大件」设置里暂停，并补上那段闲置区间 —— 那段时间不进分母，均价不会被稀释得虚低。",
-	"大件按「活跃天」算均价时，分母来自「生活日志」插件的打卡；没装这个插件，就用手动打点。",
-	"想看「这个月花了多少、练了几天」的那种一屏总览，装另一个插件「生活大盘」——账本只记账。",
-	"有记录的分类不能删除，但可以停用，停用后不再出现在记账弹窗里。"
-];
 
 /**
  * 1.13 以前的 Obsidian 用这个把同一张表画成设置行。

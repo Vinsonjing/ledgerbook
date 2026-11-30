@@ -25,6 +25,7 @@ export function openEntryMenu(plugin: FinanceLedgerPlugin, entry: Entry, x: numb
 
 	const project = plugin.store.projectOfEntry(entry.id);
 	const trip = plugin.store.tripOfEntry(entry.id);
+	const tripOn = plugin.moduleOn("trip");
 	const items: MenuItem[] = [
 		{ label: "编辑这一笔", onClick: () => plugin.openEntry({ entry }) },
 		{
@@ -33,12 +34,17 @@ export function openEntryMenu(plugin: FinanceLedgerPlugin, entry: Entry, x: numb
 			hint: project ? "改归属" : "一串支出放一起",
 			onClick: () => plugin.openProjectPicker(entry)
 		},
-		{
-			// 出差：垫付的交通住宿挂到报销单上，到账后核销；到账的收入挂上去，只算净收入
-			label: trip ? `出差：${trip.name}` : "归到出差报销…",
-			hint: trip ? "改归属" : entry.kind === "income" ? "到账挂到单子上" : "垫付核销",
-			onClick: () => plugin.openTripForEntry(entry)
-		},
+		// 出差：垫付的交通住宿挂到报销单上，到账后核销；到账的收入挂上去，只算净收入。
+		// 模块关掉就整项收起来 —— 没这张单子，挂上去也无处核销
+		...(tripOn
+			? [
+					{
+						label: trip ? `出差：${trip.name}` : "归到出差报销…",
+						hint: trip ? "改归属" : entry.kind === "income" ? "到账挂到单子上" : "垫付核销",
+						onClick: () => plugin.openTripForEntry(entry)
+					}
+				]
+			: []),
 		{ label: "复制一笔", hint: "同一天", onClick: copy("same", "（同一天）") },
 		{ label: "复制到下一天", hint: "+1 天", onClick: copy("day") },
 		{ label: "复制到下周", hint: "+7 天", onClick: copy("week", "（下周同一天）") },
@@ -75,8 +81,12 @@ export function openEntryMenu(plugin: FinanceLedgerPlugin, entry: Entry, x: numb
 				new Notice(on ? "已标为出差待报销：这笔先不计入支出" : "已取消：这笔重新算进支出");
 			}
 		};
-		if (tripAt >= 0) items.splice(tripAt + 1, 0, markPending);
-		else items.push(markPending);
+		// 出差模块关掉时不给这个标记：没有报销单，标了也无处核销。
+		// 已经标过的老记录另外算 —— 取消标记永远留着，不然这笔会被永久卡在「不算支出」。
+		if (tripOn || entry.pendingReimb) {
+			if (tripAt >= 0) items.splice(tripAt + 1, 0, markPending);
+			else items.push(markPending);
+		}
 	}
 
 	if (entry.spread) {

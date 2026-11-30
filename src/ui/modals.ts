@@ -347,15 +347,18 @@ export class EntryModal extends Modal {
 			checkRow.appendChild(
 				this.buildCheckChip("🧰", "大件", this.wantService, "收编为耐用品，按天/按次摊本钱", (v) => (this.wantService = v))
 			);
-			checkRow.appendChild(
-				this.buildCheckChip(
-					"🧳",
-					"出差待报销",
-					this.wantPending,
-					"交通、住宿这种先垫着、回头公司报的 —— 勾上就先不计入支出，报销到账后再核销（明细里随时能取消）",
-					(v) => (this.wantPending = v)
-				)
-			);
+			// 出差模块关掉的人：没有报销单，这个标记也没处核销，整块不出现
+			if (this.plugin.moduleOn("trip")) {
+				checkRow.appendChild(
+					this.buildCheckChip(
+						"🧳",
+						"出差待报销",
+						this.wantPending,
+						"交通、住宿这种先垫着、回头公司报的 —— 勾上就先不计入支出，报销到账后再核销（明细里随时能取消）",
+						(v) => (this.wantPending = v)
+					)
+				);
+			}
 			checkRow.appendChild(
 				this.buildCheckChip(
 					"💸",
@@ -592,9 +595,13 @@ export class EntryModal extends Modal {
 		const grid = el("div", { cls: "lg-cat-grid" });
 		// 停用的分类平时不出现在记账弹窗里；但这条记录本来就在那一类时得露出来，
 		// 否则打开一条老记录会看见「一个都没选中」，像是分类丢了
+		const tripOn = this.plugin.moduleOn("trip");
 		const list = this.plugin.store
 			.categoriesOf(this.kind, true)
-			.filter((cat) => !cat.archived || cat.id === this.categoryId);
+			.filter((cat) => !cat.archived || cat.id === this.categoryId)
+			// 出差关掉时，「出差 / 差旅」这个收入分类不再往新记录里推；
+			// 停在它上面的老记录仍然露着，不然一打开就显示「没选中分类」
+			.filter((cat) => tripOn || this.kind !== "income" || !isTravelCategoryName(cat.name) || cat.id === this.categoryId);
 		list.forEach((cat) => {
 			const active = cat.id === this.categoryId;
 			const chip = el("button", {
@@ -605,7 +612,7 @@ export class EntryModal extends Modal {
 					click: () => {
 						// 收入选到「出差 / 差旅」：这笔钱里有垫付的交通住宿，按报销单来记 ——
 						// 界面直接换成报销单（行程、垫付、到账），刚填的金额/日期/备注带过去
-						if (this.kind === "income" && isTravelCategoryName(cat.name)) {
+						if (tripOn && this.kind === "income" && isTravelCategoryName(cat.name)) {
 							this.switchToTrip(cat.id);
 							return;
 						}
@@ -646,7 +653,7 @@ export class EntryModal extends Modal {
 
 		// 已经停在「出差」分类上（比如默认分类就是它）：给一条去报销单的路，
 		// 否则这笔会记成一条光秃秃的收入，垫付核销、补贴都无从算起
-		if (this.multi === false && this.kind === "income") {
+		if (this.multi === false && this.kind === "income" && this.plugin.moduleOn("trip")) {
 			const cat = this.plugin.store.category(this.categoryId);
 			const linked = this.editingId ? this.plugin.store.tripOfEntry(this.editingId) : undefined;
 			if (cat && isTravelCategoryName(cat.name) && !linked) {
