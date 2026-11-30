@@ -1,21 +1,50 @@
-MIT License
+Ledgerbook License
+==================
 
-Copyright (c) 2026 Cieu (粥记)
+Copyright (c) 2026 Cieu (粥记). All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+这个插件是**源码可见的付费软件**，不是开源软件：你可以读源码、可以自己编译了在本机用，但不能把编译产物或源码再分发出去，也不能拿它卖钱。
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+一句话：**自己用随便，给人用不行。**
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+英文条款（有冲突时以此为准）
+----------------------------
+
+1. **Grant.** You may install and use Ledgerbook for personal or internal
+   business purposes, on any number of devices you own, provided you hold a
+   valid license key issued by the author. A 7-day trial is granted without a
+   key.
+
+2. **Source available.** The source code is published for transparency and
+   review. You may read it, study it, and build it for your own use. This does
+   not make it open source: no rights are granted beyond what is written here.
+
+3. **No redistribution.** You may not publish, distribute, sublicense, sell,
+   rent, or otherwise make available the plugin, its compiled artifacts (such
+   as `main.js`, `styles.css`, release archives), or any derivative work based
+   on it — whether modified or not, free of charge or for a fee — without the
+   author's written permission.
+
+4. **No circumvention.** You may not remove, disable, or bypass the license
+   verification, nor distribute tools or keys that do.
+
+5. **License keys.** Keys are issued per purchaser, are not transferable for
+   value, and may be revoked if these terms are violated. Keys do not expire
+   within the major version they were issued for.
+
+6. **Third-party components.** Dependencies bundled with the plugin remain
+   under their own licenses (for example `@noble/ed25519` and `@noble/hashes`,
+   MIT). Their notices are preserved in the source tree.
+
+7. **No warranty.** The software is provided "as is", without warranty of any
+   kind, express or implied, including but not limited to the warranties of
+   merchantability, fitness for a particular purpose and noninfringement. In no
+   event shall the author be liable for any claim, damages or other liability
+   arising from the use of the software.
+
+8. **Termination.** Rights granted here terminate automatically if you breach
+   any of these terms. On termination you must stop using and delete all copies
+   of the compiled artifacts.
+
+For permission requests, contact the author through the channels listed in the
+README.
