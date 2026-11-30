@@ -1,8 +1,8 @@
 {
   "id": "ledgerbook",
   "name": "Ledgerbook",
-  "version": "2.7.1",
-  "minAppVersion": "1.8.0",
+  "version": "2.7.2",
+  "minAppVersion": "1.8.7",
   "description": "Calendar-based expense tracking with monthly income, budgets that carry over, subscriptions, prepaid cards, and cost-per-use for big purchases. Data stays in a Markdown file in your vault.",
   "author": "Cieu",
   "isDesktopOnly": false
