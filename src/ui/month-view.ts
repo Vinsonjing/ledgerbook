@@ -26,6 +26,8 @@ import { GoalModal } from "./goal-modal";
 import { ServicePickerModal } from "./service-picker";
 import { buildPoolBanner } from "./pool-banner";
 import { buildToolbar } from "./toolbar";
+import { clearDemo, hasDemo } from "../demo";
+import { maybeShowOnboarding } from "./onboarding";
 
 export class MonthView extends ItemView {
 	private unsub?: () => void;
@@ -151,6 +153,8 @@ export class MonthView extends ItemView {
 			})
 		);
 
+		if (hasDemo(this.plugin.store)) c.appendChild(this.buildDemoBar());
+
 		c.appendChild(this.buildTopCards(year));
 
 		const pool = this.plugin.moduleOn("budget")
@@ -164,6 +168,29 @@ export class MonthView extends ItemView {
 		body.appendChild(this.buildCalendar(agg, year, month));
 		body.appendChild(this.buildSide(agg));
 		c.appendChild(body);
+
+		// 首装引导：只在新库、第一次打开月视图时出现一次
+		maybeShowOnboarding(c, this.plugin, () => this.render());
+	}
+
+	/** 示例数据横幅：明说这是示例，并给一个一键清空的出口 */
+	private buildDemoBar(): HTMLElement {
+		const bar = el("div", { cls: "lg-demo-bar" });
+		bar.appendChild(el("span", { cls: "lg-demo-dot", text: "🧪" }));
+		bar.appendChild(
+			el("span", {
+				cls: "lg-demo-text",
+				text: "这些是示例记录，随便点开改、删都没关系 —— 真实记账从明天开始也一样。"
+			})
+		);
+		const btn = el("button", { cls: "lg-btn lg-btn-link", attr: { type: "button" }, text: "清空示例" });
+		btn.addEventListener("click", () => {
+			const n = clearDemo(this.plugin.store);
+			new Notice(`已清空 ${n} 条示例记录，你的账本从这里开始`);
+			this.render();
+		});
+		bar.appendChild(btn);
+		return bar;
 	}
 
 	/* ---------------- 最上面四张卡片 ---------------- */

@@ -656,6 +656,8 @@ export interface PluginSettings {
 	licenseKey?: string;
 	/** 试用起点（ISO 时间）：第一次启用插件时写入，只在本机，不上报 */
 	trialStart?: string;
+	/** 首装引导看过没有：看过就不再弹 */
+	onboarded?: boolean;
 }
 
 /** 「明细」视图的筛选条件，存在内存里，切页签回来还在 */

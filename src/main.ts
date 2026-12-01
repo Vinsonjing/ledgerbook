@@ -42,7 +42,8 @@ const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
 	autoBackup: true,
 	uiLang: "auto",
 	licenseKey: "",
-	trialStart: ""
+	trialStart: "",
+	onboarded: false
 };
 
 const ALL_VIEWS = [
