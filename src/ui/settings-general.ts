@@ -314,6 +314,12 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 
 function licenseDesc(state: LicenseState, access: AccessState, raw: string): string {
 	if (access.reason === "licensed") {
+		// 码是真的，但当前这些模块都比它新（跨了大版本）：说清楚，别让人以为码坏了
+		if (access.unlocked !== "all" && access.unlocked.length === 0) {
+			return t("这枚码是 {m}.x 签的，还没有模块能开。原来能用的话照旧能用，换一枚新码即可。", {
+				m: String(access.info?.m ?? "")
+			});
+		}
 		const base = t("已激活：{e} · 签发 {d} · 大版本 {m}", {
 			e: licenseOwner(access.info!),
 			d: access.info!.d,
@@ -325,12 +331,6 @@ function licenseDesc(state: LicenseState, access: AccessState, raw: string): str
 				? t(" · 全部进阶模块")
 				: t(" · 已解锁：{list}", { list: unlockList(access.unlocked) });
 		return base + what;
-	}
-	if (access.reason === "outdated") {
-		return t("这枚码签的是 {m}.x，现在是 {cur}.x：{cur}.x 的新功能要换新码。{m}.x 里照旧能用，数据一条没动。", {
-			m: String(access.info?.m ?? ""),
-			cur: String(LICENSE_MAJOR)
-		});
 	}
 	if (access.reason === "revoked") {
 		return t("这枚码已停用。记账、月视图、明细、年度、统计、储蓄照旧免费，数据一条没动。");

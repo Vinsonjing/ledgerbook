@@ -569,6 +569,15 @@ export const EN: Record<string, string> = {
 	"还没有授权码？¥9.9 一次买断，购买方式见插件说明页（Settings → Community plugins → Ledgerbook）。": "No license key yet? It is a one-time purchase of ¥9.9. How to buy is described on the plugin page (Settings → Community plugins → Ledgerbook).",
 	"只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。带「进阶」标的模块要授权码才能打开。": "Controls whether a module shows up in the UI — no data is touched. Records stay in the ledger and come back when you turn it on again. Modules marked Advanced need a license key.",
 	"进阶 · 已解锁": "Advanced · unlocked",
+	"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。":
+		"All five for ¥{all} — one-time purchase, no subscription, and every feature added in later updates is included; you never re-enter a key. To buy: message me on Xiaohongshu / Bilibili, search “粥记 Cieu”.",
+	"五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅，以后更新都包含。":
+		"Five advanced modules for ¥{p}: budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims — one-time purchase, no subscription, later updates included.",
+	"「{name}」是 {v}.x 新加的": "“{name}” was added in {v}.x",
+	"你的码是 {m}.x 签的：原来那几个模块照旧能用，更新也不用来回填码；想用这个新模块，换一枚新码就行。":
+		"Your key was issued for {m}.x: the modules you already have keep working and updates never ask you to re-enter a key; a new key is what opens this newer module.",
+	"这枚码是 {m}.x 签的，还没有模块能开。原来能用的话照旧能用，换一枚新码即可。":
+		"This key was issued for {m}.x and no module is open yet. Whatever worked before still works; a new key is all you need.",
 	"这枚码是 {m}.x 的": "This key is for {m}.x",
 	"当前版本是 {cur}.x，跨大版本的新功能要换新码。旧版本里照旧能用，数据一条没动。":
 		"This is version {cur}.x. Features added across a major version need a new key; your old version keeps working and none of your data was touched.",

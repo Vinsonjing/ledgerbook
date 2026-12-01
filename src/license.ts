@@ -28,12 +28,27 @@ const LICENSE_PUBLIC_KEY = "410b0213b49929dec47af6d79d4a2ab0eb646b4eddb9fe25d35c
 export const LICENSE_ENFORCE = true;
 
 /**
- * 当前在卖的大版本。码里 m 小于它的就算过期 —— 2.x 的码进不了 3.0。
+ * 当前在卖的大版本（新码按它签发）。
  *
- * 买断买的是「这个大版本里的全部功能」，不是「以后永远的一切」。
- * 真要放老码进新版本，把这个数改成 3 就行；不打算收新钱就别改。
+ * 注意：**升级大版本不会让老码作废**。老码里记着签发时的 m，
+ * 它解锁的是「它那个大版本里已经存在的模块」；新版本新增的模块才需要新码。
+ * 这样买家正常更新、拿新功能，不用重新填码。
  */
 export const LICENSE_MAJOR = 2;
+
+/**
+ * 每个付费模块是从哪个大版本开始卖的。
+ *
+ * 3.0 要是加一个「账单分析」，就在这里写 analysis: 3 ——
+ * 2.x 的码照旧开原来那五个，新模块不亮，也不需要重新填码。
+ */
+export const MODULE_SINCE: Record<string, number> = {
+	budget: 2,
+	recur: 2,
+	service: 2,
+	goods: 2,
+	trip: 2
+};
 
 /**
  * 拉黑名单：写买家邮箱，大小写不敏感。空数组 = 没人被拉黑。
@@ -111,19 +126,22 @@ export interface LicenseState {
 	/** preview = 还没开始校验（开发阶段）；enforce = 已在真实校验 */
 	mode: "preview" | "enforce";
 	/**
-	 * 验签过了、但这枚码不该再用：
-	 * outdated = 签的是旧大版本（3.0 的码不能再开 3.0）；
-	 * revoked = 这个邮箱被拉黑了（随版本下发）。
+	 * 验签过了、但这枚码不该再用：revoked = 这个邮箱被拉黑了（随版本下发）。
+	 * 老版本签的码不算过期 —— 它只是打不开后来新增的模块（见 MODULE_SINCE）。
 	 */
-	stale: "outdated" | "revoked" | null;
+	stale: "revoked" | null;
 }
 
-/** 一枚验签通过的码，当前版本下算不算过期 —— 只看 m 和拉黑名单 */
-export function staleOf(info: LicensePayload): "outdated" | "revoked" | null {
-	if (Number(info.m) < LICENSE_MAJOR) return "outdated";
+/** 一枚验签通过的码，当前版本下算不算停用 —— 现在只看拉黑名单 */
+export function staleOf(info: LicensePayload): "revoked" | null {
 	const who = String(info.e || "").toLowerCase();
 	if (who && REVOKED_EMAILS.some((e) => e.toLowerCase() === who)) return "revoked";
 	return null;
+}
+
+/** 这个模块是从哪个大版本开始的（没登记就当 0：一直都有） */
+export function moduleSince(id: string): number {
+	return MODULE_SINCE[id] ?? 0;
 }
 
 /* ---------------- base64url：不依赖 Buffer，手机端也能跑 ---------------- */
@@ -223,13 +241,25 @@ export interface AccessState {
 /**
  * 某一枚码解锁了哪几个模块。
  *
- * 没有 u 字段 = 老码 = 全套；u 里有不认识的 id 直接忽略（作者手滑写错一个，
- * 不该让整枚码作废）；一个都认不出来才算「什么都没买」。
+ * 没有 u 字段 = 老码 = 它那个大版本的全套；u 里有不认识的 id 直接忽略
+ * （作者手滑写错一个，不该让整枚码作废）；一个都认不出来才算「什么都没买」。
+ *
+ * 一律按码里的 m 和 MODULE_SINCE 过滤：2.x 的码进 3.0 仍然能用，
+ * 只是 3.0 新加的模块不亮 —— 不用重新填码。
  */
 export function unlockedOf(info: LicensePayload | null): "all" | string[] {
 	if (!info) return [];
-	if (!Array.isArray(info.u)) return "all";
-	const valid = PAID_MODULE_IDS.filter((id) => (info.u as string[]).includes(id));
+	const major = Number(info.m) || 0;
+	const known = (id: string) => moduleSince(id) <= major;
+	if (!Array.isArray(info.u)) {
+		const all = PAID_MODULE_IDS.filter(known);
+		if (!all.length) return [];
+		// 只有当这枚码覆盖了「现在在卖的全部模块」时才写 all，
+		// 否则以后新增的模块会被一并解锁
+		const coversNow = all.length === PAID_MODULE_IDS.length && major >= LICENSE_MAJOR;
+		return coversNow ? "all" : all;
+	}
+	const valid = PAID_MODULE_IDS.filter((id) => known(id) && (info.u as string[]).includes(id));
 	return valid.length ? valid : [];
 }
 

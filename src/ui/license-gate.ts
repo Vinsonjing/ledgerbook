@@ -12,7 +12,7 @@
  * 返回 true = 放行，false = 已经画好提示、调用方直接 return。
  */
 import { t } from "../i18n";
-import { accessState, moduleUnlocked, LICENSE_MAJOR, PRICE_ALL } from "../license";
+import { accessState, moduleUnlocked, moduleSince, PRICE_ALL } from "../license";
 import { isPaidModule, MODULE_BY_ID } from "../modules";
 import type FinanceLedgerPlugin from "../main";
 
@@ -28,13 +28,17 @@ export function licenseGate(c: HTMLElement, plugin: FinanceLedgerPlugin, moduleI
 	c.addClass("lg-locked");
 
 	const box = c.createDiv({ cls: "lg-locked-box" });
-	// 码验过了但作废（旧大版本 / 被拉黑）：别写「还没解锁」，会让人以为没买
-	if (st.reason === "outdated") {
-		box.createDiv({ cls: "lg-locked-title", text: t("这枚码是 {m}.x 的", { m: String(st.info?.m ?? "") }) });
+	// 码是真的，只是这个模块比码新（比如拿 2.x 的码去开 3.0 新增的模块）：
+	// 别写「还没解锁」，会让人以为得重新填码
+	if (st.info && Number(st.info.m) < moduleSince(moduleId)) {
+		box.createDiv({
+			cls: "lg-locked-title",
+			text: t("「{name}」是 {v}.x 新加的", { name, v: String(moduleSince(moduleId)) })
+		});
 		box.createDiv({
 			cls: "lg-locked-desc",
-			text: t("当前版本是 {cur}.x，跨大版本的新功能要换新码。旧版本里照旧能用，数据一条没动。", {
-				cur: String(LICENSE_MAJOR)
+			text: t("你的码是 {m}.x 签的：原来那几个模块照旧能用，更新也不用来回填码；想用这个新模块，换一枚新码就行。", {
+				m: String(st.info.m)
 			})
 		});
 	} else if (st.reason === "revoked") {
@@ -54,7 +58,7 @@ export function licenseGate(c: HTMLElement, plugin: FinanceLedgerPlugin, moduleI
 		box.createDiv({
 			cls: "lg-locked-buy",
 			text: t(
-				"五个全开 ¥{all}，一次买断、不订阅，当前大版本内永久可用（跨大版本的新功能另需新码）。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。",
+				"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。",
 				{ all: String(PRICE_ALL) }
 			)
 		});

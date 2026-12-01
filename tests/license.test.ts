@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { verifyLicense, licenseState, maskEmail, licenseOwner, staleOf, LICENSE_ENFORCE, LICENSE_MAJOR, REVOKED_EMAILS, trialDaysLeft, accessState, TRIAL_DAYS } from "../src/license";
+import { verifyLicense, licenseState, maskEmail, licenseOwner, staleOf, unlockedOf, MODULE_SINCE, PAID_MODULE_IDS as PAID, LICENSE_ENFORCE, LICENSE_MAJOR, REVOKED_EMAILS, trialDaysLeft, accessState, TRIAL_DAYS } from "../src/license";
 
 /* 测试里现造一把钥匙：私钥签名，公钥交给 verifyLicense，不碰真实私钥 */
 
@@ -79,13 +79,10 @@ describe("licenseState", () => {
 	});
 });
 
-describe("staleOf —— 码验过了也可能不作数", () => {
+describe("staleOf —— 只有拉黑会让码停用", () => {
 	const base = { v: 1, e: "a@b.com", o: "X", d: "2026-12-01", m: 2 };
-	it("当前大版本的码照旧有效", () => {
-		expect(staleOf({ ...base, m: LICENSE_MAJOR })).toBeNull();
-	});
-	it("旧大版本的码算过期（3.0 的码开不了 3.0）", () => {
-		expect(staleOf({ ...base, m: LICENSE_MAJOR - 1 })).toBe("outdated");
+	it("老大版本的码不作废（新模块不亮，人不用重填）", () => {
+		expect(staleOf({ ...base, m: 1 })).toBeNull();
 	});
 	it("拉黑名单里的邮箱算停用，大小写不影响", () => {
 		REVOKED_EMAILS.push("a@b.com");
@@ -95,6 +92,27 @@ describe("staleOf —— 码验过了也可能不作数", () => {
 			REVOKED_EMAILS.pop();
 		}
 		expect(staleOf(base)).toBeNull();
+	});
+});
+
+describe("unlockedOf —— 更新不重填码，新模块才要新码", () => {
+	const full = { v: 1, e: "a@b.com", o: "X", d: "2026-12-01", m: 2 };
+	it("当前大版本的全包码 = 全部", () => {
+		expect(unlockedOf(full)).toBe("all");
+	});
+	it("假装 3.0 新加了一个模块：2.x 的码照旧开原来五个，新模块不亮", () => {
+		// 模拟「3.0 加了第六个付费模块」
+		(PAID as unknown as string[]).push("analysis");
+		MODULE_SINCE.analysis = 3;
+		try {
+			const got = unlockedOf(full);
+			expect(got).not.toBe("all");
+			expect(got).toHaveLength(5);
+			expect(got).not.toContain("analysis");
+		} finally {
+			(PAID as unknown as string[]).pop();
+			delete MODULE_SINCE.analysis;
+		}
 	});
 });
 
