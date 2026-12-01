@@ -21,6 +21,9 @@ export const INCOME_CATEGORIES: Omit<Category, "kind">[] = [
 	{ id: "i-bonus", name: "奖金", color: "#56B98C", icon: "🎯" },
 	{ id: "i-invest", name: "理财", color: "#4E9A9A", icon: "📈" },
 	{ id: "i-parttime", name: "兼职", color: "#7AA6C2", icon: "🧩", extra: true },
+	// 出差补贴：买了「出差报销单」模块的人选这一项就直接开单子；
+	// 没买的（或不想开单的）照常当一笔普通收入记，不影响什么
+	{ id: "i-trip", name: "出差", color: "#8A7FD6", icon: "🧳" },
 	{ id: "i-gift", name: "红包", color: "#D98BA0", icon: "🧧" },
 	{ id: "i-other", name: "其他收入", color: "#9AA0A6", icon: "✨" }
 ];
@@ -91,6 +94,8 @@ export const DEFAULT_SETTINGS: LedgerSettings = {
 	showIncomeInCalendar: true,
 	dailyBudgetHint: true,
 	travelPerDay: 180,
+	// 补贴天数默认按自然日数；改成 workday 就只数周一到周五
+	travelDayMode: "natural",
 	goals: {}
 };
 
@@ -121,8 +126,11 @@ export const DEFAULT_SETTINGS: LedgerSettings = {
  * 12 = 新增「出差报销单」：一张单子里有多段行程、垫付的交通住宿、到账的收入。
  * 报销到账后垫付核销、只把补贴算收入。老账本没有这一层，读进来是空表，
  * 统计口径一分不变（没有单子就没有核销）。
+ *
+ * 14 = 收入分类里补一个「出差」（补贴、报销差额都往这儿记）。老账本升级时补上，
+ * 已经有同名 / 同 id 的不重复加；删过的人下次也不会被硬塞回来。
  */
-export const DATA_VERSION = 13;
+export const DATA_VERSION = 14;
 
 /**
  * 新装用户看到的默认名字。英文界面下给英文，中文界面原样 ——
@@ -145,6 +153,7 @@ const DEFAULT_NAME_EN: Record<string, string> = {
 	奖金: "Bonus",
 	理财: "Investing",
 	兼职: "Side job",
+	出差: "Business trip",
 	红包: "Red packet",
 	其他收入: "Other income",
 	喝够水: "Drink water",

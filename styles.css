@@ -8299,6 +8299,35 @@ input.lg-sav-amt {
 	font-variant-numeric: tabular-nums;
 }
 
+/* 「按自然日 / 按工作日」两枚小开关：贴在「行程」标题右边，和金额不抢位置 */
+.lg-trip-modes {
+	display: flex;
+	gap: 4px;
+	margin-left: auto;
+}
+
+.lg-trip-mode {
+	padding: 2px 9px;
+	border-radius: 999px;
+	border: 1px solid var(--background-modifier-border);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: 11px;
+	line-height: 1.7;
+	cursor: pointer;
+}
+
+.lg-trip-mode:hover {
+	color: var(--text-normal);
+	border-color: var(--text-faint);
+}
+
+.lg-trip-mode.is-on {
+	border-color: var(--interactive-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 14%, transparent);
+	color: var(--text-normal);
+}
+
 .lg-trip-legs {
 	display: flex;
 	flex-direction: column;

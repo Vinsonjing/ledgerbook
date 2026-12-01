@@ -35,6 +35,7 @@ import { setUiLang, t } from "./i18n";
 import { YearView } from "./ui/year-view";
 import { MODULE_BY_ID, VIEW_MODULE, isPaidModule, moduleOn } from "./modules";
 import { accessState, moduleUnlocked } from "./license";
+import { hasDemo, seedDemo } from "./demo";
 
 const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
 	// 默认放一个中性的英文路径：社区版的用户多半不是中文用户，
@@ -227,11 +228,29 @@ export default class FinanceLedgerPlugin extends Plugin {
 			this.settings.lastBackup = todayISO();
 			await this.savePluginSettings();
 		}
+		// 顺序要紧：先把示例塞进去，再写 seen —— 塞的时候还要看 seen 是不是第一次
+		this.seedDemoOnce();
 		if (!this.settings.seen) {
 			this.settings.seen = true;
 			await this.savePluginSettings();
 			await this.activateView(VIEW_TYPE_MONTH);
 		}
+	}
+
+	/**
+	 * 第一次启用、账本还是空的：直接塞一版示例。
+	 *
+	 * 空日历对着一个「今天还没有记录」的格子，新用户根本不知道这插件能干什么 ——
+	 * 示例里每个功能各一条，月视图上有条横幅一键清掉，不污染真账。
+	 * 只要账本里已经有东西（哪怕是他自己记的一条），就一概不动。
+	 */
+	private seedDemoOnce(): void {
+		if (this.settings.seen || this.settings.onboarded) return;
+		const d = this.store.data;
+		if (d.entries.length || d.cards.length || d.services.length || d.trips.length || d.goods.length) return;
+		if (hasDemo(this.store)) return;
+		const n = seedDemo(this.store);
+		console.log(`[ledgerbook] 首装示例数据：${n} 条`);
 	}
 
 	async loadPluginSettings(): Promise<void> {

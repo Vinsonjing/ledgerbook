@@ -149,6 +149,30 @@ export function daysInclusive(from: string, to: string): number {
 	return n > 0 ? n : 1;
 }
 
+/**
+ * 工作日：从走到回只数周一到周五（含头含尾）。周五走、周一回 = 2 天。
+ * 不认法定节假日 —— 每年日历都不一样，硬编码进去第二年就算错。
+ */
+export function workdaysInclusive(from: string, to: string): number {
+	if (!from || !to) return 0;
+	const span = gapDays(from, to);
+	if (span < 0) return 0;
+	let n = 0;
+	for (let i = 0; i <= span; i++) {
+		const d = new Date(`${addDays(from, i)}T00:00:00`);
+		const w = d.getDay();
+		if (w !== 0 && w !== 6) n++;
+	}
+	// 整段都在周末（比如周六走周日回）：一天都不算，但至少留 1 天，
+	// 不然「2 天出差补贴 0 元」看着像坏了
+	return n > 0 ? n : 1;
+}
+
+/** 按模式数一段行程的天数：自然日 / 工作日 */
+export function tripDaysOf(from: string, to: string, mode: Trip["dayMode"] = "natural"): number {
+	return mode === "workday" ? workdaysInclusive(from, to) : daysInclusive(from, to);
+}
+
 export interface TripLegRow {
 	from: string;
 	to: string;
@@ -191,7 +215,8 @@ function tripLegRows(trip: Trip, fallbackPerDay: number): TripLegRow[] {
 	return trip.legs
 		.map((l) => {
 			const perDay = typeof l.perDay === "number" && l.perDay >= 0 ? l.perDay : fallbackPerDay;
-			const days = typeof l.days === "number" && l.days > 0 ? Math.round(l.days) : daysInclusive(l.from, l.to);
+			const days =
+				typeof l.days === "number" && l.days > 0 ? Math.round(l.days) : tripDaysOf(l.from, l.to, trip.dayMode);
 			return { from: l.from, to: l.to, place: l.place, days, perDay, allowance: round2(days * perDay) };
 		})
 		.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));

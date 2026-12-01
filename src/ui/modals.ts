@@ -596,12 +596,9 @@ export class EntryModal extends Modal {
 		// 停用的分类平时不出现在记账弹窗里；但这条记录本来就在那一类时得露出来，
 		// 否则打开一条老记录会看见「一个都没选中」，像是分类丢了
 		const tripOn = this.plugin.moduleOn("trip");
-		const list = this.plugin.store
-			.categoriesOf(this.kind, true)
-			.filter((cat) => !cat.archived || cat.id === this.categoryId)
-			// 出差关掉时，「出差 / 差旅」这个收入分类不再往新记录里推；
-			// 停在它上面的老记录仍然露着，不然一打开就显示「没选中分类」
-			.filter((cat) => tripOn || this.kind !== "income" || !isTravelCategoryName(cat.name) || cat.id === this.categoryId);
+		// 「出差」一直在收入分类里：买了出差模块的人点它直接变报销单，
+		// 没买的人照常记一笔出差补贴，不该因为这个分类被藏起来找不着
+		const list = this.plugin.store.categoriesOf(this.kind, true).filter((cat) => !cat.archived || cat.id === this.categoryId);
 		list.forEach((cat) => {
 			const active = cat.id === this.categoryId;
 			const chip = el("button", {
@@ -653,23 +650,28 @@ export class EntryModal extends Modal {
 
 		// 已经停在「出差」分类上（比如默认分类就是它）：给一条去报销单的路，
 		// 否则这笔会记成一条光秃秃的收入，垫付核销、补贴都无从算起
-		if (this.multi === false && this.kind === "income" && this.plugin.moduleOn("trip")) {
+		if (this.multi === false && this.kind === "income") {
 			const cat = this.plugin.store.category(this.categoryId);
 			const linked = this.editingId ? this.plugin.store.tripOfEntry(this.editingId) : undefined;
 			if (cat && isTravelCategoryName(cat.name) && !linked) {
 				const note = el("div", { cls: "lg-field-note is-block" });
-				const link = el("a", {
-					cls: "lg-trip-jump",
-					attr: { href: "#" },
-					text: "按报销单记：填行程、挑垫付，到账后只算净收入 →",
-					on: {
-						click: (ev) => {
-							ev.preventDefault();
-							this.switchToTrip(cat.id);
+				if (tripOn) {
+					const link = el("a", {
+						cls: "lg-trip-jump",
+						attr: { href: "#" },
+						text: "按报销单记：填行程、挑垫付，到账后只算净收入 →",
+						on: {
+							click: (ev) => {
+								ev.preventDefault();
+								this.switchToTrip(cat.id);
+							}
 						}
-					}
-				});
-				note.appendChild(link);
+					});
+					note.appendChild(link);
+				} else {
+					// 没买「出差报销单」：这笔就老老实实是收入，顺手说一句在哪儿开
+					note.setText("这一笔会按普通收入记。想按报销单记（垫付核销、按天补贴），先去设置 → 模块 里打开「出差报销单」。");
+				}
 				catBlock.appendChild(note);
 			}
 		}

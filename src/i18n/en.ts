@@ -406,6 +406,7 @@ export const EN: Record<string, string> = {
 	"看大件单价": "See per-day cost",
 	"挑可归属的支出": "Pick attributable expenses",
 	"出差的钱 = 交通住宿（先垫）＋ 每天补贴（180/天，按自然日）。报销到账后，垫付那截核销，剩下的才是净收入。": "Trip money = travel and lodging (paid up front) + a daily allowance (180/day, calendar days). Once reimbursed, the advance is cleared and only the rest counts as income.",
+	"出差的钱 = 交通住宿（先垫）＋ 每天补贴。报销到账后，垫付那截核销，剩下的才是净收入。": "Trip money = travel and lodging (paid up front) + a daily allowance. Once reimbursed, the advance is cleared and only the rest counts as income.",
 	"这张单子叫什么": "What is this trip called?",
 	"行程（几号走、几号回）": "Itinerary (leave, return)",
 	"天数按自然日算：29 号走、31 号回 = 3 天。一天补贴多少默认 180，可以按段改；真要少算几天，就把「天」改小。": "Days are calendar days: leave on the 29th, return on the 31st = 3 days. The default allowance is 180/day and can be changed per leg; to count fewer days, lower “days”.",
@@ -465,6 +466,9 @@ export const EN: Record<string, string> = {
 	"每周从哪天开始": "Week starts on",
 	"默认月预算": "Default monthly budget",
 	"出差补贴 / 天": "Trip allowance / day",
+	"补贴天数怎么数": "How trip days are counted",
+	"按自然日": "Calendar days",
+	"按工作日": "Weekdays",
 	"小数位": "Decimal places",
 	"日历里显示收入": "Show income in calendar",
 	"高亮超日均的日期": "Highlight days over the daily average",
@@ -602,6 +606,9 @@ export const EN: Record<string, string> = {
 	"年度和统计在页签里；换月份点标题两边的箭头。想先看看长什么样，我塞一版示例给你 —— 每个功能各一条。":
 		"Yearly and stats live in the tabs; the arrows next to the title switch months. Want to see it in action? I can drop in a set of samples — one entry per feature.",
 	"塞一版示例看看": "Drop in the samples",
+	"开始记账": "Start recording",
+	"年度和统计在页签里；换月份点标题两边的箭头。日历上现在这版是示例 —— 每个功能各一条，随时能在顶上那条横幅里一键清空。":
+		"Yearly and stats live in the tabs; the arrows next to the title switch months. What you see on the calendar is a set of samples — one entry per feature, and the banner at the top clears them in one go.",
 	"🔒 进阶模块先收起了，数据一条没动": "🔒 Advanced modules are tucked away — not a single record was touched",
 	"它们还在账本文件里，记账、明细、年度、统计、储蓄照常免费。填上授权码就原样回来。":
 		"They are all still in the ledger file. Recording, details, yearly, stats and savings stay free. Enter a license key and everything comes back exactly as it was.",

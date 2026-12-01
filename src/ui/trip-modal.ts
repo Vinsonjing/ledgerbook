@@ -1,7 +1,7 @@
 import { App, Modal, Notice } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
-import type { Entry, Trip, TripLeg } from "../types";
-import { daysInclusive, netOf } from "../selectors";
+import type { Entry, Trip, TripDayMode, TripLeg } from "../types";
+import { netOf, tripDaysOf } from "../selectors";
 import { addDays, fmtMoney, isHomeOverheadNote, isTravelCategoryName, isTravelCostCategoryName, todayISO } from "../utils";
 import { clear, el } from "./dom";
 import { ConfirmModal, EntryModal } from "./modals";
@@ -46,8 +46,13 @@ export class TripModal extends Modal {
 	private legs: LegDraft[];
 	private entryIds: string[];
 	private incomeEntryIds: string[];
+	/** 这张单子按自然日还是按工作日数天数（照设置里的默认，单张可改） */
+	private mode: TripDayMode;
+	/** 模式切换按钮，改的时候只翻高亮，不整页重画 */
+	private modeBtns: HTMLButtonElement[] = [];
 
 	private legsHost!: HTMLElement;
+	private legsNoteEl!: HTMLElement;
 	private allowanceEl!: HTMLElement;
 	private entriesHost!: HTMLElement;
 	private incomesHost!: HTMLElement;
@@ -69,6 +74,8 @@ export class TripModal extends Modal {
 	) {
 		super(app);
 		const fallbackPerDay = plugin.store.data.settings.travelPerDay || 180;
+		// 老单子没存模式 = 当年就是按自然日算的，别用新设置去改它的历史金额
+		this.mode = trip ? (trip.dayMode === "workday" ? "workday" : "natural") : plugin.store.data.settings.travelDayMode === "workday" ? "workday" : "natural";
 		this.name =
 			trip?.name ||
 			(seed ? `${seed.date.slice(0, 7)} 出差` : draft ? draft.note?.trim() || `${draft.date.slice(0, 7)} 出差` : "");
@@ -81,7 +88,7 @@ export class TripModal extends Modal {
 				to: l.to,
 				place: l.place || "",
 				perDay: l.perDay === undefined ? "" : String(l.perDay),
-				days: String(l.days || daysInclusive(l.from, l.to)),
+				days: String(l.days || tripDaysOf(l.from, l.to, this.mode)),
 				daysCustom: typeof l.days === "number" && l.days > 0
 			}));
 		} else {
@@ -118,7 +125,7 @@ export class TripModal extends Modal {
 	}
 
 	private autoDays(d: LegDraft): number {
-		return daysInclusive(d.from, d.to);
+		return tripDaysOf(d.from, d.to, this.mode);
 	}
 
 	private daysOf(d: LegDraft): number {
@@ -151,7 +158,7 @@ export class TripModal extends Modal {
 		c.appendChild(
 			el("div", {
 				cls: "lg-field-note is-block",
-				text: "出差的钱 = 交通住宿（先垫）＋ 每天补贴（180/天，按自然日）。报销到账后，垫付那截核销，剩下的才是净收入。"
+				text: "出差的钱 = 交通住宿（先垫）＋ 每天补贴。报销到账后，垫付那截核销，剩下的才是净收入。"
 			})
 		);
 
@@ -168,15 +175,12 @@ export class TripModal extends Modal {
 		/* 行程段 */
 		const legsHead = el("div", { cls: "lg-trip-sec-head" });
 		legsHead.appendChild(el("div", { cls: "lg-cfg-label", text: "行程（几号走、几号回）" }));
+		legsHead.appendChild(this.buildModeSwitch());
 		this.allowanceEl = el("span", { cls: "lg-trip-allowance" });
 		legsHead.appendChild(this.allowanceEl);
 		c.appendChild(legsHead);
-		c.appendChild(
-			el("div", {
-				cls: "lg-field-note is-block",
-				text: "天数按自然日算：29 号走、31 号回 = 3 天。一天补贴多少默认 180，可以按段改；真要少算几天，就把「天」改小。"
-			})
-		);
+		this.legsNoteEl = el("div", { cls: "lg-field-note is-block", text: this.modeNote() });
+		c.appendChild(this.legsNoteEl);
 
 		this.legsHost = el("div", { cls: "lg-trip-legs" });
 		c.appendChild(this.legsHost);
@@ -307,8 +311,51 @@ export class TripModal extends Modal {
 		window.setTimeout(() => nameInput.focus(), 20);
 	}
 
-	private range(): { from?: string; to?: string } {
-		const legs = this.legs.filter((d) => d.from && d.to);
+	/**
+	 * 「按自然日 / 按工作日」两枚小开关。
+	 *
+	 * 切换只重算「自动天数」—— 手动改过天数的段保持原样，不然人家特意少算两天，
+	 * 一点开关就被改回去了。选中的模式会存到这张单子上，也顺手记成下次的默认。
+	 */
+	private modeNote(): string {
+		return this.mode === "workday"
+			? "天数按工作日算：只数周一到周五，周五走、周一回 = 2 天（不算法定节假日）。每天补贴默认 180，可以按段改；真要再少算几天，就把「天」改小。"
+			: "天数按自然日算：29 号走、31 号回 = 3 天。每天补贴默认 180，可以按段改；真要少算几天，就把「天」改小。";
+	}
+
+	private buildModeSwitch(): HTMLElement {
+		const row = el("div", { cls: "lg-trip-modes" });
+		this.modeBtns = [];
+		const items: Array<[TripDayMode, string]> = [
+			["natural", "按自然日"],
+			["workday", "按工作日"]
+		];
+		for (const [id, text] of items) {
+			const btn = el("button", {
+				cls: "lg-trip-mode" + (this.mode === id ? " is-on" : ""),
+				attr: { type: "button", title: id === "natural" ? "从走到回一天不落" : "只数周一到周五" }
+			}) as HTMLButtonElement;
+			btn.setText(text);
+			btn.dataset.mode = id;
+			btn.addEventListener("click", () => {
+				if (this.mode === id) return;
+				this.mode = id;
+				this.modeBtns.forEach((b) => b.toggleClass("is-on", b.dataset.mode === id));
+				this.legsNoteEl?.setText(this.modeNote());
+				this.legs.forEach((d) => {
+					if (!d.daysCustom) d.days = String(this.autoDays(d) || "");
+				});
+				const { currency, decimal } = this.plugin.store.data.settings;
+				this.paintLegs(currency, decimal);
+				this.paintSummary(currency, decimal);
+			});
+			this.modeBtns.push(btn);
+			row.appendChild(btn);
+		}
+		return row;
+	}
+
+	private range(): { from?: string; to?: string } {		const legs = this.legs.filter((d) => d.from && d.to);
 		if (!legs.length) return {};
 		const from = legs.map((d) => d.from).sort()[0];
 		const to = legs.map((d) => d.to).sort().pop();
@@ -659,14 +706,35 @@ export class TripModal extends Modal {
 			return;
 		}
 		const trip = this.trip
-			? this.plugin.store.updateTrip(this.trip.id, { name: this.name, legs, note: this.note })
-			: this.plugin.store.addTrip({ name: this.name, legs, note: this.note });
+			? this.plugin.store.updateTrip(this.trip.id, { name: this.name, legs, dayMode: this.mode, note: this.note })
+			: this.plugin.store.addTrip({ name: this.name, legs, dayMode: this.mode, note: this.note });
 		if (!trip) return;
+		// 这张单子用的标准，记成下一次新建时的默认 —— 「填一次，以后自动带」。
+		// 只影响以后：单子上已经写死了 perDay / days，旧单子的补贴金额不会跟着变。
+		this.rememberDefaults(legs);
 		this.saveDraftIncome();
 		this.plugin.store.setTripEntries(trip.id, this.entryIds);
 		this.plugin.store.setTripIncomes(trip.id, this.incomeEntryIds);
 		new Notice(this.trip ? "已保存报销单" : this.draft ? `已记好「${trip.name}」` : `已建好「${trip.name}」`);
 		this.onDone?.();
 		this.close();
+	}
+
+	/** 把这次用的补贴标准 / 天数口径存成设置里的默认（下次新建自动带出来） */
+	private rememberDefaults(legs: TripLeg[]): void {
+		const store = this.plugin.store;
+		const settings = store.data.settings;
+		const perDay = legs.find((l) => typeof l.perDay === "number")?.perDay;
+		let dirty = false;
+		if (typeof perDay === "number" && perDay > 0 && perDay !== settings.travelPerDay) {
+			settings.travelPerDay = perDay;
+			dirty = true;
+		}
+		const mode: TripDayMode = this.mode === "workday" ? "workday" : "natural";
+		if ((settings.travelDayMode || "natural") !== mode) {
+			settings.travelDayMode = mode;
+			dirty = true;
+		}
+		if (dirty) store.markChanged();
 	}
 }

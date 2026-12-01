@@ -341,6 +341,11 @@ export interface LedgerSettings {
 	dailyBudgetHint: boolean;
 	/** 出差补贴的默认标准：每天多少（自然日）。新建报销单时带出来，每段还能单独改 */
 	travelPerDay: number;
+	/**
+	 * 补贴天数默认怎么数：自然日 = 从走到回一天不落；工作日 = 只数周一到周五。
+	 * 老账本没有这一格，按 natural 读；单张报销单自己的 dayMode 优先。
+	 */
+	travelDayMode?: TripDayMode;
 	/** 年度目标，key 是年份（"2026"），值是一段自由文本 */
 	goals: Record<string, string>;
 	/**
@@ -422,9 +427,18 @@ export interface Project {
 }
 
 /**
+ * 补贴天数怎么数。
+ *
+ * natural = 自然日，从走到回一天不落（8/29 走、8/31 回 = 3 天）；
+ * workday = 工作日，只数周一到周五（周五走、周一回 = 2 天）。
+ * 只跳周末，不算法定节假日 —— 那玩意儿每年不一样，硬编码进去第二年就错。
+ */
+export type TripDayMode = "natural" | "workday";
+
+/**
  * 一段出差行程：去了哪、几号到几号、每天补贴多少。
  *
- * 天数按自然日算（含头含尾）：8/29 走、8/31 回，就是 3 天。
+ * 天数默认按自然日算（含头含尾）：8/29 走、8/31 回，就是 3 天。
  * 真要少算，就在 days 上填个数 —— 但日期的意思不变。
  */
 export interface TripLeg {
@@ -434,7 +448,7 @@ export interface TripLeg {
 	to: string;
 	/** 每天补贴。留空 = 设置里的默认值（180） */
 	perDay?: number;
-	/** 覆盖天数：留空 = from 到 to 的自然日 */
+	/** 覆盖天数：留空 = from 到 to 按这张单子的 dayMode 数 */
 	days?: number;
 	/** 去哪：北京、马鞍山… */
 	place?: string;
@@ -454,6 +468,12 @@ export interface Trip {
 	name: string;
 	/** 行程段，按出发日期升序 */
 	legs: TripLeg[];
+	/**
+	 * 这张单子按什么数天数。留空 = 自然日（老单子全是这个口径）。
+	 * 存在单子上而不是只放设置里：以后你在设置里改成「按工作日」，
+	 * 已经报过的单子天数、补贴金额一分都不会跟着变。
+	 */
+	dayMode?: TripDayMode;
 	/** 垫付的交通 / 住宿支出 */
 	entryIds: string[];
 	/** 到账的收入记录，可能分几笔 */

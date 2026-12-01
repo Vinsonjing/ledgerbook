@@ -9,7 +9,7 @@
  * 动画和配色都在 styles.css 的 .lg-guide 一段里，这里只负责结构。
  */
 import { t } from "../i18n";
-import { clearDemo, hasDemo, seedDemo } from "../demo";
+import { hasDemo, seedDemo } from "../demo";
 import type FinanceLedgerPlugin from "../main";
 
 interface Step {
@@ -33,7 +33,7 @@ function steps(): Step[] {
 		{
 			emoji: "🎯",
 			title: t("月底想看「钱去哪了」"),
-			text: t("年度和统计在页签里；换月份点标题两边的箭头。想先看看长什么样，我塞一版示例给你 —— 每个功能各一条。")
+			text: t("年度和统计在页签里；换月份点标题两边的箭头。日历上现在这版是示例 —— 每个功能各一条，随时能在顶上那条横幅里一键清空。")
 		}
 	];
 }
@@ -41,8 +41,10 @@ function steps(): Step[] {
 /** 需要在月视图渲染完后调用；返回是否画了引导 */
 export function maybeShowOnboarding(c: HTMLElement, plugin: FinanceLedgerPlugin, onChange: () => void): boolean {
 	if (plugin.settings.onboarded) return false;
-	// 老用户（账本里已经有东西）不打扰，直接记账为「已看过」
-	if (plugin.store.data.entries.length) {
+	// 首装会自动塞一版示例（见 main.ts seedDemoOnce），所以「有记录」不再等于「老用户」：
+	// 账本里全是示例时照样要引导；一条示例都没有、却有真记录的，才是真的老用户，静默跳过
+	const demo = hasDemo(plugin.store);
+	if (!demo && plugin.store.data.entries.length) {
 		void dismiss(plugin);
 		return false;
 	}
@@ -75,7 +77,7 @@ export function maybeShowOnboarding(c: HTMLElement, plugin: FinanceLedgerPlugin,
 		dots.empty();
 		list.forEach((_, i) => dots.createDiv({ cls: "lg-guide-dot" + (i === index ? " is-on" : "") }));
 		prev.toggleClass("is-hidden", index === 0);
-		next.textContent = index === list.length - 1 ? t("塞一版示例看看") : t("下一步");
+		next.textContent = index === list.length - 1 ? (demo ? t("开始记账") : t("塞一版示例看看")) : t("下一步");
 	};
 
 	prev.addEventListener("click", () => {
@@ -90,9 +92,11 @@ export function maybeShowOnboarding(c: HTMLElement, plugin: FinanceLedgerPlugin,
 			paint();
 			return;
 		}
-		// 最后一步：塞示例（先清掉可能残留的旧示例，避免重复）
-		if (hasDemo(plugin.store)) clearDemo(plugin.store);
-		seedDemo(plugin.store);
+		// 最后一步：示例已经在账本里了（首装自动塞的）就直接进账本；
+		// 没有的话现塞一版，先清掉可能残留的旧示例，避免重复
+		if (!hasDemo(plugin.store)) {
+			seedDemo(plugin.store);
+		}
 		close(mask);
 		void dismiss(plugin);
 		onChange();

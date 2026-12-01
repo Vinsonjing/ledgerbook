@@ -87,6 +87,8 @@ function normalizeTrip(raw: Partial<Trip> & { id: string }): Trip {
 		id: raw.id,
 		name: (raw.name || "").trim() || "未命名出差",
 		legs,
+		// 认不出的模式按自然日读 —— 老单子没有这一格，语义正好就是自然日
+		dayMode: raw.dayMode === "workday" ? "workday" : undefined,
 		entryIds: Array.isArray(raw.entryIds) ? raw.entryIds.filter((x): x is string => typeof x === "string") : [],
 		incomeEntryIds: Array.isArray(raw.incomeEntryIds)
 			? raw.incomeEntryIds.filter((x): x is string => typeof x === "string")
@@ -479,6 +481,15 @@ export class LedgerStore {
 				});
 			}
 		});
+		// 14 = 补一个「出差」收入分类。只在老账本升级那一次补：自己删掉的人，
+		// 版本号已经是 14，下次读盘不会再被硬塞回来。
+		if ((Number(raw.version) || 0) < 14) {
+			const hasTripIncome = data.categories.some(
+				(c) => c.kind === "income" && (c.id === "i-trip" || /出差|差旅|business\s*trip/i.test(c.name))
+			);
+			const fresh = createDefaultData().categories.find((c) => c.id === "i-trip");
+			if (!hasTripIncome && fresh) data.categories.push({ ...fresh });
+		}
 		// 物品分类：逐字段重建。字段不存在 = 老账本 → 空表（不替人编分类）；
 		// 存在但是空 = 你自己删光了，也别塞回来。
 		data.goodsCategories = data.goodsCategories
@@ -2103,11 +2114,12 @@ export class LedgerStore {
 		if (t) t.entryIds.push(keepId);
 	}
 
-	addTrip(input: { name: string; legs: Trip["legs"]; entryIds?: string[]; incomeEntryIds?: string[]; note?: string }): Trip {
+	addTrip(input: { name: string; legs: Trip["legs"]; dayMode?: Trip["dayMode"]; entryIds?: string[]; incomeEntryIds?: string[]; note?: string }): Trip {
 		const trip: Trip = {
 			id: uid("tp"),
 			name: (input.name || "").trim() || "未命名出差",
 			legs: (input.legs || []).map((l) => ({ ...l })),
+			dayMode: input.dayMode === "workday" ? "workday" : undefined,
 			entryIds: [],
 			incomeEntryIds: [],
 			note: (input.note || "").trim() || undefined,
@@ -2123,12 +2135,14 @@ export class LedgerStore {
 	/** 保存单子本身（名称、行程、备注）。成员单独用 setTripEntries / setTripIncomes */
 	updateTrip(
 		id: string,
-		patch: { name: string; legs: Trip["legs"]; note?: string }
+		patch: { name: string; legs: Trip["legs"]; dayMode?: Trip["dayMode"]; note?: string }
 	): Trip | undefined {
 		const t = this.data.trips.find((x) => x.id === id);
 		if (!t) return undefined;
 		t.name = (patch.name || "").trim() || t.name;
 		t.legs = (patch.legs || []).map((l) => ({ ...l })).sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
+		// 只在换过的时候写：一直按自然日的单子保持「没这一格」，和 light 的老数据同形状
+		t.dayMode = patch.dayMode === "workday" ? "workday" : undefined;
 		t.note = (patch.note || "").trim() || undefined;
 		this.touch();
 		return t;
