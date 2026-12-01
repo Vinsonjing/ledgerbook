@@ -51,9 +51,10 @@ export class YearView extends ItemView {
 		const cur = data.settings.currency;
 		const dec = data.settings.decimal;
 		const year = this.plugin.ui.year;
-		const agg = yearAgg(data, year);
-		const prev = yearAgg(data, year - 1);
-		const pool = budgetPool(data, year);
+		const tripOn = this.plugin.moduleOn("trip");
+		const agg = yearAgg(data, year, tripOn);
+		const prev = yearAgg(data, year - 1, tripOn);
+		const pool = budgetPool(data, year, tripOn);
 		const poolRows = new Map(pool.rows.map((r) => [r.key, r]));
 
 		c.appendChild(

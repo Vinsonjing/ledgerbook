@@ -53,8 +53,9 @@ export class StatsView extends ItemView {
 		const data = this.plugin.store.data;
 		const cur = data.settings.currency;
 		const dec = data.settings.decimal;
-		const all = allTimeAgg(data);
-		const series = yearlySeries(data);
+		const tripOn = this.plugin.moduleOn("trip");
+		const all = allTimeAgg(data, tripOn);
+		const series = yearlySeries(data, tripOn);
 
 		c.appendChild(
 			buildToolbar(this.plugin, this.leaf, "stats", {
@@ -93,7 +94,7 @@ export class StatsView extends ItemView {
 	private buildKpis(all: AllTimeAgg, cur: string, dec: number): HTMLElement {
 		const row = el("div", { cls: "lg-kpi-row lg-kpi-row-5" });
 		// 标了「出差待报销」的垫付没算进总支出：这行小字要交代，否则和流水对不上
-		const pend = pendingReimb(this.plugin.store.data);
+		const pend = pendingReimb(this.plugin.store.data, undefined, this.plugin.moduleOn("trip"));
 		row.appendChild(
 			kpi(
 				"总支出",
@@ -266,7 +267,7 @@ export class StatsView extends ItemView {
 	/* ---------------- 分类跨年趋势 ---------------- */
 
 	private buildCategoryTrend(cur: string, dec: number): HTMLElement {
-		const { years, rows, total } = categoryTrend(this.plugin.store.data, 6);
+		const { years, rows, total } = categoryTrend(this.plugin.store.data, 6, this.plugin.moduleOn("trip"));
 		const card = el("div", { cls: "lg-card" });
 		const head = el("div", { cls: "lg-card-head" });
 		head.appendChild(el("h3", { text: "分类的这些年" }));
@@ -327,7 +328,7 @@ export class StatsView extends ItemView {
 	/* ---------------- 月度季节性 ---------------- */
 
 	private buildSeasonality(cur: string, dec: number): HTMLElement {
-		const points = seasonality(this.plugin.store.data);
+		const points = seasonality(this.plugin.store.data, this.plugin.moduleOn("trip"));
 		const card = el("div", { cls: "lg-card" });
 		const head = el("div", { cls: "lg-card-head" });
 		head.appendChild(el("h3", { text: "一年里哪个月最烧钱" }));
@@ -368,7 +369,7 @@ export class StatsView extends ItemView {
 	/* ---------------- 全期之最 ---------------- */
 
 	private buildHighlights(cur: string, dec: number): HTMLElement {
-		const h = highlights(this.plugin.store.data);
+		const h = highlights(this.plugin.store.data, this.plugin.moduleOn("trip"));
 		const card = el("div", { cls: "lg-card" });
 		const head = el("div", { cls: "lg-card-head" });
 		head.appendChild(el("h3", { text: "全期之最" }));

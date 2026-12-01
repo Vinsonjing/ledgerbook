@@ -312,7 +312,7 @@ export function demoBundle(): DemoBundle {
 			date: d11,
 			note: "上海出差：酒店",
 			pendingReimb: true,
-			memo: "示例：勾了「出差待报销」，概览里只用一行小字记着，不撑大本月支出"
+			memo: "示例：出差垫付的一笔 —— 报销到账后核销，净收入看「出差」页"
 		}),
 
 		// ⑬⑭ 项目：跨几笔的一件事，还能记报销

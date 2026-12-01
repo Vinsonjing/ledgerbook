@@ -196,7 +196,7 @@ export class BudgetTableModal extends Modal {
 		clear(this.body);
 
 		// 每个月的「已花」由总额一次算完，别再逐月 monthAgg（12 次全表扫描）
-		for (const row of budgetPool(data, this.year).rows) {
+		for (const row of budgetPool(data, this.year, this.plugin.moduleOn("trip")).rows) {
 			const key = row.key;
 			const had = typeof data.budgets[key] === "number" ? data.budgets[key] : 0;
 			const draft: Draft = {

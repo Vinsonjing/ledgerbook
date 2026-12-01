@@ -275,7 +275,7 @@ export class ListView extends ItemView {
 		// 出差单上的记录：垫付在到账后不算支出，到账只算净收入，这里标一下免得对不上。
 		// 到账那条光写「出差 · 到账」没人看得出这趟到底报了多少，直接把整单的结账行摊开：
 		// 垫付 / 补贴 / 应报 / 到账 / 净收入 / 多报少报，和报销单弹窗底部一模一样。
-		const trip = this.plugin.store.tripOfEntry(e.id);
+		const trip = this.plugin.moduleOn("trip") ? this.plugin.store.tripOfEntry(e.id) : undefined;
 		if (trip) {
 			const tr = tripRowsById.get(trip.id);
 			nameCell.appendChild(
@@ -295,7 +295,7 @@ export class ListView extends ItemView {
 			if (e.kind === "income" && tr) {
 				nameCell.appendChild(tripSettleBlock(tr, cur, dec));
 			}
-		} else if (e.kind === "expense" && e.pendingReimb) {
+		} else if (e.kind === "expense" && e.pendingReimb && this.plugin.moduleOn("trip")) {
 			// 记的时候就勾了「出差待报销」、还没建单子：也得看得见，否则这条像凭空少算了
 			nameCell.appendChild(
 				el("span", {

@@ -137,7 +137,8 @@ export class MonthView extends ItemView {
 		const key = this.plugin.ui.month;
 		const { year, month } = parseKey(key);
 		const data = this.plugin.store.data;
-		const agg = monthAgg(data, key);
+		const tripOn = this.plugin.moduleOn("trip");
+		const agg = monthAgg(data, key, tripOn);
 
 		const budgetBtn = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: "预算" });
 		budgetBtn.addEventListener("click", () => new BudgetTableModal(this.app, this.plugin, year, key).open());
@@ -160,7 +161,7 @@ export class MonthView extends ItemView {
 		c.appendChild(this.buildTopCards(year));
 
 		const pool = this.plugin.moduleOn("budget")
-			? buildPoolBanner(budgetPool(data, year), data.settings.currency, data.settings.decimal, () =>
+			? buildPoolBanner(budgetPool(data, year, this.plugin.moduleOn("trip")), data.settings.currency, data.settings.decimal, () =>
 					new BudgetTableModal(this.app, this.plugin, year).open()
 				)
 			: null;
@@ -604,7 +605,7 @@ export class MonthView extends ItemView {
 		);
 
 		// 用 yearAgg 而不是自己扫一遍：分次记录要按摊到这一年的部分算
-		const ya = yearAgg(data, year);
+		const ya = yearAgg(data, year, this.plugin.moduleOn("trip"));
 		const exp = ya.expense;
 		const inc = ya.income;
 		const net = inc - exp;
@@ -804,7 +805,7 @@ export class MonthView extends ItemView {
 		const cells = monthGrid(year, month, weekStart);
 		const dailyBudget = agg.budget > 0 ? agg.budget / daysInMonth(year, month) : 0;
 		const weekRange = currentWeekRange(weekStart);
-		const byDay = dayItemsMap(data);
+		const byDay = dayItemsMap(data, this.plugin.moduleOn("trip"));
 
 		cells.forEach((cell) => {
 			const cellEl = el("div", { cls: "lg-cell", attr: { "data-date": cell.date } });
@@ -1085,7 +1086,7 @@ export class MonthView extends ItemView {
 		const rows = el("div", { cls: "lg-stat-list" });
 		// 出差单：这个月有没有核销掉的垫付 / 只算净额的收入。数字本身已经按净额聚合了，
 		// 这里只补一句「为什么比流水少」，不然对不上会以为是漏记
-		const acct = tripAccounting(data);
+		const acct = tripAccounting(data, this.plugin.moduleOn("trip"));
 		const advancedHere = data.entries
 			.filter((e) => e.kind === "expense" && e.month === agg.key && acct.advanced.has(e.id))
 			.reduce((s, e) => s + netOf(e), 0);
@@ -1097,7 +1098,7 @@ export class MonthView extends ItemView {
 		rows.appendChild(expRow);
 		// 还挂在「待报销」里的垫付：钱已经花出去了，只是公司还没还 ——
 		// 不写这一行，支出比流水少一截，看着像漏记了
-		const pend = pendingReimb(data, agg.key);
+		const pend = pendingReimb(data, agg.key, this.plugin.moduleOn("trip"));
 		if (pend.total > 0) {
 			rows.appendChild(
 				el("div", {

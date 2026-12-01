@@ -316,9 +316,12 @@ export interface TripAccounting {
 	incomeNet: Map<string, number>;
 }
 
-export function tripAccounting(data: LedgerData): TripAccounting {
+export function tripAccounting(data: LedgerData, tripOn = true): TripAccounting {
 	const advanced = new Set<string>();
 	const incomeNet = new Map<string, number>();
+	// 出差模块关掉的人：没有报销单这回事，垫付的钱就照普通支出算，
+	// 不能因为「以前标过待报销」就让统计少一截 —— 那是付费功能越界管了基础账
+	if (!tripOn) return { advanced, incomeNet };
 	if (!data.trips?.length) return { advanced, incomeNet };
 	const byId = new Map(data.entries.map((e) => [e.id, e]));
 	for (const trip of data.trips) {
@@ -353,8 +356,9 @@ export interface PendingReimb {
  * 概览必须用一行小字交代它们有多少，否则支出比流水少一截，看着像漏记了。
  * month 传了就只看这个月（按记录所在的月份算，不按到账时间）。
  */
-export function pendingReimb(data: LedgerData, month?: string): PendingReimb {
-	const acct = tripAccounting(data);
+export function pendingReimb(data: LedgerData, month?: string, tripOn = true): PendingReimb {
+	if (!tripOn) return { total: 0, count: 0 };
+	const acct = tripAccounting(data, tripOn);
 	let total = 0;
 	let count = 0;
 	for (const e of data.entries) {
@@ -389,15 +393,15 @@ export interface EntryShare {
 	occurrences: Occurrence[];
 }
 
-export function entryShares(data: LedgerData): EntryShare[] {
+export function entryShares(data: LedgerData, tripOn = true): EntryShare[] {
 	const out: EntryShare[] = [];
 	// 出差单的核销：垫付不再算支出，到账只计净额。放在这里，
 	// 月/年/统计/预算池就都跟着走同一套口径了
-	const acct = tripAccounting(data);
+	const acct = tripAccounting(data, tripOn);
 	for (const e of data.entries) {
 		// 已核销的垫付、以及标了「出差待报销」的垫付，都不算支出。
 		// 放在这里一次，月/年/统计/预算池/季节性就全跟着走同一套口径
-		if (e.kind === "expense" && (acct.advanced.has(e.id) || e.pendingReimb === true)) continue;
+		if (e.kind === "expense" && (acct.advanced.has(e.id) || (tripOn && e.pendingReimb === true))) continue;
 		let occ = occurrencesOf(e);
 		if (e.kind === "income") {
 			const net = acct.incomeNet.get(e.id);
@@ -421,7 +425,7 @@ export function entryShares(data: LedgerData): EntryShare[] {
 	return out;
 }
 
-export function monthAgg(data: LedgerData, key: string): MonthAgg {
+export function monthAgg(data: LedgerData, key: string, tripOn = true): MonthAgg {
 	const { year, month } = parseKey(key);
 	const days: Record<string, DayAgg> = {};
 	const cats = new Map<string, CategoryAgg>();
@@ -434,7 +438,7 @@ export function monthAgg(data: LedgerData, key: string): MonthAgg {
 	let expenseCount = 0;
 	let maxExpense = 0;
 
-	for (const sh of entryShares(data)) {
+	for (const sh of entryShares(data, tripOn)) {
 		if (sh.month !== key) continue;
 		const e = sh.entry;
 		count++;
@@ -485,9 +489,9 @@ export function monthAgg(data: LedgerData, key: string): MonthAgg {
 	};
 }
 
-export function yearAgg(data: LedgerData, year: number): YearAgg {
+export function yearAgg(data: LedgerData, year: number, tripOn = true): YearAgg {
 	const months: MonthAgg[] = [];
-	for (let m = 0; m < 12; m++) months.push(monthAgg(data, keyOf(year, m)));
+	for (let m = 0; m < 12; m++) months.push(monthAgg(data, keyOf(year, m), tripOn));
 	const cats = new Map<string, CategoryAgg>();
 	const catById = new Map(data.categories.map((c) => [c.id, c]));
 	const seen = new Set<string>();
@@ -499,7 +503,7 @@ export function yearAgg(data: LedgerData, year: number): YearAgg {
 	const days = new Set<string>();
 	const prefix = String(year);
 
-	for (const sh of entryShares(data)) {
+	for (const sh of entryShares(data, tripOn)) {
 		if (!sh.month.startsWith(prefix)) continue;
 		const e = sh.entry;
 		// 分次记录可能摊到这一年里的好几个月，笔数只能算一次
@@ -564,17 +568,17 @@ export interface DayItem {
 	createdAt: number;
 }
 
-export function dayItems(data: LedgerData, date: string): DayItem[] {
-	return dayItemsMap(data).get(date) || [];
+export function dayItems(data: LedgerData, date: string, tripOn = true): DayItem[] {
+	return dayItemsMap(data, tripOn).get(date) || [];
 }
 
 /**
  * 整月的日历用这个：一次遍历把所有日子分好，别每格都重新扫一遍账本。
  * 分次记录会落在它摊到的每一天上，金额是单次的，点开改的还是整笔。
  */
-export function dayItemsMap(data: LedgerData): Map<string, DayItem[]> {
+export function dayItemsMap(data: LedgerData, tripOn = true): Map<string, DayItem[]> {
 	const map = new Map<string, DayItem[]>();
-	const acct = tripAccounting(data);
+	const acct = tripAccounting(data, tripOn);
 	const put = (date: string, item: DayItem) => {
 		const list = map.get(date);
 		if (list) list.push(item);
@@ -589,7 +593,7 @@ export function dayItemsMap(data: LedgerData): Map<string, DayItem[]> {
 			if (net !== undefined) occ = scaleOccurrences(occ, net);
 		}
 		const advanced = e.kind === "expense" && acct.advanced.has(e.id);
-		const pending = e.kind === "expense" && e.pendingReimb === true && !advanced;
+		const pending = tripOn && e.kind === "expense" && e.pendingReimb === true && !advanced;
 		const s = e.spread;
 		for (const o of occ) {
 			if (!o.date) continue;
@@ -684,7 +688,7 @@ export interface AllTimeAgg {
 	avgYearExpense: number;
 }
 
-export function allTimeAgg(data: LedgerData): AllTimeAgg {
+export function allTimeAgg(data: LedgerData, tripOn = true): AllTimeAgg {
 	const months = new Set<string>();
 	const years = new Set<number>();
 	const days = new Set<string>();
@@ -693,7 +697,7 @@ export function allTimeAgg(data: LedgerData): AllTimeAgg {
 	let expense = 0;
 	let income = 0;
 
-	for (const sh of entryShares(data)) {
+	for (const sh of entryShares(data, tripOn)) {
 		const e = sh.entry;
 		months.add(sh.month);
 		years.add(Number(sh.month.slice(0, 4)));
@@ -743,9 +747,9 @@ export interface YearPoint {
 }
 
 /** 每年一行，按年份升序 —— 全期看板的主干数据 */
-export function yearlySeries(data: LedgerData): YearPoint[] {
+export function yearlySeries(data: LedgerData, tripOn = true): YearPoint[] {
 	const map = new Map<number, { year: number; expense: number; income: number; count: number; expenseCount: number; months: Set<string>; seen: Set<string> }>();
-	for (const sh of entryShares(data)) {
+	for (const sh of entryShares(data, tripOn)) {
 		const y = Number(sh.month.slice(0, 4));
 		if (!Number.isFinite(y)) continue;
 		let p = map.get(y);
@@ -794,13 +798,13 @@ export interface SeasonPoint {
  * 月度季节性：把各年同一个月的支出叠起来。
  * 这个必须跨年才有意义 —— 单看一年，「2 月花得少」可能只是那年 2 月没怎么出门。
  */
-export function seasonality(data: LedgerData): SeasonPoint[] {
+export function seasonality(data: LedgerData, tripOn = true): SeasonPoint[] {
 	const exp = new Array<number>(12).fill(0);
 	const inc = new Array<number>(12).fill(0);
 	const perMonth: Set<number>[] = Array.from({ length: 12 }, () => new Set<number>());
 	const allYears = new Set<number>();
 
-	for (const sh of entryShares(data)) {
+	for (const sh of entryShares(data, tripOn)) {
 		const m = Number(sh.month.slice(5, 7)) - 1;
 		const y = Number(sh.month.slice(0, 4));
 		if (m < 0 || m > 11 || !Number.isFinite(y)) continue;
@@ -830,8 +834,8 @@ export interface CatTrendRow {
 }
 
 /** 分类 × 年份：看哪一类在悄悄膨胀 */
-export function categoryTrend(data: LedgerData, topN = 6): { years: number[]; rows: CatTrendRow[]; total: number } {
-	const shares = entryShares(data).filter((s) => s.entry.kind === "expense");
+export function categoryTrend(data: LedgerData, topN = 6, tripOn = true): { years: number[]; rows: CatTrendRow[]; total: number } {
+	const shares = entryShares(data, tripOn).filter((s) => s.entry.kind === "expense");
 	const years = [...new Set(shares.map((s) => Number(s.month.slice(0, 4))))].filter((y) => Number.isFinite(y)).sort((a, b) => a - b);
 	const idx = new Map(years.map((y, i) => [y, i]));
 	const catById = new Map(data.categories.map((c) => [c.id, c]));
@@ -877,14 +881,14 @@ export interface Highlights {
 }
 
 /** 全期之最：几个「回头看一眼会哇一声」的数字 */
-export function highlights(data: LedgerData): Highlights {
+export function highlights(data: LedgerData, tripOn = true): Highlights {
 	const catById = new Map(data.categories.map((c) => [c.id, c]));
 	const dayMap = new Map<string, { date: string; amount: number; count: number }>();
 	const monthMap = new Map<string, number>();
 	let maxEntry: Entry | undefined;
 	let expenseTotal = 0;
 
-	for (const sh of entryShares(data)) {
+	for (const sh of entryShares(data, tripOn)) {
 		const e = sh.entry;
 		if (e.kind !== "expense") continue;
 		expenseTotal += sh.amount;
@@ -1700,7 +1704,7 @@ export interface BudgetPool {
 	skipped: number;
 }
 
-export function budgetPool(data: LedgerData, year: number): BudgetPool {
+export function budgetPool(data: LedgerData, year: number, tripOn = true): BudgetPool {
 	const today = todayISO();
 	const curYear = Number(today.slice(0, 4));
 	const curMonth = Number(today.slice(5, 7)) - 1;
@@ -1712,7 +1716,7 @@ export function budgetPool(data: LedgerData, year: number): BudgetPool {
 	// 月视图每次重绘都要算这个总额
 	const spent = new Map<string, number>();
 	const prefix = String(year);
-	for (const sh of entryShares(data)) {
+	for (const sh of entryShares(data, tripOn)) {
 		if (sh.entry.kind !== "expense" || !sh.month.startsWith(prefix)) continue;
 		spent.set(sh.month, (spent.get(sh.month) || 0) + sh.amount);
 	}
