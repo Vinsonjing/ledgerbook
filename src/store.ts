@@ -78,6 +78,7 @@ function normalizeTrip(raw: Partial<Trip> & { id: string }): Trip {
 						to: l.to < l.from ? l.from : l.to,
 						perDay: Number.isFinite(perDay) && perDay >= 0 ? perDay : undefined,
 						days: Number.isFinite(days) && days > 0 ? days : undefined,
+						origin: String(l.origin || "").trim() || undefined,
 						place: String(l.place || "").trim() || undefined
 					};
 				})
@@ -306,6 +307,14 @@ export class LedgerStore {
 	private writing = false;
 	/** load() 成功读到磁盘内容后置 true。没置 true 之前一律不许写盘 —— 防止拿空数据盖掉真账本 */
 	private hydrated = false;
+	/**
+	 * 这次会话里账本有过记录。
+	 *
+	 * 用来区分两种「要写一份空账本」：
+	 * - 启动时读盘失败 / 文件还没索引到 → 空数据是假的，拦住（hadEntries 还是 false）；
+	 * - 人把最后一条删了、把示例清了 → 空得有理，放行（hadEntries 早就是 true）。
+	 */
+	private hadEntries = false;
 	/** 文件在，但解析不了：进只读模式，绝不让一次保存把坏文件换成空账本 */
 	private degraded = false;
 	/** 我们自己最后写进磁盘的原文，用来分辨「盘上的变化是不是别人改的」 */
@@ -351,6 +360,7 @@ export class LedgerStore {
 		if (parsed) {
 			const migrated = this.migrate(parsed);
 			this.data = migrated;
+			if (migrated.entries.length) this.hadEntries = true;
 			this.lastWritten = raw;
 			this.lastStat = await this.statPath();
 			if ((parsed.version || 0) !== DATA_VERSION) {
@@ -828,10 +838,17 @@ export class LedgerStore {
 		if (!this.data.entries.length) {
 			const existing = await this.readRaw();
 			if (existing && /"entries"\s*:\s*\[\s*\{/.test(existing)) {
-				console.error("[ledgerbook] 拦下一次空数据覆盖");
-				new Notice("这次要保存的内容是空的，但磁盘上的账本有记录，已拦下，原文件没有改动。", 12000);
-				return;
+				// 这次会话里本来有记录，现在一条不剩 —— 那是人一条条删的（删最后一条、清空示例），
+				// 该让他删。清空前先留一份「清空」备份，后悔还捞得回来。
+				if (!this.hadEntries) {
+					console.error("[ledgerbook] 拦下一次空数据覆盖");
+					new Notice("这次要保存的内容是空的，但磁盘上的账本有记录，已拦下，原文件没有改动。", 12000);
+					return;
+				}
+				await this.backup("清空");
 			}
+		} else {
+			this.hadEntries = true;
 		}
 		const content = this.serialize();
 		// 内容一模一样就别写：一次多余的写入 = 同步盘传 1.8MB + 编辑器整篇重排 + 一次 diff 噪音

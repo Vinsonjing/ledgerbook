@@ -176,8 +176,10 @@ export function tripDaysOf(from: string, to: string, mode: Trip["dayMode"] = "na
 export interface TripLegRow {
 	from: string;
 	to: string;
+	/** 从哪出发（选填） */
+	origin?: string;
 	place?: string;
-	/** 这段算几天：填了 days 就用它，否则按自然日 */
+	/** 这段算几天：填了 days 就用它，否则按这张单子的 dayMode */
 	days: number;
 	perDay: number;
 	allowance: number;
@@ -217,7 +219,7 @@ function tripLegRows(trip: Trip, fallbackPerDay: number): TripLegRow[] {
 			const perDay = typeof l.perDay === "number" && l.perDay >= 0 ? l.perDay : fallbackPerDay;
 			const days =
 				typeof l.days === "number" && l.days > 0 ? Math.round(l.days) : tripDaysOf(l.from, l.to, trip.dayMode);
-			return { from: l.from, to: l.to, place: l.place, days, perDay, allowance: round2(days * perDay) };
+			return { from: l.from, to: l.to, origin: l.origin, place: l.place, days, perDay, allowance: round2(days * perDay) };
 		})
 		.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
 }

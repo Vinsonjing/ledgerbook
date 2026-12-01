@@ -450,7 +450,9 @@ export interface TripLeg {
 	perDay?: number;
 	/** 覆盖天数：留空 = from 到 to 按这张单子的 dayMode 数 */
 	days?: number;
-	/** 去哪：北京、马鞍山… */
+	/** 从哪出发：公司、上海… 选填 —— 填了行程里会显示成「上海 → 北京」 */
+	origin?: string;
+	/** 去哪：北京、马鞍山… 选填 */
 	place?: string;
 }
 

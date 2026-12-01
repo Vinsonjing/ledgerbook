@@ -227,7 +227,7 @@ export class TripView extends ItemView {
 			r.legs.forEach((l) => {
 				const row = el("div", { cls: "lg-trip-leg-view" });
 				row.appendChild(el("span", { cls: "lg-trip-leg-date", text: `${l.from}${l.to !== l.from ? ` → ${l.to}` : ""}` }));
-				row.appendChild(el("span", { cls: "lg-trip-leg-place", text: l.place || "—" }));
+				row.appendChild(el("span", { cls: "lg-trip-leg-place", text: l.place ? (l.origin ? `${l.origin} → ${l.place}` : l.place) : "—" }));
 				row.appendChild(el("span", { cls: "lg-trip-leg-days", text: `${l.days} 天 × ${fmtMoney(l.perDay, cur, dec)}` }));
 				row.appendChild(el("span", { cls: "lg-trip-leg-allow", text: fmtMoney(l.allowance, cur, dec) }));
 				legs.appendChild(row);

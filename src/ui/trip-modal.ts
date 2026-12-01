@@ -27,6 +27,8 @@ interface LegDraft {
 	from: string;
 	to: string;
 	place: string;
+	/** 从哪出发，选填 */
+	origin: string;
 	/** 每天补贴，空 = 用设置里的默认值 */
 	perDay: string;
 	/** 天数：默认按自然日自动带出来，手动改过就不再跟着日期走 */
@@ -87,6 +89,7 @@ export class TripModal extends Modal {
 				from: l.from,
 				to: l.to,
 				place: l.place || "",
+				origin: l.origin || "",
 				perDay: l.perDay === undefined ? "" : String(l.perDay),
 				days: String(l.days || tripDaysOf(l.from, l.to, this.mode)),
 				daysCustom: typeof l.days === "number" && l.days > 0
@@ -96,7 +99,7 @@ export class TripModal extends Modal {
 			const anchor = seed?.kind === "expense" ? seed.date : draft && draft.date.length >= 10 ? draft.date : todayISO();
 			const day = anchor.slice(0, 10);
 			const perDay = String(fallbackPerDay);
-			this.legs = [{ from: day, to: day, place: "", perDay, days: "1", daysCustom: false }];
+			this.legs = [{ from: day, to: day, place: "", origin: "", perDay, days: "1", daysCustom: false }];
 		}
 	}
 
@@ -194,6 +197,7 @@ export class TripModal extends Modal {
 				from,
 				to: from,
 				place: "",
+				origin: last ? last.origin : "",
 				perDay: last ? last.perDay : String(this.plugin.store.data.settings.travelPerDay || 180),
 				days: "1",
 				daysCustom: false
@@ -399,7 +403,12 @@ export class TripModal extends Modal {
 				syncDays();
 			});
 
-			const place = el("input", { cls: "lg-input lg-trip-place", attr: { type: "text", placeholder: "去哪（选填）" } }) as HTMLInputElement;
+			const origin = el("input", { cls: "lg-input lg-trip-from", attr: { type: "text", placeholder: "从哪（选填）", title: "出发地，比如公司、上海" } }) as HTMLInputElement;
+			origin.value = d.origin;
+			origin.addEventListener("input", () => (d.origin = origin.value));
+			origin.addEventListener("keydown", (ev) => ev.stopPropagation());
+
+			const place = el("input", { cls: "lg-input lg-trip-place", attr: { type: "text", placeholder: "去哪（选填）", title: "目的地，比如北京" } }) as HTMLInputElement;
 			place.value = d.place;
 			place.addEventListener("input", () => (d.place = place.value));
 			place.addEventListener("keydown", (ev) => ev.stopPropagation());
@@ -433,7 +442,11 @@ export class TripModal extends Modal {
 			dates.appendChild(to);
 
 			const meta = el("div", { cls: "lg-trip-leg-meta" });
-			meta.appendChild(place);
+			const places = el("span", { cls: "lg-trip-places" });
+			places.appendChild(origin);
+			places.appendChild(el("span", { cls: "lg-trip-arrow", text: "→" }));
+			places.appendChild(place);
+			meta.appendChild(places);
 			meta.appendChild(perDay);
 			meta.appendChild(label("/天"));
 			meta.appendChild(days);
@@ -698,7 +711,8 @@ export class TripModal extends Modal {
 					to: d.to < d.from ? d.from : d.to,
 					perDay: Number.isFinite(perDay) && perDay >= 0 ? perDay : undefined,
 					days: d.daysCustom && Number.isFinite(days) && days > 0 ? Math.round(days) : undefined,
-					place: d.place.trim() || undefined
+					place: d.place.trim() || undefined,
+					origin: d.origin.trim() || undefined
 				};
 			});
 		if (!legs.length) {

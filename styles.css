@@ -8360,8 +8360,30 @@ input.lg-sav-amt {
 	width: 132px;
 }
 
+/* 「从哪 → 去哪」两个小格子，中间一个箭头，算一组 */
+.lg-trip-places {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+}
+
+.lg-trip-from,
 .lg-trip-place {
-	width: 130px;
+	width: 84px;
+}
+
+@media (max-width: 720px) {
+	.lg-trip-places {
+		flex: 1 1 100%;
+	}
+
+	.lg-trip-from,
+	.lg-trip-place {
+		width: auto;
+		flex: 1 1 0;
+		min-width: 0;
+	}
 }
 
 .lg-trip-perday {

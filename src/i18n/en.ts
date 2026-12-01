@@ -606,6 +606,11 @@ export const EN: Record<string, string> = {
 	"年度和统计在页签里；换月份点标题两边的箭头。想先看看长什么样，我塞一版示例给你 —— 每个功能各一条。":
 		"Yearly and stats live in the tabs; the arrows next to the title switch months. Want to see it in action? I can drop in a set of samples — one entry per feature.",
 	"塞一版示例看看": "Drop in the samples",
+	"重新播放新手指引": "Replay the first-run guide",
+	"塞一版示例数据（每个功能一条）": "Add the sample data (one entry per feature)",
+	"清空示例数据（不动真实记录）": "Clear the sample data (keeps your own entries)",
+	"出发地，比如公司、上海": "From, e.g. office or Shanghai",
+	"目的地，比如北京": "To, e.g. Beijing",
 	"开始记账": "Start recording",
 	"年度和统计在页签里；换月份点标题两边的箭头。日历上现在这版是示例 —— 每个功能各一条，随时能在顶上那条横幅里一键清空。":
 		"Yearly and stats live in the tabs; the arrows next to the title switch months. What you see on the calendar is a set of samples — one entry per feature, and the banner at the top clears them in one go.",

@@ -35,7 +35,7 @@ import { setUiLang, t } from "./i18n";
 import { YearView } from "./ui/year-view";
 import { MODULE_BY_ID, VIEW_MODULE, isPaidModule, moduleOn } from "./modules";
 import { accessState, moduleUnlocked } from "./license";
-import { hasDemo, seedDemo } from "./demo";
+import { clearDemo, hasDemo, seedDemo } from "./demo";
 
 const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
 	// 默认放一个中性的英文路径：社区版的用户多半不是中文用户，
@@ -123,6 +123,38 @@ export default class FinanceLedgerPlugin extends Plugin {
 			callback: async () => {
 				const path = await this.store.backup("手动");
 				new Notice(path ? `已备份到 ${path}` : "没有可备份的内容");
+			}
+		});
+
+		// 想再看一遍首装那套东西（换电脑、想给买家演示、或者自己把示例删了想找回来）
+		this.addCommand({
+			id: "replay-guide",
+			name: t("重新播放新手指引"),
+			callback: async () => {
+				this.settings.onboarded = false;
+				await this.savePluginSettings();
+				await this.activateView(VIEW_TYPE_MONTH);
+				this.refreshAllViews();
+			}
+		});
+		this.addCommand({
+			id: "seed-demo",
+			name: t("塞一版示例数据（每个功能一条）"),
+			callback: () => {
+				const n = seedDemo(this.store);
+				new Notice(`已放进 ${n} 条示例，看完点月视图顶上的「清空示例」就能删干净`);
+			}
+		});
+		this.addCommand({
+			id: "clear-demo",
+			name: t("清空示例数据（不动真实记录）"),
+			callback: () => {
+				if (!hasDemo(this.store)) {
+					new Notice("账本里没有示例数据");
+					return;
+				}
+				const n = clearDemo(this.store);
+				new Notice(`已清掉 ${n} 条示例，真实记录一条没动`);
 			}
 		});
 
