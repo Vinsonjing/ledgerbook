@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "bench": "node scripts/bench-data.mjs 10000",
     "i18n:gaps": "node scripts/i18n-gaps.mjs",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "build:store": "node build.mjs production --store"
   },
   "keywords": [
     "obsidian",

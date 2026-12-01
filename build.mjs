@@ -16,6 +16,17 @@ const prod = process.argv[2] === "production";
 const personal = process.argv.includes("--personal");
 
 /**
+ * 商店版：不混淆。
+ *
+ * Obsidian 的开发者政策把「混淆代码以隐藏用途」列为不允许 ——
+ * 要进官方目录就得交一份可读的 main.js。混淆只留给站外分发（小红书/网盘/自己的更新源）。
+ * 所以发布有两种：
+ *   node build.mjs production            站外版（混淆）
+ *   node build.mjs production --store    商店版（可读，供 community 审核）
+ */
+const store = process.argv.includes("--store");
+
+/**
  * 本地构建直接落进 vault 的插件目录；CI 里只写 dist/。
  *
  * 目录名跟着 manifest.id 走 —— 以后改 id 不用再回来改这个路径。
@@ -81,7 +92,7 @@ async function harden(file) {
 	);
 }
 
-if (prod && !personal) await harden(path.join(OUT, "main.js"));
+if (prod && !personal && !store) await harden(path.join(OUT, "main.js"));
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.copyFileSync("styles.css", path.join(OUT, "styles.css"));
@@ -112,7 +123,7 @@ if (personal) {
 	fs.rmSync(MARK, { force: true });
 }
 if (prod) {
-	const snap = path.join("dist", personal ? "build-personal" : "build-public");
+	const snap = path.join("dist", personal ? "build-personal" : store ? "build-store" : "build-public");
 	fs.mkdirSync(snap, { recursive: true });
 	for (const f of ["main.js", "styles.css", "manifest.json", "LICENSE"]) {
 		fs.copyFileSync(path.join(OUT, f), path.join(snap, f));
@@ -120,7 +131,8 @@ if (prod) {
 }
 
 console.log(
-	(prod ? "构建完成（production）" : "构建完成（dev）") + (personal ? " · 个人版（含按活跃天）" : " · 公开版（无按活跃天）"),
+	(prod ? "构建完成（production）" : "构建完成（dev）") +
+		(personal ? " · 个人版（含按活跃天）" : store ? " · 商店版（未混淆，可提交审核）" : " · 公开版（无按活跃天）"),
 	"→",
 	OUT
 );
