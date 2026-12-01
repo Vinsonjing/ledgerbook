@@ -24,8 +24,7 @@ import type {
 	Spread,
 	Trip
 } from "./types";
-import { todayISO } from "./utils";
-
+import { shiftMonth, todayISO } from "./utils";
 export const DEMO_PREFIX = "demo-";
 
 /** 示例在账本里留下的东西，预览和落库共用一份 */
@@ -38,6 +37,9 @@ export interface DemoBundle {
 	trips: Trip[];
 	projects: Project[];
 	savings: SavingSnapshot[];
+	/** 三个月的预算：演示「预算」这个付费模块，也顺手给月视图一条参考线 */
+	budgets: Record<string, number>;
+	budgetNotes: Record<string, string>;
 }
 
 export function hasDemo(store: LedgerStore): boolean {
@@ -83,6 +85,17 @@ export function clearDemo(store: LedgerStore): number {
 	// 项目/报销单里被删掉的成员，清一遍引用（删记录时项目会自己收，这里兜底）
 	for (const p of data.projects) p.entryIds = p.entryIds.filter((id) => !gone.has(id));
 	for (const t of data.trips) t.entryIds = t.entryIds.filter((id) => !gone.has(id));
+
+	/*
+	 * 预算：示例给三个月各塞了一条线。清示例时只删「这个月已经没有任何记录」的那几个月 ——
+	 * 用户要是自己在同一个月填过预算，说明他打算留着，那就别动。
+	 */
+	const realMonths = new Set(data.entries.map((e) => e.month));
+	for (const key of Object.keys(demoBundle().budgets)) {
+		if (realMonths.has(key)) continue;
+		delete data.budgets[key];
+		delete data.budgetNotes[key];
+	}
 
 	store.markChanged();
 	return n;
@@ -475,7 +488,20 @@ export function demoBundle(): DemoBundle {
 		})
 	);
 
-	return { entries, cards, goods, goodsCategories, services, trips, projects, savings };
+	/* ——— 预算：三个月一条线，说明「这个月还能花多少」 ———
+	   本月给 6000，前两个月 5000 —— 数字别太大，不然月视图那条进度条永远是满的，
+	   反而看不出预算是干嘛的 */
+	const budgets: Record<string, number> = {
+		[shiftMonth(month, -2)]: 5000,
+		[shiftMonth(month, -1)]: 5000,
+		[month]: 6000
+	};
+	const budgetNotes: Record<string, string> = {
+		[shiftMonth(month, -1)]: "上个月续了年费，超了一点",
+		[month]: "示例：预算按月的，花超了那一格会变红"
+	};
+
+	return { entries, cards, goods, goodsCategories, services, trips, projects, savings, budgets, budgetNotes };
 }
 
 /**
@@ -497,6 +523,8 @@ export function seedDemo(store: LedgerStore): number {
 	data.trips.push(...b.trips);
 	data.projects.push(...b.projects);
 	data.savings.push(...b.savings);
+	data.budgets = { ...data.budgets, ...b.budgets };
+	data.budgetNotes = { ...data.budgetNotes, ...b.budgetNotes };
 	store.markChanged();
 
 	return b.entries.length;

@@ -584,11 +584,14 @@ export const EN: Record<string, string> = {
 	"上一步": "Back",
 	"下一步": "Next",
 	"塞点示例给我": "Give me samples",
-	"这些是示例，一条演示一个功能 —— 分次、明细、订阅、储值卡、比价、出差、项目都在里面，左边每个页签都能点进去看看。":
-		"Samples, one per feature — instalments, itemised entries, subscriptions, prepaid cards, price comparison, business trips and projects. Every tab on the left has something to look at.",
+	"这些是示例，一条演示一个功能 —— 分次、明细、订阅、储值卡、比价、预算、出差、项目都在里面，左边每个页签都能点进去看看。":
+		"Samples, one per feature — instalments, itemised entries, subscriptions, prepaid cards, price comparison, monthly budgets, business trips and projects. Every tab on the left has something to look at.",
 	"年度和统计在页签里；换月份点标题两边的箭头。想先看看长什么样，我塞一版示例给你 —— 每个功能各一条。":
 		"Yearly and stats live in the tabs; the arrows next to the title switch months. Want to see it in action? I can drop in a set of samples — one entry per feature.",
 	"塞一版示例看看": "Drop in the samples",
+	"🔒 进阶模块先收起了，数据一条没动": "🔒 Advanced modules are tucked away — not a single record was touched",
+	"它们还在账本文件里，记账、明细、年度、统计、储蓄照常免费。填上授权码就原样回来。":
+		"They are all still in the ledger file. Recording, details, yearly, stats and savings stay free. Enter a license key and everything comes back exactly as it was.",
 	// 示例数据里的名字（英文界面下显示英文，中文界面不受影响）
 	"天猫超市卡": "Tmall supermarket card",
 	"猫粮": "Cat food",

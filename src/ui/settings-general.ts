@@ -279,6 +279,8 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 				else if (st.mode === "preview") new Notice(t("已保存（预览模式，暂不校验）"));
 				else new Notice(t("这个码验不过，检查一下有没有抄漏"));
 				tab.display();
+				// 填完码立刻把开着的账本视图重画：进阶模块该当场回来，别等用户切页签
+				if (st.info) plugin.refreshAllViews();
 			});
 	});
 
@@ -291,6 +293,8 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 					plugin.settings.licenseKey = "";
 					await plugin.savePluginSettings();
 					tab.display();
+					// 清掉码同理：进阶入口当场收起，数据留在账本里
+					plugin.refreshAllViews();
 				})
 		);
 	}

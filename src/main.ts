@@ -396,6 +396,26 @@ export default class FinanceLedgerPlugin extends Plugin {
 	}
 
 	/**
+	 * 授权状态变了之后（填码 / 清码 / 试用到期后补码），把开着的账本视图重画一遍。
+	 *
+	 * 不重画的话，用户在设置里填完码、切回月视图，看到的还是「进阶模块已收起」的旧样子 ——
+	 * 除了以为没激活成功，还会以为数据丢了。这里只调各视图自己的 render()：
+	 * 页签、右栏订阅板、大件卡按新的 access() 重新长出来，账本数据一条都不动。
+	 */
+	refreshAllViews(): void {
+		for (const type of ALL_VIEWS) {
+			for (const leaf of this.app.workspace.getLeavesOfType(type)) {
+				const view = leaf.view as unknown as { render?: () => void };
+				try {
+					view.render?.();
+				} catch (err) {
+					console.error("[ledgerbook] 视图重绘失败", type, err);
+				}
+			}
+		}
+	}
+
+	/**
 	 * 命令面板里的守卫：模块关着就提示一句，而不是让人点了没反应。
 	 * 命令本身不能撤销注册（Obsidian 没有这个 API），所以在回调里拦。
 	 */

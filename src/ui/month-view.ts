@@ -173,6 +173,37 @@ export class MonthView extends ItemView {
 		maybeShowOnboarding(c, this.plugin, () => this.render());
 	}
 
+	/**
+	 * 试用过期时侧栏顶上那张「这些还在，只是先收起」的说明。
+	 *
+	 * 数字从账本里现数：有订阅 4 项、大件 2 件、卡 1 张就说 4/2/1，
+	 * 一样都没有就不显示这张卡 —— 别对着一个空账本催付费。
+	 */
+	private buildPausedNote(): HTMLElement | null {
+		const data = this.plugin.store.data;
+		const bits: string[] = [];
+		const subs = data.entries.filter((e) => e.sub).length;
+		if (subs) bits.push(`订阅 ${subs} 项`);
+		if (data.services.length) bits.push(`大件 ${data.services.length} 件`);
+		if (data.cards.length) bits.push(`储值卡 ${data.cards.length} 张`);
+		if (data.goods.length) bits.push(`物品 ${data.goods.length} 条`);
+		if (data.trips.length) bits.push(`出差单 ${data.trips.length} 张`);
+		const budgets = Object.values(data.budgets || {}).filter((v) => Number(v) > 0).length;
+		if (budgets) bits.push(`${budgets} 个月的预算`);
+		if (!bits.length) return null;
+
+		const box = el("div", { cls: "lg-paused-note" });
+		box.appendChild(el("div", { cls: "lg-paused-head", text: "🔒 进阶模块先收起了，数据一条没动" }));
+		box.appendChild(el("div", { cls: "lg-paused-list", text: bits.join(" · ") }));
+		box.appendChild(
+			el("div", {
+				cls: "lg-paused-tip",
+				text: "它们还在账本文件里，记账、明细、年度、统计、储蓄照常免费。填上授权码就原样回来。"
+			})
+		);
+		return box;
+	}
+
 	/** 示例数据横幅：明说这是示例，并给一个一键清空的出口 */
 	private buildDemoBar(): HTMLElement {
 		const bar = el("div", { cls: "lg-demo-bar" });
@@ -180,7 +211,7 @@ export class MonthView extends ItemView {
 		bar.appendChild(
 			el("span", {
 				cls: "lg-demo-text",
-				text: "这些是示例，一条演示一个功能 —— 分次、明细、订阅、储值卡、比价、出差、项目都在里面，左边每个页签都能点进去看看。"
+				text: "这些是示例，一条演示一个功能 —— 分次、明细、订阅、储值卡、比价、预算、出差、项目都在里面，左边每个页签都能点进去看看。"
 			})
 		);
 		const btn = el("button", { cls: "lg-btn lg-btn-link", attr: { type: "button" }, text: "清空示例" });
@@ -1030,6 +1061,13 @@ export class MonthView extends ItemView {
 		const cur = data.settings.currency;
 		const dec = data.settings.decimal;
 		const side = el("aside", { cls: "lg-side" });
+
+		/* 试用到期：进阶模块整块收起，但账本里一条都没少。
+		   这里必须写明白 —— 订阅板、大件卡忽然消失，第一反应是「我的数据没了」 */
+		if (!this.plugin.access().allowed) {
+			const paused = this.buildPausedNote();
+			if (paused) side.appendChild(paused);
+		}
 
 		/* 订阅放最上面：它管的是「别忘了续费」，比看账更急。关掉这个模块就整块不画 */
 		if (this.plugin.moduleOn("recur")) side.appendChild(this.buildRecurBoard());

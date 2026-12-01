@@ -9332,3 +9332,27 @@ input.lg-sav-amt {
 		animation: none !important;
 	}
 }
+/* 试用到期：进阶模块收起了，但数据还在 —— 侧栏顶上这张说明卡 */
+.lg-paused-note {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	margin-bottom: 10px;
+	padding: 10px 12px;
+	border-radius: 10px;
+	background: var(--background-secondary);
+	border: 1px dashed var(--background-modifier-border);
+	font-size: 12px;
+	color: var(--text-muted);
+}
+.lg-paused-head {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--text-normal);
+}
+.lg-paused-list {
+	color: var(--text-normal);
+}
+.lg-paused-tip {
+	line-height: 1.6;
+}
