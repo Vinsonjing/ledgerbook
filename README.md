@@ -4,6 +4,15 @@
 
 所有数据只存在你自己 vault 里的**一个 Markdown 文件**里——没有服务器、没有账号、不联网。
 
+> **付费说明 / Payment disclosure**
+>
+> 记账、明细、年度、统计、储蓄快照这五块**完全免费**，不填码也能一直用。
+> 预算与年度结转、订阅提醒、储值卡、大件摊销与物品比价、出差报销这五个进阶模块需要一枚 **¥6.6 的买断授权码**（一次买断，不订阅，以后更新加的新功能都包含）。
+> 授权码离线校验，不联网、不绑设备、不收集数据。
+>
+> The core views (recording, list, year, stats, savings) are **free forever**. Five advanced modules — budgets, subscription reminders, prepaid cards, big-purchase amortisation & cost-per-use, and business-trip reimbursements — require a **one-time ¥6.6 license key** (no subscription, future features included). The key is verified offline; nothing is sent anywhere.
+
+
 ## 你是不是也这样
 
 - 记账软件用了三个月就弃了，因为**记一笔要跳三层菜单**；
