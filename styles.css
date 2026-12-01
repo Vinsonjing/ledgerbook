@@ -9198,6 +9198,16 @@ input.lg-sav-amt {
 .lg-buy-btn:hover {
 	background: var(--interactive-hover);
 }
+.lg-buy-btn.is-primary {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	border-color: transparent;
+	font-weight: 600;
+	padding: 5px 16px;
+}
+.lg-buy-btn.is-primary:hover {
+	background: var(--interactive-accent-hover);
+}
 .lg-buy-note {
 	font-size: 12px;
 	line-height: 1.7;

@@ -12,9 +12,10 @@ import { accessState, licenseOwner, licenseState, PRICE_ALL } from "../license";
 import type { AccessState, LicenseState } from "../license";
 import { MODULE_BY_ID } from "../modules";
 
-/** 小红书号与搜索入口。号和名字都写死在设置页里，买家不用去别处找 */
+/** 小红书号与售卖入口。号和链接都写死在设置页里，买家不用去别处找 */
 const XHS_ID = "95293285222";
-const XHS_URL = "https://www.xiaohongshu.com/search_result?keyword=%E4%BB%8A%E6%97%A5%E5%96%9D%E4%BB%80%E4%B9%88%E7%B2%A5";
+const BUY_URL =
+	"https://www.xiaohongshu.com/discovery/item/6af1cec500000000340228c9?source=webshare&xhsshare=pc_web&xsec_token=AB5_iRhEeMwJfxjcIC6c6SOXKuLfAZrpPDBrIJT5yLjpw=&xsec_source=pc_share";
 
 /**
  * 「常规」这一页的设置项，用一份表描述一次，两个渲染器共用。
@@ -377,21 +378,21 @@ function renderBuyCard(container: HTMLElement): void {
 	row.appendChild(el("span", { cls: "lg-buy-label", text: t("小红书号") }));
 	row.appendChild(el("span", { cls: "lg-buy-id", text: XHS_ID }));
 
+	const buyBtn = el("button", { cls: "lg-buy-btn is-primary", attr: { type: "button" }, text: t("去购买") });
+	buyBtn.addEventListener("click", () => window.open(BUY_URL, "_blank"));
+	row.appendChild(buyBtn);
+
 	const copyBtn = el("button", { cls: "lg-buy-btn", attr: { type: "button" }, text: t("复制号") });
 	copyBtn.addEventListener("click", () => {
 		void copyXhsId(t("号已复制，贴到小红书搜索框就行"));
 	});
 	row.appendChild(copyBtn);
 
-	const openBtn = el("button", { cls: "lg-buy-btn", attr: { type: "button" }, text: t("打开小红书") });
-	openBtn.addEventListener("click", () => window.open(XHS_URL, "_blank"));
-	row.appendChild(openBtn);
-
 	card.appendChild(row);
 	card.appendChild(
 		el("div", {
 			cls: "lg-buy-note",
-			text: t("搜这个号或「今日喝什么粥」，私信我：要一个码 + 你的邮箱。码回你私信，粘在上面点「激活」。")
+			text: t("走上面的购买链接下单，付款后我把授权码发到你小红书私信 —— 真人发码，可能要等一会儿。拿到码粘到上面，点「激活」。")
 		})
 	);
 	container.appendChild(card);

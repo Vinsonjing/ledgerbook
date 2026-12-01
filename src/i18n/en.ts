@@ -675,4 +675,8 @@ export const EN: Record<string, string> = {
 		"Search this ID or \"今日喝什么粥\", then message me: ask for a key and leave your email. The key comes back in that chat — paste it above and press Activate.",
 	"复制不了，手动记一下：{id}": "Couldn't copy — note it down manually: {id}",
 
+	"去购买": "Buy now",
+	"走上面的购买链接下单，付款后我把授权码发到你小红书私信 —— 真人发码，可能要等一会儿。拿到码粘到上面，点「激活」。":
+		"Buy through the link above. After payment I send the license key to your Xiaohongshu messages — a real person sends it, so it may take a while. Paste the key above and press Activate.",
+
 };
