@@ -4,10 +4,10 @@
 
 所有数据只存在你自己 vault 里的**一个 Markdown 文件**里——没有服务器、没有账号、不联网。
 
-> **付费 / Paid**：记账、明细、年度、统计、储蓄免费；预算、订阅、储值卡、大件比价、出差报销五个进阶模块 **¥6.6 一次买断**，离线校验、不联网。
-> 设置 → 关于 有一块作者收款码，纯自愿打赏，不打赏也不影响任何功能；插件里没有广告、没有遥测。
+> **Optional payments**：记账、明细、年度、统计、储蓄免费；预算、订阅、储值卡、大件比价、出差报销五个进阶模块 **¥6.6 一次买断**，离线校验、不联网。
+> 设置 → 关于 里那块收款码是纯自愿打赏，跟解锁无关；插件里没有广告、没有遥测。
 >
-> Core views are free; the five advanced modules are a one-time ¥6.6, verified offline. The About tab shows the author's tip QR codes — voluntary, nothing is gated by them. No ads, no telemetry.
+> Core views are free; the five advanced modules are a one-time ¥6.6, verified offline. Tip QR codes in the About tab are voluntary and unlock nothing. No ads, no telemetry.
 
 
 ## 你是不是也这样
@@ -298,13 +298,11 @@
 
 ## 安装
 
-需要 Obsidian **1.8.7 或更高**（界面语言用的是 1.8.7 才公开的 `getLanguage()`）。
+需要 Obsidian **1.8.7 或更高**。
 
-1. 下载 `Ledgerbook-<版本>.zip` 并解压，里面是 `main.js`、`manifest.json`、`styles.css`
-2. 把这三个文件放进 `<你的库>/.obsidian/plugins/ledgerbook/`（没有这个文件夹就自己建一个，名字必须是小写的 `ledgerbook`）
-3. 打开 Obsidian → 设置 → 第三方插件 → 关掉「安全模式」→ 在已安装列表里启用 Ledgerbook
+在 **设置 → 第三方插件 → 浏览**里搜 **Ledgerbook**，点安装、启用。以后有更新，插件页会提示，点一下就好。
 
-手机端同理：把三个文件放进手机库里同一个路径，或者在电脑上装好后用同步工具把 `.obsidian/plugins/ledgerbook/` 同步过去。
+不用市场、或者想装某个旧版本，才需要手动：把 Release 里的 `main.js`、`manifest.json`、`styles.css` 放进 `<你的库>/.obsidian/plugins/ledgerbook/`（文件夹名必须是小写 `ledgerbook`），重启 Obsidian 并启用。手机端同理，或者电脑装好后同步 `.obsidian/plugins/ledgerbook/` 过去。
 
 
 ## 第一次打开：三步就会了
