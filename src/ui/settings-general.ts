@@ -8,7 +8,7 @@ import { exportRows, toCSV } from "../csv";
 import { createDefaultData } from "../defaults";
 import { ConfirmModal, CsvPasteModal } from "./modals";
 import { CategoryManagerModal } from "./category-manager";
-import { accessState, licenseOwner, licenseState } from "../license";
+import { accessState, licenseOwner, licenseState, LICENSE_MAJOR } from "../license";
 import type { AccessState, LicenseState } from "../license";
 import { MODULE_BY_ID } from "../modules";
 
@@ -325,6 +325,15 @@ function licenseDesc(state: LicenseState, access: AccessState, raw: string): str
 				? t(" · 全部进阶模块")
 				: t(" · 已解锁：{list}", { list: unlockList(access.unlocked) });
 		return base + what;
+	}
+	if (access.reason === "outdated") {
+		return t("这枚码签的是 {m}.x，现在是 {cur}.x：{cur}.x 的新功能要换新码。{m}.x 里照旧能用，数据一条没动。", {
+			m: String(access.info?.m ?? ""),
+			cur: String(LICENSE_MAJOR)
+		});
+	}
+	if (access.reason === "revoked") {
+		return t("这枚码已停用。记账、月视图、明细、年度、统计、储蓄照旧免费，数据一条没动。");
 	}
 	if (access.reason === "preview") {
 		return raw

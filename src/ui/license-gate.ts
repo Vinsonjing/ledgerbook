@@ -12,7 +12,7 @@
  * 返回 true = 放行，false = 已经画好提示、调用方直接 return。
  */
 import { t } from "../i18n";
-import { accessState, moduleUnlocked, PRICE_ALL } from "../license";
+import { accessState, moduleUnlocked, LICENSE_MAJOR, PRICE_ALL } from "../license";
 import { isPaidModule, MODULE_BY_ID } from "../modules";
 import type FinanceLedgerPlugin from "../main";
 
@@ -28,19 +28,37 @@ export function licenseGate(c: HTMLElement, plugin: FinanceLedgerPlugin, moduleI
 	c.addClass("lg-locked");
 
 	const box = c.createDiv({ cls: "lg-locked-box" });
-	box.createDiv({ cls: "lg-locked-title", text: t("「{name}」这个模块还没解锁", { name }) });
-	box.createDiv({
-		cls: "lg-locked-desc",
-		text: t(
-			"记账、明细、年度、统计、储蓄一直是免费的，你的记录一条都没动。预算、订阅储值卡、大件摊销、物品比价、出差报销这五个是进阶模块，一次全开。"
-		)
-	});
-	box.createDiv({
-		cls: "lg-locked-buy",
-		text: t("五个全开 ¥{all}，一次买断、不订阅、永久可用。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。", {
-			all: String(PRICE_ALL)
-		})
-	});
+	// 码验过了但作废（旧大版本 / 被拉黑）：别写「还没解锁」，会让人以为没买
+	if (st.reason === "outdated") {
+		box.createDiv({ cls: "lg-locked-title", text: t("这枚码是 {m}.x 的", { m: String(st.info?.m ?? "") }) });
+		box.createDiv({
+			cls: "lg-locked-desc",
+			text: t("当前版本是 {cur}.x，跨大版本的新功能要换新码。旧版本里照旧能用，数据一条没动。", {
+				cur: String(LICENSE_MAJOR)
+			})
+		});
+	} else if (st.reason === "revoked") {
+		box.createDiv({ cls: "lg-locked-title", text: t("这枚码已停用") });
+		box.createDiv({
+			cls: "lg-locked-desc",
+			text: t("记账、月视图、明细、年度、统计、储蓄照旧免费，数据一条没动。")
+		});
+	} else {
+		box.createDiv({ cls: "lg-locked-title", text: t("「{name}」这个模块还没解锁", { name }) });
+		box.createDiv({
+			cls: "lg-locked-desc",
+			text: t(
+				"记账、明细、年度、统计、储蓄一直是免费的，你的记录一条都没动。预算、订阅储值卡、大件摊销、物品比价、出差报销这五个是进阶模块，一次全开。"
+			)
+		});
+		box.createDiv({
+			cls: "lg-locked-buy",
+			text: t(
+				"五个全开 ¥{all}，一次买断、不订阅，当前大版本内永久可用（跨大版本的新功能另需新码）。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。",
+				{ all: String(PRICE_ALL) }
+			)
+		});
+	}
 	const btn = box.createEl("button", { cls: "lg-locked-btn", text: t("去填授权码") });
 	btn.addEventListener("click", () => openLicenseSettings(plugin));
 	return false;

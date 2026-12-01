@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { verifyLicense, licenseState, maskEmail, licenseOwner, LICENSE_ENFORCE, trialDaysLeft, accessState, TRIAL_DAYS } from "../src/license";
+import { verifyLicense, licenseState, maskEmail, licenseOwner, staleOf, LICENSE_ENFORCE, LICENSE_MAJOR, REVOKED_EMAILS, trialDaysLeft, accessState, TRIAL_DAYS } from "../src/license";
 
 /* 测试里现造一把钥匙：私钥签名，公钥交给 verifyLicense，不碰真实私钥 */
 
@@ -76,6 +76,25 @@ describe("licenseState", () => {
 			expect(empty.active).toBe(false);
 			expect(junk.active).toBe(false);
 		}
+	});
+});
+
+describe("staleOf —— 码验过了也可能不作数", () => {
+	const base = { v: 1, e: "a@b.com", o: "X", d: "2026-12-01", m: 2 };
+	it("当前大版本的码照旧有效", () => {
+		expect(staleOf({ ...base, m: LICENSE_MAJOR })).toBeNull();
+	});
+	it("旧大版本的码算过期（3.0 的码开不了 3.0）", () => {
+		expect(staleOf({ ...base, m: LICENSE_MAJOR - 1 })).toBe("outdated");
+	});
+	it("拉黑名单里的邮箱算停用，大小写不影响", () => {
+		REVOKED_EMAILS.push("a@b.com");
+		try {
+			expect(staleOf({ ...base, e: "A@B.com" })).toBe("revoked");
+		} finally {
+			REVOKED_EMAILS.pop();
+		}
+		expect(staleOf(base)).toBeNull();
 	});
 });
 

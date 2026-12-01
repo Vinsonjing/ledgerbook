@@ -569,6 +569,18 @@ export const EN: Record<string, string> = {
 	"还没有授权码？¥9.9 一次买断，购买方式见插件说明页（Settings → Community plugins → Ledgerbook）。": "No license key yet? It is a one-time purchase of ¥9.9. How to buy is described on the plugin page (Settings → Community plugins → Ledgerbook).",
 	"只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。带「进阶」标的模块要授权码才能打开。": "Controls whether a module shows up in the UI — no data is touched. Records stay in the ledger and come back when you turn it on again. Modules marked Advanced need a license key.",
 	"进阶 · 已解锁": "Advanced · unlocked",
+	"这枚码是 {m}.x 的": "This key is for {m}.x",
+	"当前版本是 {cur}.x，跨大版本的新功能要换新码。旧版本里照旧能用，数据一条没动。":
+		"This is version {cur}.x. Features added across a major version need a new key; your old version keeps working and none of your data was touched.",
+	"这枚码已停用": "This key has been disabled",
+	"记账、月视图、明细、年度、统计、储蓄照旧免费，数据一条没动。":
+		"Recording, month view, the entry list, year, stats and savings stay free, and none of your data was touched.",
+	"五个全开 ¥{all}，一次买断、不订阅，当前大版本内永久可用（跨大版本的新功能另需新码）。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。":
+		"All five for ¥{all} — one-time purchase, no subscription, yours for the current major version (features added across a major version need a new key). To buy: message me on Xiaohongshu / Bilibili, search “粥记 Cieu”.",
+	"这枚码签的是 {m}.x，现在是 {cur}.x：{cur}.x 的新功能要换新码。{m}.x 里照旧能用，数据一条没动。":
+		"This key was issued for {m}.x and you are on {cur}.x: features added in {cur}.x need a new key. It still works in {m}.x, and none of your data was touched.",
+	"这枚码已停用。记账、月视图、明细、年度、统计、储蓄照旧免费，数据一条没动。":
+		"This key has been disabled. Recording, month view, details, yearly, stats and savings stay free — none of your data was touched.",
 	"进阶": "Advanced",
 	"进阶模块：填上授权码就能打开": "Advanced module: add a license key to turn it on",
 	"解锁": "Unlock",
@@ -586,8 +598,8 @@ export const EN: Record<string, string> = {
 	"🔒 这几个模块先收起了，数据一条没动": "🔒 A few modules are tucked away — not a single record was touched",
 	"它们还在账本文件里，记账、明细、年度、统计、储蓄照常免费。填上授权码就原样回来，五个全开 ¥6.6。":
 		"They are all still in the ledger file. Recording, details, yearly, stats and savings stay free. A license key brings them back exactly as they were — ¥6.6 for all five.",
-	"五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅。":
-		"Five advanced modules for ¥{p}: budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims — one-time purchase, no subscription.",
+	"五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅，当前大版本内有效。":
+		"Five advanced modules for ¥{p}: budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims — one-time purchase, no subscription, valid for the current major version.",
 	"¥{p} 全包解锁": "Unlock all for ¥{p}",
 	"五个全开 ¥{all}，一次买断、不订阅、永久可用。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。":
 		"All five for ¥{all} — one-time purchase, no subscription, yours forever. To buy: message me on Xiaohongshu / Bilibili，search “粥记 Cieu”.",

@@ -156,7 +156,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 			bar.appendChild(
 				el("div", {
 					cls: "lg-price-text",
-					text: t("五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅。", { p: String(PRICE_ALL) })
+					text: t("五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅，当前大版本内有效。", { p: String(PRICE_ALL) })
 				})
 			);
 			const go = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: t("¥{p} 全包解锁", { p: String(PRICE_ALL) }) });

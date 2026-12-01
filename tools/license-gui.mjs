@@ -27,6 +27,18 @@ if (!hasKey()) {
 
 /* ---------------- 接口 ---------------- */
 
+/** 台账里最后一次动作为「拉黑」的邮箱（--undo 会写一条 revoked:"undo" 顶掉） */
+function isRevoked(email) {
+	const who = String(email || "").trim().toLowerCase();
+	if (!who) return false;
+	let hit = false;
+	for (const row of readOrders()) {
+		if (String(row.email || "").toLowerCase() !== who) continue;
+		if (row.revoked) hit = row.revoked !== "undo";
+	}
+	return hit;
+}
+
 function json(res, code, data) {
 	const body = JSON.stringify(data);
 	res.writeHead(code, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
@@ -83,6 +95,13 @@ const server = createServer(async (req, res) => {
 
 		if (req.method === "POST" && url.pathname === "/api/issue") {
 			const { email = "", order = "", modules = [] } = await readBody(req);
+			// 拉黑过的人默认不发：真要先 --undo，或者你自己去改台账
+			if (isRevoked(email)) {
+				json(res, 409, {
+					error: "这个邮箱被拉黑过，没给他发。真要发，先跑 tools/revoke.mjs --email " + email + " --undo"
+				});
+				return;
+			}
 			const owned = ownedBy(email);
 			const full = !modules.length;
 			const merged = full ? PAID : merge(owned, modules);

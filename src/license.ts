@@ -27,6 +27,23 @@ const LICENSE_PUBLIC_KEY = "410b0213b49929dec47af6d79d4a2ab0eb646b4eddb9fe25d35c
 /** 收钱之前先放开；开卖那天改成 true */
 export const LICENSE_ENFORCE = true;
 
+/**
+ * 当前在卖的大版本。码里 m 小于它的就算过期 —— 2.x 的码进不了 3.0。
+ *
+ * 买断买的是「这个大版本里的全部功能」，不是「以后永远的一切」。
+ * 真要放老码进新版本，把这个数改成 3 就行；不打算收新钱就别改。
+ */
+export const LICENSE_MAJOR = 2;
+
+/**
+ * 拉黑名单：写买家邮箱，大小写不敏感。空数组 = 没人被拉黑。
+ *
+ * 授权是离线验的，插件不会联网，所以**拉黑只能随版本下发**：
+ * 把人加进这里、发一版，他那台机器更新之后才失效。
+ * 想在更新之前就断掉，只有一个办法 —— 不再给他新版本。
+ */
+export const REVOKED_EMAILS: string[] = [];
+
 export interface LicensePayload {
 	/** 格式版本，以后改字段时用来判断 */
 	v: number;
@@ -93,6 +110,20 @@ export interface LicenseState {
 	info: LicensePayload | null;
 	/** preview = 还没开始校验（开发阶段）；enforce = 已在真实校验 */
 	mode: "preview" | "enforce";
+	/**
+	 * 验签过了、但这枚码不该再用：
+	 * outdated = 签的是旧大版本（3.0 的码不能再开 3.0）；
+	 * revoked = 这个邮箱被拉黑了（随版本下发）。
+	 */
+	stale: "outdated" | "revoked" | null;
+}
+
+/** 一枚验签通过的码，当前版本下算不算过期 —— 只看 m 和拉黑名单 */
+export function staleOf(info: LicensePayload): "outdated" | "revoked" | null {
+	if (Number(info.m) < LICENSE_MAJOR) return "outdated";
+	const who = String(info.e || "").toLowerCase();
+	if (who && REVOKED_EMAILS.some((e) => e.toLowerCase() === who)) return "revoked";
+	return null;
 }
 
 /* ---------------- base64url：不依赖 Buffer，手机端也能跑 ---------------- */
@@ -160,17 +191,18 @@ export function verifyLicense(code: string, publicKeyHex: string = LICENSE_PUBLI
  */
 export function licenseState(code: string | undefined): LicenseState {
 	const info = verifyLicense(code || "");
+	const stale = info ? staleOf(info) : null;
 	if (LICENSE_ENFORCE) {
-		return { active: Boolean(info), info, mode: "enforce" };
+		return { active: Boolean(info) && !stale, info, mode: "enforce", stale };
 	}
 	// 预览模式：还没开始收钱，谁都不拦（界面上会写明，不装成「已付费」）
-	return { active: true, info, mode: "preview" };
+	return { active: true, info, mode: "preview", stale };
 }
 
 /** 试用天数：装好就能用一周，到期才需要码，免得下载了半天打不开 */
 export const TRIAL_DAYS = 7;
 
-export type AccessReason = "preview" | "licensed" | "trial" | "trial-end";
+export type AccessReason = "preview" | "licensed" | "trial" | "trial-end" | "outdated" | "revoked";
 
 export interface AccessState {
 	allowed: boolean;
@@ -231,6 +263,11 @@ export function accessState(
 ): AccessState {
 	const lic = licenseState(code);
 	if (lic.info) {
+		// 码验过了，但签的是旧大版本、或者这个邮箱被拉黑了：照没码处理，
+		// 状态单独标出来，界面才能说清楚「不是没买，是这枚码不作数了」
+		if (lic.stale) {
+			return { allowed: false, reason: lic.stale, info: lic.info, daysLeft: 0, unlocked: [] };
+		}
 		const unlocked = unlockedOf(lic.info);
 		// 有码但一个模块都没解锁（作者把 u 写空了），等于没用：仍然按没码走，
 		// 但状态留 licensed，免得界面说他「没买过」
