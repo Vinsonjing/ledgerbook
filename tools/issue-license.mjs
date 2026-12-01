@@ -4,8 +4,8 @@
  *   # 全包（五个进阶模块，¥6.6）—— 现在只有这一种卖法
  *   node tools/issue-license.mjs --email zjv8324@163.com --order 20261130001
  *
- *   # 老买家（早期按模块买过的）补全：不写 --only 就是全包，收 ¥0
- *   node tools/issue-license.mjs --email a@b.com --order 微信1205
+ *   # 同一个邮箱重发（换机、码丢了）：再跑一遍同样的命令，收 ¥0
+ *   node tools/issue-license.mjs --email zjv8324@163.com --order 补发1201
  *
  *   # 内测/客服专用：只开某几个模块（--only 不对外，正常别用）
  *   node tools/issue-license.mjs --email a@b.com --order 微信1129 --only goods
@@ -64,10 +64,9 @@ try {
 	const modules = full ? PAID : merge(owned, buying);
 	result = signCode({ email, order, date, major, modules }, keyFile());
 
-	// 这一单该收多少：全包一口价 ¥6.6；早期按模块买过的人补全不再收钱
-	// （改价不该让老买家为同一批功能再付一次）
+	// 这一单该收多少：全包一口价 ¥6.6；同一邮箱重发不收钱
 	fresh = full ? PAID.filter((m) => !owned.includes(m)) : buying.filter((m) => !owned.includes(m));
-	charge = owned.length ? 0 : fresh.length ? PRICE_ALL : 0;
+	charge = fresh.length ? PRICE_ALL : 0;
 
 	console.log("");
 	console.log("买家：", result.payload.e);
@@ -80,8 +79,8 @@ try {
 		if (owned.length) console.log("之前买过：", owned.map((m) => LABEL[m]).join("、"), "（已自动并入新码）");
 		console.log("码里包含：", modules.map((m) => LABEL[m]).join("、"), `（共 ${modules.length} 个）`);
 	}
-	if (owned.length) {
-		console.log("这一单收：", "¥0 —— 老买家补全，不再收钱");
+	if (!fresh.length && owned.length) {
+		console.log("这一单收：", "¥0 —— 这套之前发过，重发不收钱");
 	} else {
 		console.log("这一单收：", `¥${charge}`);
 	}

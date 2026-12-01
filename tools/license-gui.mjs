@@ -87,8 +87,8 @@ const server = createServer(async (req, res) => {
 			const full = !modules.length;
 			const merged = full ? PAID : merge(owned, modules);
 			const fresh = full ? PAID.filter((m) => !owned.includes(m)) : merged.filter((m) => !owned.includes(m));
-			// 全包一口价：新买家 ¥6.6；老买家（早期按模块买过）补全不再收钱
-			const charge = owned.length ? 0 : fresh.length ? PRICE_ALL : 0;
+			// 全包一口价 ¥6.6；同一邮箱重发同一套不收钱
+			const charge = fresh.length ? PRICE_ALL : 0;
 
 			let signed;
 			try {
@@ -309,18 +309,18 @@ function price() {
 	const sel = picked();
 	const wants = sel.length ? sel : allIds;
 	const fresh = wants.filter((id) => !bought.has(id));
-	// 全包一口价：新买家 ¥6.6；老买家（早期按模块买过）补全不再收钱
-	const charge = bought.size ? 0 : fresh.length ? PRICE : 0;
+	// 全包一口价 ¥6.6；同一邮箱重发同一套不收钱
+	const charge = fresh.length ? PRICE : 0;
 	document.getElementById("price").textContent = "¥" + charge;
 	document.getElementById("priceWhy").textContent = bought.size
-		? "（老买家补全，不再收钱）"
+		? "（这套已经发过，重发不收费）"
 		: sel.length
 			? "（全包价，勾几个都一样）"
 			: "（没勾 = 全包 " + allIds.length + " 个）";
 	const own = [...bought].length;
 	document.getElementById("ownHint").textContent = own
-		? "这个买家已买过：" + [...bought].map((id) => LABELS[id] || id).join("、") + " —— 新码会自动带上，补全不收钱"
-		: "一个都不勾 = 全包五个模块（¥" + PRICE + "）。早期按模块买过的人补全免费。";
+		? "这个邮箱已经拿过：" + [...bought].map((id) => LABELS[id] || id).join("、") + " —— 新码会自动带上"
+		: "一个都不勾 = 全包五个模块（¥" + PRICE + "）。";
 }
 
 async function loadEmail() {
