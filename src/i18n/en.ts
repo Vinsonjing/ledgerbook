@@ -563,6 +563,17 @@ export const EN: Record<string, string> = {
 
 	"试用结束了": "Your trial has ended",
 	"还没有授权码？¥12 一次买断，购买方式见插件说明页（Settings → Community plugins → Ledgerbook）。": "No license key yet? It is a one-time purchase of ¥12. How to buy is described on the plugin page (Settings → Community plugins → Ledgerbook).",
+	"只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。带「进阶」标的模块要授权码才能打开。": "Controls whether a module shows up in the UI — no data is touched. Records stay in the ledger and come back when you turn it on again. Modules marked Advanced need a license key.",
+	"进阶 · 已解锁": "Advanced · unlocked",
+	"进阶": "Advanced",
+	"进阶模块：填上授权码就能打开": "Advanced module: add a license key to turn it on",
+	"解锁": "Unlock",
+	"这是进阶模块": "This is an advanced module",
+	"记账、明细、分类一直是免费的，你的记录一条都没动。年度、统计、预算、订阅、摊销、比价、出差、储蓄这八个模块要授权码。": "Recording, the entry list and categories stay free, and none of your records were touched. The eight advanced modules — year, stats, budget, subscriptions, cost per use, goods, trips and savings — need a license key.",
+	"¥12 一次买断，永久可用。购买方式见插件说明页（设置 → 第三方插件 → Ledgerbook）。": "One-time purchase of ¥12, yours forever. How to buy is described on the plugin page (Settings → Community plugins → Ledgerbook).",
+	"试用中：还剩 {n} 天，八个进阶模块都能用；到期后它们会收起，记账不受影响。": "Trial: {n} day(s) left, all eight advanced modules are available. After that they are hidden; recording keeps working.",
+	"试用已结束，进阶模块已收起。填上授权码即解锁；记一笔、月视图、明细、分类一直免费。": "Trial over — advanced modules are hidden. Add a license key to unlock them; recording, month view, the entry list and categories stay free.",
+	"「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 常规 最下面可以填。": "\"{name}\" is an advanced module — add a license key to use it. You can paste one at the bottom of Settings → Ledgerbook → General.",
 	"这七天里记的东西一条都没动，还在这份账本里。填上授权码就能接着用，校验在本地做，插件不联网。":
 		"Everything you recorded this week is untouched, still in the same ledger. Enter a license key to keep going — the check is local, the plugin never goes online.",
 	"试用中：还剩 {n} 天，到期后填码继续用。": "Trial: {n} days left, then a license key keeps it going.",

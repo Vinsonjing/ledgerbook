@@ -1,11 +1,13 @@
 /**
- * 整插件共用的「先看授权」闸门。
+ * 进阶模块的闸门（免费版不调用）。
  *
- * 现在是全付费，但有 7 天试用：装上就能用一周，到期才需要码。
- * 设置页永远不拦 —— 不然你连码都没地方填。
+ * 现在的分法：记账核心（月视图、明细、记一笔、分类、导入）永远免费；
+ * 年度、统计、预算、订阅储值卡、大件摊销、物品比价、出差报销、储蓄快照
+ * 这八个是进阶模块 —— 装上后有 7 天全功能试用，到期要么填码，要么这些入口
+ * 从界面里收起来（判断在 main.ts 的 moduleOn 里）。
  *
- * 真正的判断在 license.ts 的 accessState 里（授权码 → 试用 → 拦截），
- * 这里只负责「把结果画成一张卡」。八个视图的 render 开头都调这一个函数。
+ * 这个函数是兜底：如果某个进阶视图的页签在试用到期前就开着，重开 Obsidian
+ * 时它还会被恢复出来，这里负责画成一张说明卡，而不是白屏。
  *
  * 返回 true = 放行，false = 已经画好提示、调用方直接 return。
  */
@@ -21,14 +23,14 @@ export function licenseGate(c: HTMLElement, plugin: FinanceLedgerPlugin): boolea
 	c.addClass("lg-locked");
 
 	const box = c.createDiv({ cls: "lg-locked-box" });
-	box.createDiv({ cls: "lg-locked-title", text: t("试用结束了") });
+	box.createDiv({ cls: "lg-locked-title", text: t("这是进阶模块") });
 	box.createDiv({
 		cls: "lg-locked-desc",
-		text: t("这七天里记的东西一条都没动，还在这份账本里。填上授权码就能接着用，校验在本地做，插件不联网。")
+		text: t("记账、明细、分类一直是免费的，你的记录一条都没动。年度、统计、预算、订阅、摊销、比价、出差、储蓄这八个模块要授权码。")
 	});
 	box.createDiv({
 		cls: "lg-locked-buy",
-		text: t("还没有授权码？¥12 一次买断，购买方式见插件说明页（Settings → Community plugins → Ledgerbook）。")
+		text: t("¥12 一次买断，永久可用。购买方式见插件说明页（设置 → 第三方插件 → Ledgerbook）。")
 	});
 	const btn = box.createEl("button", { cls: "lg-locked-btn", text: t("去填授权码") });
 	btn.addEventListener("click", () => openLicenseSettings(plugin));

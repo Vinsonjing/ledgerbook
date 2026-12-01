@@ -310,13 +310,15 @@ function licenseDesc(state: LicenseState, access: AccessState, raw: string): str
 			: t("还没填。现在是预览模式：暂不校验，全部功能都能用。");
 	}
 	if (access.reason === "trial") {
-		return t("试用中：还剩 {n} 天，到期后填码继续用。", { n: String(access.daysLeft) });
+		return t("试用中：还剩 {n} 天，八个进阶模块都能用；到期后它们会收起，记账不受影响。", {
+			n: String(access.daysLeft)
+		});
 	}
 	// trial-end：码填了但验不过，或者压根没填
 	if (raw && !state.info) {
 		return t("这个码验不过：可能抄漏了字符，或者不是这个插件的码。");
 	}
-	return t("7 天试用已结束。填上授权码就能接着用，账本没有任何改动。");
+	return t("试用已结束，进阶模块已收起。填上授权码即解锁；记一笔、月视图、明细、分类一直免费。");
 }
 
 

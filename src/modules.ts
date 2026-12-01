@@ -36,6 +36,8 @@ export interface ModuleDef {
 	group: ModuleGroup;
 	/** 关不掉的模块 */
 	locked?: boolean;
+	/** 进阶模块：没授权码时整个模块不出现（免费版只留记账） */
+	paid?: boolean;
 	/** 这个模块拥有的视图类型：关掉后这些视图不再从页签 / 命令进入 */
 	views?: string[];
 	/** 主工具栏上的页签 key */
@@ -64,6 +66,7 @@ export const MODULES: ModuleDef[] = [
 	},
 	{
 		id: "year",
+		paid: true,
 		label: "年度汇总",
 		desc: "一年的收入、支出、结余按月排开，看趋势用。",
 		group: "review",
@@ -72,6 +75,7 @@ export const MODULES: ModuleDef[] = [
 	},
 	{
 		id: "stats",
+		paid: true,
 		label: "统计分析",
 		desc: "分类占比、日均、对比上月，找「钱花在哪了」。",
 		group: "review",
@@ -80,18 +84,21 @@ export const MODULES: ModuleDef[] = [
 	},
 	{
 		id: "budget",
+		paid: true,
 		label: "预算与年度结转",
 		desc: "月预算、超支原因、把没花完的钱结转到下个月。",
 		group: "pro",
 	},
 	{
 		id: "recur",
+		paid: true,
 		label: "订阅与储值卡",
 		desc: "每月自动扣的订阅、先充后用的储值卡，在月历右侧盯着余额和到期。",
 		group: "pro",
 	},
 	{
 		id: "service",
+		paid: true,
 		label: "大件摊销",
 		desc: "耐用品折成「每天多少钱」，三种摊法：按天、按打卡天、按使用次数。",
 		group: "pro",
@@ -99,6 +106,7 @@ export const MODULES: ModuleDef[] = [
 	},
 	{
 		id: "goods",
+		paid: true,
 		label: "物品比价",
 		desc: "猫粮、水乳、纸巾这类消耗品，折成同单位单价，和上次买的比。",
 		group: "pro",
@@ -107,6 +115,7 @@ export const MODULES: ModuleDef[] = [
 	},
 	{
 		id: "trip",
+		paid: true,
 		label: "出差报销单",
 		desc: "一次行程的垫付、补贴、到账归到一张单子里，算清还差多少没报。",
 		group: "pro",
@@ -114,6 +123,7 @@ export const MODULES: ModuleDef[] = [
 	},
 	{
 		id: "saving",
+		paid: true,
 		label: "储蓄快照",
 		desc: "每月抄一次余额，看攒钱曲线和投资的涨跌。",
 		group: "pro",
@@ -133,6 +143,14 @@ export const TAB_MODULE: Record<string, string> = Object.fromEntries(
 export const VIEW_MODULE: Record<string, string> = Object.fromEntries(
 	MODULES.flatMap((m) => (m.views || []).map((v) => [v, m.id] as [string, string]))
 );
+
+/**
+ * 这个模块算不算「进阶」。免费版只留记账与明细，其余八个靠授权码解锁。
+ * 判断只看登记表，不看用户有没有买 —— 买没买是 license.ts 的事。
+ */
+export function isPaidModule(id: string): boolean {
+	return MODULE_BY_ID.get(id)?.paid === true;
+}
 
 /**
  * 这个模块开着没。

@@ -26,7 +26,6 @@ import { GoalModal } from "./goal-modal";
 import { ServicePickerModal } from "./service-picker";
 import { buildPoolBanner } from "./pool-banner";
 import { buildToolbar } from "./toolbar";
-import { licenseGate } from "./license-gate";
 
 export class MonthView extends ItemView {
 	private unsub?: () => void;
@@ -129,7 +128,6 @@ export class MonthView extends ItemView {
 
 	render(): void {
 		// 没授权就只画提示卡（LICENSE_ENFORCE 关着时这里永远放行）
-		if (!licenseGate(this.contentEl, this.plugin)) return;
 		const c = this.contentEl;
 		clear(c);
 		const key = this.plugin.ui.month;

@@ -9151,3 +9151,18 @@ input.lg-sav-amt {
 	margin-bottom: 18px;
 	max-width: 420px;
 }
+/* 模块页：进阶牌与未解锁态 */
+.lg-mod-badge.is-paid {
+	background: var(--background-modifier-hover);
+	color: var(--text-muted);
+}
+.lg-mod-badge.is-paid.is-on {
+	background: rgba(139, 92, 246, 0.18);
+	color: var(--text-accent);
+}
+.lg-mod-card.is-locked {
+	opacity: 0.62;
+}
+.lg-mod-card.is-locked .setting-item-description {
+	opacity: 0.9;
+}

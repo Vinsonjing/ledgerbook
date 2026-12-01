@@ -32,7 +32,8 @@ import { StatsView } from "./ui/stats-view";
 import { setExternalWorkouts } from "./workout-bridge";
 import { setUiLang, t } from "./i18n";
 import { YearView } from "./ui/year-view";
-import { MODULE_BY_ID, VIEW_MODULE, moduleOn } from "./modules";
+import { MODULE_BY_ID, VIEW_MODULE, isPaidModule, moduleOn } from "./modules";
+import { accessState } from "./license";
 
 const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
 	// 默认放一个中性的英文路径：社区版的用户多半不是中文用户，
@@ -382,7 +383,15 @@ export default class FinanceLedgerPlugin extends Plugin {
 
 	/** 这个模块开着没（没设置过就走 modules.ts 的默认值） */
 	moduleOn(id: string): boolean {
+		// 进阶模块没解锁就当它关着：页签、视图、月视图里的卡一起收起来，
+		// 而不是留一堆点进去只有锁的入口
+		if (isPaidModule(id) && !this.access().allowed) return false;
 		return moduleOn(this.settings.modules, id);
+	}
+
+	/** 现在算不算有权限用进阶模块（授权码 → 试用 → 没有） */
+	access() {
+		return accessState(this.settings.licenseKey, this.settings.trialStart);
 	}
 
 	/**
@@ -401,6 +410,10 @@ export default class FinanceLedgerPlugin extends Plugin {
 
 	private noticeModuleOff(id: string): void {
 		const name = MODULE_BY_ID.get(id)?.label ?? id;
+		if (isPaidModule(id) && !this.access().allowed) {
+			new Notice(t("「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 常规 最下面可以填。", { name }), 6000);
+			return;
+		}
 		new Notice(t("「{name}」在设置里关掉了。设置 → Ledgerbook → 模块，打开就能用。", { name }), 6000);
 	}
 

@@ -3,7 +3,7 @@ import type { SettingDefinitionItem } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { EntryInput } from "../store";
 import type { ActivityKind, Kind } from "../types";
-import { MODULES } from "../modules";
+import { MODULES, moduleOn } from "../modules";
 import type { ModuleDef, ModuleGroup } from "../modules";
 import { previewImport } from "../csv";
 import { ACTIVITY_KIND_LABEL } from "../defaults";
@@ -143,7 +143,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 	renderModules(body: HTMLElement): void {
 		body.createEl("p", {
 			cls: "setting-item-description",
-			text: t("只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。")
+			text: t("只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。带「进阶」标的模块要授权码才能打开。")
 		});
 
 		const groups: { key: ModuleGroup; title: string; note: string }[] = [
@@ -164,15 +164,26 @@ export class LedgerSettingTab extends PluginSettingTab {
 	}
 
 	private moduleCard(m: ModuleDef): HTMLElement {
-		const on = this.plugin.moduleOn(m.id);
-		const card = el("div", { cls: "lg-mod-card" + (on ? " is-on" : "") });
+		// 开关状态看用户自己的偏好；进阶模块没解锁时另外画成「未解锁」
+		const pref = moduleOn(this.plugin.settings.modules, m.id);
+		const entitled = this.plugin.access().allowed;
+		const lockedPaid = m.paid === true && !entitled;
+		const on = lockedPaid ? false : pref;
+		const card = el("div", { cls: "lg-mod-card" + (on ? " is-on" : "") + (lockedPaid ? " is-locked" : "") });
 
 		const setting = new Setting(card);
 		const name = setting.setName(t(m.label)).setDesc(t(m.desc));
 
-		// 名字后面只挂「关不掉」说明，不再标免费/付费
 		const head = name.nameEl;
 		if (m.locked) head.appendChild(el("span", { cls: "lg-mod-badge is-core", text: t("核心") }));
+		else if (m.paid) {
+			head.appendChild(
+				el("span", {
+					cls: "lg-mod-badge is-paid" + (entitled ? " is-on" : ""),
+					text: entitled ? t("进阶 · 已解锁") : t("进阶")
+				})
+			);
+		}
 
 		setting.addToggle((toggle) => {
 			toggle.setValue(on);
@@ -181,11 +192,28 @@ export class LedgerSettingTab extends PluginSettingTab {
 				toggle.toggleEl.setAttribute("title", t("这一页就是账本本身，关不掉"));
 				return;
 			}
+			if (lockedPaid) {
+				toggle.setDisabled(true);
+				toggle.toggleEl.setAttribute("title", t("进阶模块：填上授权码就能打开"));
+				return;
+			}
 			toggle.onChange(async (value) => {
 				await this.plugin.setModule(m.id, value);
 				card.toggleClass("is-on", value);
 			});
 		});
+
+		if (lockedPaid) {
+			setting.addButton((btn) =>
+				btn
+					.setButtonText(t("解锁"))
+					.setCta()
+					.onClick(() => {
+						this.activeTab = "general";
+						this.display();
+					})
+			);
+		}
 
 		return card;
 	}
