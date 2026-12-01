@@ -1,9 +1,9 @@
 {
   "id": "ledgerbook",
   "name": "Ledgerbook",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "minAppVersion": "1.8.7",
-  "description": "Calendar-based expense tracking with monthly income, budgets, subscriptions, prepaid cards and cost-per-use. Core recording is free; advanced modules unlock with a one-time license key.",
+  "description": "Calendar-based expense tracking with monthly income, budgets, subscriptions, prepaid cards and cost-per-use. Recording, review and savings are free; five advanced modules unlock with a one-time key.",
   "author": "Cieu",
   "isDesktopOnly": false
 }

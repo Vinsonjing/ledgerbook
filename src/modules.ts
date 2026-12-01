@@ -66,7 +66,6 @@ export const MODULES: ModuleDef[] = [
 	},
 	{
 		id: "year",
-		paid: true,
 		label: "年度汇总",
 		desc: "一年的收入、支出、结余按月排开，看趋势用。",
 		group: "review",
@@ -75,7 +74,6 @@ export const MODULES: ModuleDef[] = [
 	},
 	{
 		id: "stats",
-		paid: true,
 		label: "统计分析",
 		desc: "分类占比、日均、对比上月，找「钱花在哪了」。",
 		group: "review",
@@ -123,7 +121,6 @@ export const MODULES: ModuleDef[] = [
 	},
 	{
 		id: "saving",
-		paid: true,
 		label: "储蓄快照",
 		desc: "每月抄一次余额，看攒钱曲线和投资的涨跌。",
 		group: "pro",
@@ -145,7 +142,7 @@ export const VIEW_MODULE: Record<string, string> = Object.fromEntries(
 );
 
 /**
- * 这个模块算不算「进阶」。免费版只留记账与明细，其余八个靠授权码解锁。
+ * 这个模块算不算「进阶」。记账、看账、储蓄都免费，剩五个靠授权码解锁。
  * 判断只看登记表，不看用户有没有买 —— 买没买是 license.ts 的事。
  */
 export function isPaidModule(id: string): boolean {
