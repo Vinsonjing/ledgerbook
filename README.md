@@ -4,20 +4,10 @@
 
 所有数据只存在你自己 vault 里的**一个 Markdown 文件**里——没有服务器、没有账号、不联网。
 
-> **付费说明 / Payment disclosure**
+> **付费 / Paid**：记账、明细、年度、统计、储蓄免费；预算、订阅、储值卡、大件比价、出差报销五个进阶模块 **¥6.6 一次买断**，离线校验、不联网。
+> 设置 → 关于 有一块作者收款码，纯自愿打赏，不打赏也不影响任何功能；插件里没有广告、没有遥测。
 >
-> 记账、明细、年度、统计、储蓄快照这五块**完全免费**，不填码也能一直用。
-> 预算与年度结转、订阅提醒、储值卡、大件摊销与物品比价、出差报销这五个进阶模块需要一枚 **¥6.6 的买断授权码**（一次买断，不订阅，以后更新加的新功能都包含）。
-> 授权码离线校验，不联网、不绑设备、不收集数据。
->
-> The core views (recording, list, year, stats, savings) are **free forever**. Five advanced modules — budgets, subscription reminders, prepaid cards, big-purchase amortisation & cost-per-use, and business-trip reimbursements — require a **one-time ¥6.6 license key** (no subscription, future features included). The key is verified offline; nothing is sent anywhere.
-
-> **插件内的静态推广 / Static promotion inside the plugin**
->
-> 「关于」页里有一个「支持开发」区，放的是作者本人的微信 / 支付宝收款码，纯自愿打赏，和买授权码不是一回事，
-> 不打赏也不影响任何功能。除此之外插件内没有任何广告、没有联播、没有遥测。
->
-> The "About" tab has a small "support the developer" block with the author's own WeChat / Alipay QR codes — purely voluntary tips, unrelated to the license key, and nothing is restricted without them. There are no other ads, no ad networks, no telemetry.
+> Core views are free; the five advanced modules are a one-time ¥6.6, verified offline. The About tab shows the author's tip QR codes — voluntary, nothing is gated by them. No ads, no telemetry.
 
 
 ## 你是不是也这样
