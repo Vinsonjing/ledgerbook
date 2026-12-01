@@ -15,7 +15,8 @@
     "bench": "node scripts/bench-data.mjs 10000",
     "i18n:gaps": "node scripts/i18n-gaps.mjs",
     "lint": "eslint src",
-    "build:store": "node build.mjs production --store"
+    "build:store": "node build.mjs production --store",
+    "signer:build": "node scripts/build-signer.mjs"
   },
   "keywords": [
     "obsidian",
@@ -32,6 +33,7 @@
     "eslint-plugin-obsidianmd": "^0.6.0",
     "javascript-obfuscator": "^5.11.0",
     "obsidian": "^1.11.4",
+    "tweetnacl": "^1.0.3",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9"
   },

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>发码器 · Ledgerbook</title>
+<style>
+	:root { color-scheme: light dark; }
+	* { box-sizing: border-box; }\n\thtml, body { max-width: 100%; overflow-x: hidden; }\n\tinput, textarea, button { max-width: 100%; }
+	body {
+		margin: 0; padding: 18px 16px 64px;
+		font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+		background: #f7f5f0; color: #1f1c17;
+	}
+	@media (prefers-color-scheme: dark) { body { background: #17150f; color: #ece6d8; } }
+	h1 { font-size: 19px; margin: 0 0 4px; letter-spacing: .02em; }
+	.sub { font-size: 13px; opacity: .62; margin: 0 0 18px; }
+	.card { border: 1px solid rgba(0,0,0,.12); border-radius: 12px; padding: 14px; margin: 0 0 14px; background: rgba(255,255,255,.6); }
+	@media (prefers-color-scheme: dark) { .card { border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.04);} }
+	label { display: block; font-size: 12px; letter-spacing: .04em; opacity: .6; margin: 0 0 6px; }
+	input, textarea {
+		width: 100%; font: inherit; padding: 9px 10px; border-radius: 8px;
+		border: 1px solid rgba(0,0,0,.18); background: rgba(255,255,255,.9); color: inherit;
+	}
+	@media (prefers-color-scheme: dark) { input, textarea { border-color: rgba(255,255,255,.18); background: rgba(0,0,0,.24);} }
+	textarea { resize: vertical; }
+	button {
+		font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 8px; cursor: pointer;
+		border: 1px solid transparent; background: #b03024; color: #fff;
+	}
+	button.ghost { background: transparent; color: inherit; border-color: rgba(0,0,0,.22); }
+	@media (prefers-color-scheme: dark) { button.ghost { border-color: rgba(255,255,255,.24);} }
+	button:disabled { opacity: .45; cursor: default; }
+	.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+	.hint { font-size: 12px; opacity: .55; margin-top: 8px; }
+	.state { font-size: 13px; margin-top: 10px; }
+	.ok { color: #26772f; } .bad { color: #b03024; }
+	#codeOut { min-height: 96px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+	pre { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.05); font-size: 11px; white-space: pre-wrap; word-break: break-all; max-width: 100%; }\n\tcode { font-size: 11px; word-break: break-all; opacity: .8; }\n\t.hint { overflow-wrap: anywhere; }\n\t.foot { font-size: 11px; opacity: .45; text-align: center; margin-top: 22px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<h1>发码器</h1>
+<p class="sub">离线 · 单文件 · 私钥不出这台设备</p>
+
+<div class="card">
+	<label>私钥（PKCS8 base64 / 32 字节种子 hex 或 base64，只存本机浏览器）</label>
+	<textarea id="sk" rows="3" placeholder="把电脑上那条命令的输出粘进来" spellcheck="false"></textarea>
+	<div class="row" style="margin-top:10px">
+		<button id="saveKey">保存私钥</button>
+		<button id="clearKey" class="ghost">清除</button>
+	</div>
+	<div id="keyState" class="state"></div>
+	<div class="hint">电脑上取私钥（PowerShell 跑一遍，把输出粘到上面点保存）：</div>
+	<pre>[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.ledgerbook\private.key"))</pre>
+	<div class="hint">别把这个页面发给别人，也别上传到网盘 —— 页面本身不含私钥，但存过私钥的浏览器就是你的发码权。</div>
+</div>
+
+<div class="card">
+	<label>买家标识（必填：小红书订单号，或邮箱）</label>
+	<input id="who" placeholder="P12345678901" autocapitalize="off" autocorrect="off" spellcheck="false" />
+	<label style="margin-top:12px">订单备注（可留空，只进码里不进界面）</label>
+	<input id="order" placeholder="XHS-1201" autocapitalize="off" spellcheck="false" />
+	<div class="row" style="margin-top:14px">
+		<button id="gen">生成授权码</button>
+		<button id="copy" class="ghost" disabled>复制</button>
+	</div>
+	<div id="genMsg" class="state"></div>
+	<textarea id="codeOut" readonly spellcheck="false" placeholder="生成后出现在这里"></textarea>
+</div>
+
+<p class="foot">全包 ¥6.6 · 五个进阶模块<br />码在插件里离线校验，不需要联网</p>
+
+<script>/*__NACL__*/</script>
+<script>
+(function () {
+	var STORE = "lb.sk.v1";
+	var PUB = "410b0213b49929dec47af6d79d4a2ab0eb646b4eddb9fe25d35cf41bec6a0d31";
+	var el = function (id) { return document.getElementById(id); };
+
+	function b64url(bytes) {
+		var s = "", b = new Uint8Array(bytes);
+		for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+		return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+	}
+	function b64dec(t) {
+		t = String(t).trim().replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+		var s = atob(t), out = new Uint8Array(s.length);
+		for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+		return out;
+	}
+	function hexToBytes(h) {
+		h = String(h).trim().replace(/^0x/i, "").replace(/\s+/g, "");
+		if (h.length % 2) return null;
+		var out = new Uint8Array(h.length / 2);
+		for (var i = 0; i < out.length; i++) {
+			var v = parseInt(h.substr(i * 2, 2), 16);
+			if (isNaN(v)) return null;
+			out[i] = v;
+		}
+		return out;
+	}
+	function toHex(bytes) {
+		var s = "";
+		for (var i = 0; i < bytes.length; i++) s += ("0" + bytes[i].toString(16)).slice(-2);
+		return s;
+	}
+	/* 认得三种输入：64 位 hex 种子、base64 的 32 字节种子、base64 的 48 字节 PKCS8 */
+	function seedOf(text) {
+		var raw = String(text || "").trim();
+		if (!raw) return null;
+		var bytes = /^[0-9a-fA-F\s]{64,}$/.test(raw) ? hexToBytes(raw) : b64dec(raw);
+		if (!bytes) return null;
+		if (bytes.length === 48 && bytes[0] === 0x30 && bytes[1] === 0x2e) return bytes.slice(16, 48);
+		if (bytes.length === 32) return bytes;
+		return null;
+	}
+	function keyPairOf(seed) {
+		return nacl.sign.keyPair.fromSeed(seed);
+	}
+	function paintKey() {
+		var saved = localStorage.getItem(STORE);
+		var box = el("keyState");
+		if (!saved) { box.className = "state bad"; box.textContent = "还没有私钥，先在上面粘一次"; return; }
+		try {
+			var kp = keyPairOf(b64dec(saved));
+			var pub = toHex(kp.publicKey);
+			if (pub === PUB) { box.className = "state ok"; box.textContent = "私钥在手 · 公钥 " + pub.slice(0, 8) + "… 对得上"; }
+			else { box.className = "state bad"; box.textContent = "这枚私钥对应的公钥是 " + pub.slice(0, 8) + "…，和插件里那把不一样，签出来的码验不过"; }
+		} catch (e) { box.className = "state bad"; box.textContent = "存进去的私钥读不出来，清掉重来"; }
+	}
+
+	el("saveKey").onclick = function () {
+		var seed = seedOf(el("sk").value);
+		if (!seed) { el("keyState").className = "state bad"; el("keyState").textContent = "这串认不出来：要么是 64 位 hex，要么是 base64"; return; }
+		localStorage.setItem(STORE, b64url(seed));
+		el("sk").value = "";
+		paintKey();
+	};
+	el("clearKey").onclick = function () {
+		localStorage.removeItem(STORE);
+		paintKey();
+	};
+
+	el("gen").onclick = function () {
+		var msg = el("genMsg");
+		var saved = localStorage.getItem(STORE);
+		if (!saved) { msg.className = "state bad"; msg.textContent = "先保存私钥"; return; }
+		var who = el("who").value.trim();
+		if (!who) { msg.className = "state bad"; msg.textContent = "买家标识（订单号或邮箱）填一下"; return; }
+		if (/\s/.test(who) || who.length > 64) { msg.className = "state bad"; msg.textContent = "标识里不能有空格，也别超过 64 个字"; return; }
+		var d = new Date();
+		var date = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+		var payload = { v: 1, e: who, o: el("order").value.trim(), d: date, m: 2 };
+		var bytes = new TextEncoder().encode(JSON.stringify(payload));
+		var kp = keyPairOf(b64dec(saved));
+		var sig = nacl.sign.detached(bytes, kp.secretKey);
+		var code = "LB1." + b64url(bytes) + "." + b64url(sig);
+		el("codeOut").value = code;
+		el("copy").disabled = false;
+		msg.className = "state ok";
+		msg.textContent = "签好了 · " + date + " · 全包五个模块 · 收 ¥6.6";
+	};
+	el("copy").onclick = function () {
+		var t = el("codeOut");
+		t.select();
+		t.setSelectionRange(0, 99999);
+		try {
+			document.execCommand("copy");
+			el("genMsg").textContent = "已复制，直接粘给买家";
+		} catch (e) {
+			if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(function () { el("genMsg").textContent = "已复制"; });
+		}
+	};
+	paintKey();
+})();
+</script>
+</body>
+</html>
+
+
+
