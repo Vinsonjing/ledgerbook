@@ -396,7 +396,7 @@ function renderBuyCard(container: HTMLElement): void {
 	card.appendChild(
 		el("div", {
 			cls: "lg-buy-note",
-			text: t("点「去购买」会把购买链接复制到剪贴板，到浏览器打开就能下单。付款后我把授权码发到你小红书私信 —— 真人发码，可能要等一会儿；拿到码粘到上面点「激活」。")
+			text: t("点「去购买」会把购买链接复制到剪贴板，到浏览器打开就能下单。下单后商家会把授权码发给你 —— 真人发码，可能要等一会儿；拿到码粘到上面点「激活」。")
 		})
 	);
 	container.appendChild(card);
