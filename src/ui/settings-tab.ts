@@ -4,7 +4,8 @@ import type FinanceLedgerPlugin from "../main";
 import type { EntryInput } from "../store";
 import type { ActivityKind, Kind } from "../types";
 import { MODULES, moduleOn } from "../modules";
-import { PRICE_ALL, moduleUnlocked } from "../license";
+import { PRICE_ALL } from "../license";
+import { actionCanUse, uiCanUse } from "../paid-lock";
 import type { ModuleDef, ModuleGroup } from "../modules";
 import { previewImport } from "../csv";
 import { ACTIVITY_KIND_LABEL } from "../defaults";
@@ -151,7 +152,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		// 五张卡共用一个价：不再逐张写「¥2」，否则用户要在「买哪个」上做一次
 		// 比钱更贵的决策。这里写一次全包价，卡上只留「进阶」两个字
 		const acc = this.plugin.access();
-		const lockedCount = MODULES.filter((m) => m.paid === true && !moduleUnlocked(acc, m.id)).length;
+		const lockedCount = MODULES.filter((m) => m.paid === true && !actionCanUse(m.id, this.plugin)).length;
 		if (lockedCount > 0) {
 			const bar = el("div", { cls: "lg-price-bar" });
 			bar.appendChild(
@@ -191,7 +192,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		const pref = moduleOn(this.plugin.settings.modules, m.id);
 		const acc = this.plugin.access();
 		// 逐模块判：单独买一个的码只该点亮那一个
-		const entitled = m.paid === true ? moduleUnlocked(acc, m.id) : true;
+		const entitled = m.paid === true ? actionCanUse(m.id, this.plugin) : true;
 		const lockedPaid = m.paid === true && !entitled;
 		const on = lockedPaid ? false : pref;
 		const card = el("div", { cls: "lg-mod-card" + (on ? " is-on" : "") + (lockedPaid ? " is-locked" : "") });
@@ -560,5 +561,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		}
 	}
 }
+
+
 
 

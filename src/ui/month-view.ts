@@ -28,7 +28,7 @@ import { buildPoolBanner } from "./pool-banner";
 import { buildToolbar } from "./toolbar";
 import { clearDemo, hasDemo } from "../demo";
 import { maybeShowOnboarding } from "./onboarding";
-import { moduleUnlocked } from "../license";
+import { viewCanUse } from "../paid-lock";
 import type { AccessState } from "../license";
 
 export class MonthView extends ItemView {
@@ -187,7 +187,8 @@ export class MonthView extends ItemView {
 		/* 只数「这个模块没解锁、但我确实有数据」的那几类：
 		   单独买了物品比价的，不该再被告知「物品也收起了」 */
 		const bits: string[] = [];
-		const on = (id: string) => moduleUnlocked(acc, id);
+		// 渲染层自己判：不走 accessState，就算入口被改开了，这里照样不画
+		const on = (id: string) => viewCanUse(id, this.plugin);
 		const subs = data.entries.filter((e) => e.sub).length;
 		if (!on("recur") && subs) bits.push(`订阅 ${subs} 项`);
 		if (!on("recur") && data.cards.length) bits.push(`储值卡 ${data.cards.length} 张`);
@@ -1364,3 +1365,5 @@ function currentWeekRange(weekStart: 0 | 1): [string, string] {
 	const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
 	return [todayISO(start), todayISO(end)];
 }
+
+

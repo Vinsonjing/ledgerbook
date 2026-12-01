@@ -12,7 +12,8 @@
  * 返回 true = 放行，false = 已经画好提示、调用方直接 return。
  */
 import { t } from "../i18n";
-import { accessState, moduleUnlocked, moduleSince, PRICE_ALL } from "../license";
+import { accessState, moduleSince, PRICE_ALL } from "../license";
+import { uiCanUse } from "../paid-lock";
 import { isPaidModule, MODULE_BY_ID } from "../modules";
 import type FinanceLedgerPlugin from "../main";
 
@@ -21,7 +22,7 @@ export function licenseGate(c: HTMLElement, plugin: FinanceLedgerPlugin, moduleI
 	if (!moduleId || !isPaidModule(moduleId)) return true;
 
 	const st = accessState(plugin.settings.licenseKey, plugin.settings.trialStart);
-	if (moduleUnlocked(st, moduleId)) return true;
+	if (uiCanUse(moduleId, plugin, st)) return true;
 
 	const name = t(MODULE_BY_ID.get(moduleId)?.label ?? "");
 	c.empty();
@@ -76,3 +77,5 @@ export function openLicenseSettings(plugin: FinanceLedgerPlugin): void {
 	app.setting?.open?.();
 	app.setting?.openTabById?.(plugin.manifest.id);
 }
+
+

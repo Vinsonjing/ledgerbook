@@ -34,7 +34,8 @@ import { PERSONAL } from "./personal";
 import { setUiLang, t } from "./i18n";
 import { YearView } from "./ui/year-view";
 import { MODULE_BY_ID, VIEW_MODULE, isPaidModule, moduleOn } from "./modules";
-import { accessState, moduleUnlocked } from "./license";
+import { accessState } from "./license";
+import { actionCanUse, viewCanUse } from "./paid-lock";
 import { clearDemo, hasDemo, seedDemo } from "./demo";
 
 const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
@@ -442,7 +443,7 @@ export default class FinanceLedgerPlugin extends Plugin {
 	moduleOn(id: string): boolean {
 		// 进阶模块没解锁就当它关着：页签、视图、月视图里的卡一起收起来，
 		// 而不是留一堆点进去只有锁的入口
-		if (isPaidModule(id) && !moduleUnlocked(this.access(), id)) return false;
+		if (isPaidModule(id) && !viewCanUse(id, this)) return false;
 		return moduleOn(this.settings.modules, id);
 	}
 
@@ -487,7 +488,7 @@ export default class FinanceLedgerPlugin extends Plugin {
 
 	private noticeModuleOff(id: string): void {
 		const name = MODULE_BY_ID.get(id)?.label ?? id;
-		if (isPaidModule(id) && !moduleUnlocked(this.access(), id)) {
+		if (isPaidModule(id) && !actionCanUse(id, this)) {
 			new Notice(t("「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 常规 最下面可以填。", { name }), 6000);
 			return;
 		}
@@ -513,4 +514,7 @@ export default class FinanceLedgerPlugin extends Plugin {
 	}
 
 }
+
+
+
 
