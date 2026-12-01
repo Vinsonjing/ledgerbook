@@ -9187,12 +9187,15 @@ input.lg-sav-amt {
 	user-select: all;
 }
 .lg-buy-btn {
+	display: inline-flex;
+	align-items: center;
 	padding: 4px 12px;
 	font-size: 12px;
 	border-radius: 6px;
 	border: 1px solid var(--background-modifier-border);
 	background: var(--interactive-normal);
 	color: var(--text-normal);
+	text-decoration: none;
 	cursor: pointer;
 }
 .lg-buy-btn:hover {

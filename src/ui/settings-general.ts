@@ -378,8 +378,13 @@ function renderBuyCard(container: HTMLElement): void {
 	row.appendChild(el("span", { cls: "lg-buy-label", text: t("小红书号") }));
 	row.appendChild(el("span", { cls: "lg-buy-id", text: XHS_ID }));
 
-	const buyBtn = el("button", { cls: "lg-buy-btn is-primary", attr: { type: "button" }, text: t("去购买") });
-	buyBtn.addEventListener("click", () => window.open(BUY_URL, "_blank"));
+	// 用真的 a 标签而不是 button + window.open：
+	// Obsidian 会把 a 的点击交给系统浏览器，button 里调 window.open 在设置页里会被吃掉
+	const buyBtn = el("a", {
+		cls: "lg-buy-btn is-primary",
+		attr: { href: BUY_URL, target: "_blank", rel: "noopener noreferrer" },
+		text: t("去购买")
+	});
 	row.appendChild(buyBtn);
 
 	const copyBtn = el("button", { cls: "lg-buy-btn", attr: { type: "button" }, text: t("复制号") });
