@@ -13,6 +13,8 @@ export default defineConfig({
 			obsidian: fileURLToPath(new URL("./test/obsidian-stub.ts", import.meta.url))
 		}
 	},
+	// 测试跑的是公开版：按活跃天在发行版里不存在，用例也该按这个前提验
+	define: { __LB_PERSONAL__: "false" },
 	test: {
 		include: ["tests/**/*.test.ts"],
 		environment: "node",

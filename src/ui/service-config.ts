@@ -2,11 +2,22 @@ import { App, Modal, Notice } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { ServiceBasis, ServiceRow, UsagePeriod } from "../types";
 import { todayISO } from "../utils";
+import { PERSONAL } from "../personal";
 import { clear, el } from "./dom";
 
+/**
+ * 分母的三种落法。
+ *
+ * 「按活跃天」只在个人版里出现 —— 它的分母来自生活日志插件的训练打卡，
+ * 发行版装不到那个数，摆出来只会一直退化成自然日（详见 src/personal.ts）。
+ * 用条件展开而不是 filter：PERSONAL 是常量，打包时整段被摇掉，
+ * 发行版的 main.js 里连这条选项的文案都不会剩。
+ */
 const BASIS_OPTIONS: { key: ServiceBasis; title: string; desc: string }[] = [
 	{ key: "calendar", title: "按天", desc: "买了就一直在用：订阅、房租、宽带" },
-	{ key: "active", title: "按活跃天", desc: "只有真练过才算：健身房、网球私教" },
+	...(PERSONAL
+		? [{ key: "active" as ServiceBasis, title: "按活跃天", desc: "只有真练过才算：健身房、网球私教" }]
+		: []),
 	{ key: "count", title: "按次", desc: "一共用几次：次卡、网球班、洗车卡" }
 ];
 
@@ -27,7 +38,9 @@ export class ServiceConfigModal extends Modal {
 
 	constructor(app: App, private plugin: FinanceLedgerPlugin, private row: ServiceRow, private onDone?: () => void) {
 		super(app);
-		this.basis = row.basis;
+		// 发行版里没有「按活跃天」这一档：老账本里真存着 active 的，按「按天」显示与保存，
+		// 数据字段不动，只是不再暴露这个只有个人版能用上的基准
+		this.basis = !PERSONAL && row.basis === "active" ? "calendar" : row.basis;
 		this.periods = row.item.periods.length ? row.item.periods.map((p) => ({ ...p })) : [{ from: row.startDate }];
 		this.totalCount = row.countTotal ? String(row.countTotal) : "";
 		this.target = row.item.target ? String(row.item.target) : "";

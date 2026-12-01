@@ -1,11 +1,14 @@
 {
   "name": "ledgerbook",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "description": "Markdown-native personal ledger for Obsidian: calendar expenses, monthly income, budgets, subscriptions, prepaid cards and cost-per-use.",
   "main": "main.js",
   "scripts": {
     "dev": "node build.mjs",
     "build": "node build.mjs production",
+    "build:personal": "node build.mjs production --personal",
+    "preview": "esbuild test/entry.ts --bundle --outfile=test/preview.js --alias:obsidian=./test/obsidian-stub.ts --format=iife --platform=browser --target=chrome110 --define:__LB_PERSONAL__=false",
+    "preview:personal": "esbuild test/entry.ts --bundle --outfile=test/preview.js --alias:obsidian=./test/obsidian-stub.ts --format=iife --platform=browser --target=chrome110 --define:__LB_PERSONAL__=true",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

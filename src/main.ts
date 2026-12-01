@@ -30,6 +30,7 @@ import type { TripIncomeDraft } from "./ui/trip-modal";
 import { TripView } from "./ui/trip-view";
 import { StatsView } from "./ui/stats-view";
 import { setExternalWorkouts } from "./workout-bridge";
+import { PERSONAL } from "./personal";
 import { setUiLang, t } from "./i18n";
 import { YearView } from "./ui/year-view";
 import { MODULE_BY_ID, VIEW_MODULE, isPaidModule, moduleOn } from "./modules";
@@ -134,10 +135,13 @@ export default class FinanceLedgerPlugin extends Plugin {
 		);
 
 		// 训练日志改了打卡，账本的大件单价要跟着变。
-		// 插件改名后叫「生活日志」，新旧事件名都听 —— 旧版生活日志发 fit-log:changed，新版两个都发
-		const ws = this.app.workspace as unknown as { on(name: string, cb: () => void): import("obsidian").EventRef };
-		for (const evt of ["life-log:changed", "fit-log:changed"]) {
-			this.registerEvent(ws.on(evt, () => this.syncWorkouts()));
+		// 插件改名后叫「生活日志」，新旧事件名都听 —— 旧版生活日志发 fit-log:changed，新版两个都发。
+		// 只有个人版才听：发行版没有「按活跃天」，用不上打卡，也就不该去挂别人的事件（见 src/personal.ts）
+		if (PERSONAL) {
+			const ws = this.app.workspace as unknown as { on(name: string, cb: () => void): import("obsidian").EventRef };
+			for (const evt of ["life-log:changed", "fit-log:changed"]) {
+				this.registerEvent(ws.on(evt, () => this.syncWorkouts()));
+			}
 		}
 
 		this.app.workspace.onLayoutReady(() => {
@@ -184,10 +188,11 @@ export default class FinanceLedgerPlugin extends Plugin {
 	/**
 	 * 只读地接上「生活日志」（原训练日志）的打卡。
 	 *
-	 * 大件按「活跃天」算均价，分母得是真实练过的天数 —— 那个数现在住在 life-log 里。
-	 * 没装、或者用户还没迁移，就继续用账本文件里那份老记录，历史不会因为搬家消失。
+	 * 这个口子只服务「按活跃天」一个分母，而那个基准只有个人版才有（见 src/personal.ts）——
+	 * 发行版里不读别的插件的 store，也不 import 任何东西，整段摇掉。
 	 */
 	private syncWorkouts(): void {
+		if (!PERSONAL) return;
 		try {
 			const plugins = (
 				this.app as unknown as {

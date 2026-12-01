@@ -5,12 +5,22 @@ import path from "node:path";
 const prod = process.argv[2] === "production";
 
 /**
+ * 个人版：带「按活跃天」这个基准（分母来自生活日志插件）。
+ *
+ *   node build.mjs production              公开版 —— 按活跃天整个不存在
+ *   node build.mjs production --personal   个人版 —— 原样保留，只给我自己用
+ *
+ * 发行版绝不能是个人版打的，所以这里刻意没有「默认开」的写法。
+ */
+const personal = process.argv.includes("--personal");
+
+/**
  * 本地构建直接落进 vault 的插件目录；CI 里只写 dist/。
  *
  * 目录名跟着 manifest.id 走 —— 以后改 id 不用再回来改这个路径。
  */
 const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
-const OUT = process.env.CI ? "dist" : path.join("D:/AllForOne/.obsidian/plugins", manifest.id);
+const OUT = process.env.CI ? "dist" : process.env.LB_OUT || path.join("D:/AllForOne/.obsidian/plugins", manifest.id);
 
 const ctx = await esbuild.context({
 	entryPoints: ["src/main.ts"],
@@ -23,7 +33,9 @@ const ctx = await esbuild.context({
 	treeShaking: true,
 	outfile: path.join(OUT, "main.js"),
 	minify: prod,
-	platform: "browser"
+	platform: "browser",
+	// 个人版开关：PERSONAL 常量在这里被换成字面量，另一边的分支整段摇掉
+	define: { __LB_PERSONAL__: personal ? "true" : "false" }
 });
 
 await ctx.rebuild();
@@ -37,4 +49,36 @@ if (prod) {
 	fs.copyFileSync("LICENSE", path.join(OUT, "LICENSE"));
 }
 
-console.log(prod ? "构建完成（production）" : "构建完成（dev）", "→", OUT);
+/*
+ * 个人版和公开版在同一个 vault 目录里只能待一个，所以这里做两件事：
+ * 1. 个人版落一个标记文件 —— 打包时看见它就说明拿错了，别把按活跃天发给别人
+ * 2. production 构建另存一份到 dist/build-public / dist/build-personal，打包只从这儿取
+ */
+const MARK = path.join(OUT, ".personal-build");
+if (personal) {
+	fs.writeFileSync(
+		MARK,
+		"这是个人版构建：含「按活跃天」（分母来自生活日志插件）。\n打包发给别人要用 dist/build-public 里那份公开版。\n"
+	);
+} else {
+	if (fs.existsSync(MARK)) {
+		console.warn(
+			"！注意：这个目录刚才是个人版构建，现在被公开版覆盖了 ——\n" +
+				"  按活跃天和训练打卡的联动一起没了。要留着自己用，跑 npm run build:personal 再装回来。"
+		);
+	}
+	fs.rmSync(MARK, { force: true });
+}
+if (prod) {
+	const snap = path.join("dist", personal ? "build-personal" : "build-public");
+	fs.mkdirSync(snap, { recursive: true });
+	for (const f of ["main.js", "styles.css", "manifest.json", "LICENSE"]) {
+		fs.copyFileSync(path.join(OUT, f), path.join(snap, f));
+	}
+}
+
+console.log(
+	(prod ? "构建完成（production）" : "构建完成（dev）") + (personal ? " · 个人版（含按活跃天）" : " · 公开版（无按活跃天）"),
+	"→",
+	OUT
+);

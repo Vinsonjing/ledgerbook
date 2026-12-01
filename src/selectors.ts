@@ -1,4 +1,5 @@
 import { allWorkouts } from "./workout-bridge";
+import { PERSONAL } from "./personal";
 import type {
 	ActivityKind,
 	CategoryAgg,
@@ -1045,7 +1046,13 @@ export function serviceRows(data: LedgerData): ServiceRow[] {
 			? new Set(spreadOccurrences(entry).filter((o) => o.date <= today).map((o) => o.date)).size
 			: 0;
 		const dayCount = workoutDayCount || spreadDayCount;
-		const basis = item.basis === "count" && dayCount > 0 ? "active" : item.basis;
+		/*
+		 * 发行版里不存在「按活跃天」这一档（见 src/personal.ts）：它的分母来自生活日志插件。
+		 * 老账本里如果真存着 basis: "active"，这里当场按「按天」摊 —— 字段不动，显示兜住。
+		 * 只有个人版才保留「按次的卡有上课日就改按活跃天」这条老规矩。
+		 */
+		const rawBasis = PERSONAL && item.basis === "count" && dayCount > 0 ? "active" : item.basis;
+		const basis = PERSONAL || rawBasis !== "active" ? rawBasis : "calendar";
 		const lastUse = lastUseDate(data, item, entry, today);
 		// 结束了就不再算在役：手动退役，或者分次记录的卡已经到期
 		const ended = serviceEndedAt(item, entry, today);

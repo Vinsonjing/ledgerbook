@@ -1,6 +1,7 @@
 import { App, Notice, TFile, TFolder, normalizePath } from "obsidian";
 import type FinanceLedgerPlugin from "./main";
 import { allWorkouts } from "./workout-bridge";
+import { PERSONAL } from "./personal";
 import { DATA_VERSION, DEFAULT_ACCOUNTS, DEFAULT_ACTIVITIES, DEFAULT_HABITS, DEFAULT_SETTINGS, createDefaultData } from "./defaults";
 import type {
 	Account,
@@ -606,12 +607,13 @@ export class LedgerStore {
 		// 直接认下来，省得重新挑一遍。顺带把它们的计价基准从「按天」挪到「按活跃天」——
 		// 挂了训练的支出，本来就该按真去练过的天数摊，否则 777 的健身卡会被 51 个自然日除成 ¥15/天，
 		// 看起来像「只去了一次也天天摊钱」。只在这一步做一次，之后以你的手动设置为准。
+		// 个人版才有「按活跃天」（见 src/personal.ts）：发行版没有训练打卡可用，保持按天。
 		if (!Array.isArray(raw.attributableEntryIds)) {
 			const seeded = new Set<string>();
 			for (const w of data.workouts) if (w.serviceEntryId && alive.has(w.serviceEntryId)) seeded.add(w.serviceEntryId);
 			data.attributableEntryIds = [...seeded];
 			for (const s of data.services) {
-				if (seeded.has(s.entryId) && s.basis === "calendar") s.basis = "active";
+				if (PERSONAL && seeded.has(s.entryId) && s.basis === "calendar") s.basis = "active";
 			}
 		}
 		data.attributableEntryIds = data.attributableEntryIds.filter((id) => alive.has(id));
@@ -2216,7 +2218,8 @@ export class LedgerStore {
 				madeService.push(entry.note || "未命名");
 			}
 			const item = this.service(id);
-			if (item && item.basis === "calendar") {
+			// 「按活跃天」只有个人版有（分母来自生活日志插件），发行版一律留在按天
+			if (PERSONAL && item && item.basis === "calendar") {
 				item.basis = "active";
 				switched.push(entry.note || "未命名");
 			}

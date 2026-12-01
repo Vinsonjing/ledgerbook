@@ -7,6 +7,7 @@ import { fmtMoney, todayISO } from "../utils";
 import {capturePageScroll, clear, el } from "./dom";
 import { RetireModal, ServicePickerModal } from "./service-picker";
 import { ServiceConfigModal } from "./service-config";
+import { PERSONAL } from "../personal";
 import { buildToolbar } from "./toolbar";
 import { licenseGate } from "./license-gate";
 
@@ -15,7 +16,8 @@ type Sort = "per" | "units" | "amount" | "progress";
 
 const BASIS_LABEL: Record<string, string> = {
 	calendar: "按天",
-	active: "按活跃天",
+	// 只有个人版才有这一档，发行版里连这个键都不留（见 src/personal.ts）
+	...(PERSONAL ? { active: "按活跃天" } : {}),
 	count: "按次"
 };
 
