@@ -81,6 +81,14 @@ export const MODULES: ModuleDef[] = [
 		tab: "stats"
 	},
 	{
+		id: "saving",
+		label: "储蓄快照",
+		desc: "每月抄一次余额，看攒钱曲线和投资的涨跌。",
+		group: "review",
+		views: [VIEW_TYPE_SAVING],
+		tab: "saving"
+	},
+	{
 		id: "budget",
 		paid: true,
 		label: "预算与年度结转",
@@ -118,14 +126,6 @@ export const MODULES: ModuleDef[] = [
 		desc: "一次行程的垫付、补贴、到账归到一张单子里，算清还差多少没报。",
 		group: "pro",
 		views: [VIEW_TYPE_TRIP]
-	},
-	{
-		id: "saving",
-		label: "储蓄快照",
-		desc: "每月抄一次余额，看攒钱曲线和投资的涨跌。",
-		group: "pro",
-		views: [VIEW_TYPE_SAVING],
-		tab: "saving"
 	}
 ];
 
