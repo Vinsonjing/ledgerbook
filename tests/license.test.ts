@@ -36,6 +36,21 @@ describe("授权码验签", () => {
 		expect(verifyLicense(issue(a.privateKey, PAYLOAD), b.pubHex)).toBeNull();
 	});
 
+	it("从微信粘过来带了换行和空格，照样验得过", () => {
+		const { privateKey, pubHex } = makeKeypair();
+		const code = issue(privateKey, PAYLOAD);
+		// 微信/邮件复制一条 200 字的串，几乎一定会被折断
+		const broken = code.slice(0, 40) + "\n" + code.slice(40, 90) + " \u3000" + code.slice(90);
+		expect(verifyLicense(broken, pubHex)?.e).toBe(PAYLOAD.e);
+	});
+
+	it("全角句点/连字符也认（输入法打出来的那种）", () => {
+		const { privateKey, pubHex } = makeKeypair();
+		const code = issue(privateKey, PAYLOAD);
+		const wide = code.replace(/\./g, "\uFF0E").replace(/-/g, "\uFF0D");
+		expect(verifyLicense(wide, pubHex)?.e).toBe(PAYLOAD.e);
+	});
+
 	it("改了 payload 但签名没换，验不过", () => {
 		const { privateKey, pubHex } = makeKeypair();
 		const code = issue(privateKey, PAYLOAD);

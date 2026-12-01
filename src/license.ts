@@ -181,7 +181,14 @@ function hexToBytes(hex: string): Uint8Array {
  * 第二个参数是为了测试能塞一把临时公钥进来，正常调用不用传。
  */
 export function verifyLicense(code: string, publicKeyHex: string = LICENSE_PUBLIC_KEY): LicensePayload | null {
-	const raw = (code || "").trim();
+	// 从微信/邮件里复制长串，常带换行、空格、全角空格：这些一律先扔掉再验。
+	// base64url 里本来就没有空白字符，扔掉不会改变内容。
+	// 另外把输入法打出来的全角 ．－＿ 折回半角，不然一模一样的内容也会验不过。
+	const raw = (code || "")
+		.replace(/[\s\u3000]+/g, "")
+		.replace(/[\uFF0E]/g, ".")
+		.replace(/[\uFF0D]/g, "-")
+		.replace(/[\uFF3F]/g, "_");
 	if (!raw) return null;
 
 	const parts = raw.split(".");
