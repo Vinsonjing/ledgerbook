@@ -690,7 +690,7 @@ export class ListView extends ItemView {
 		const inp = el("input", {
 			cls: "lg-input lg-input-date",
 			attr: { type: "date", title, min: "1900-01-01", max: "2100-12-31" }
-		}) as HTMLInputElement;
+		});
 		inp.value = value;
 
 		const current = () => (slot === "from" ? this.filter.from : this.filter.to);
@@ -916,7 +916,7 @@ export class ListView extends ItemView {
 			if (ev.button !== 0) return;
 			const t = ev.target as HTMLElement;
 			if (t.closest("button")) return;
-			const row = t.closest(".lg-lrow") as HTMLElement | null;
+			const row = t.closest<HTMLElement>(".lg-lrow");
 			if (!row) return;
 			ev.preventDefault();
 			const idx = Number(row.dataset.idx);
@@ -959,7 +959,7 @@ export class ListView extends ItemView {
 		const onMove = (ev: PointerEvent) => {
 			if (!this.dragging) return;
 			const node = activeDocument.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
-			const row = node ? (node.closest(".lg-lrow") as HTMLElement | null) : null;
+			const row = node ? (node.closest<HTMLElement>(".lg-lrow")) : null;
 			if (row && this.anchor != null) {
 				const idx = Number(row.dataset.idx);
 				this.hoverIdx = idx;
@@ -982,7 +982,7 @@ export class ListView extends ItemView {
 		const onDbl = (ev: MouseEvent) => {
 			const t = ev.target as HTMLElement;
 			if (t.closest("button") || t.closest(".lg-lcheck")) return;
-			const row = t.closest(".lg-lrow") as HTMLElement | null;
+			const row = t.closest<HTMLElement>(".lg-lrow");
 			if (!row) return;
 			const entry = this.plugin.store.data.entries.find((e) => e.id === row.dataset.id);
 			if (entry) this.plugin.openEntry({ entry });

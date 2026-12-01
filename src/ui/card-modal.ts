@@ -61,13 +61,13 @@ export class CardModal extends Modal {
 		/* 名称 + 图标 */
 		const nameRow = el("div", { cls: "lg-field lg-card-name" });
 		nameRow.appendChild(el("label", { cls: "lg-field-label", text: "名称" }));
-		const iconInput = el("input", { cls: "lg-input lg-card-ico", attr: { type: "text", maxlength: "2", placeholder: "🎫" } }) as HTMLInputElement;
+		const iconInput = el("input", { cls: "lg-input lg-card-ico", attr: { type: "text", maxlength: "2", placeholder: "🎫" } });
 		iconInput.value = this.icon;
 		iconInput.addEventListener("input", () => {
 			this.icon = iconInput.value.trim();
 		});
 		nameRow.appendChild(iconInput);
-		const nameInput = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "天猫超市卡 / 星巴克卡 / 加油卡" } }) as HTMLInputElement;
+		const nameInput = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "天猫超市卡 / 星巴克卡 / 加油卡" } });
 		nameInput.value = this.name;
 		nameInput.addEventListener("input", () => {
 			this.name = nameInput.value;
@@ -78,7 +78,7 @@ export class CardModal extends Modal {
 		/* 购买日期 */
 		const dateRow = el("div", { cls: "lg-field" });
 		dateRow.appendChild(el("label", { cls: "lg-field-label", text: "购买日期" }));
-		const dateInput = el("input", { cls: "lg-input", attr: { type: "date" } }) as HTMLInputElement;
+		const dateInput = el("input", { cls: "lg-input", attr: { type: "date" } });
 		dateInput.value = this.purchasedAt;
 		dateInput.addEventListener("change", () => {
 			this.purchasedAt = dateInput.value || todayISO();
@@ -89,7 +89,7 @@ export class CardModal extends Modal {
 		/* 充值金额 + 赠金 */
 		const amtRow = el("div", { cls: "lg-field lg-card-amt" });
 		amtRow.appendChild(el("label", { cls: "lg-field-label", text: "充值金额" }));
-		const amtInput = el("input", { cls: "lg-input", attr: { type: "text", inputmode: "decimal", placeholder: "1500" } }) as HTMLInputElement;
+		const amtInput = el("input", { cls: "lg-input", attr: { type: "text", inputmode: "decimal", placeholder: "1500" } });
 		amtInput.value = this.amount;
 		amtInput.addEventListener("input", () => {
 			this.amount = amtInput.value;
@@ -97,7 +97,7 @@ export class CardModal extends Modal {
 		});
 		amtRow.appendChild(amtInput);
 		amtRow.appendChild(el("span", { cls: "lg-card-sep", text: "＋ 赠金" }));
-		const bonusInput = el("input", { cls: "lg-input lg-card-bonus", attr: { type: "text", inputmode: "decimal", placeholder: "0" } }) as HTMLInputElement;
+		const bonusInput = el("input", { cls: "lg-input lg-card-bonus", attr: { type: "text", inputmode: "decimal", placeholder: "0" } });
 		bonusInput.value = this.bonus;
 		bonusInput.addEventListener("input", () => {
 			this.bonus = bonusInput.value;
@@ -109,7 +109,7 @@ export class CardModal extends Modal {
 		/* 过期时间 */
 		const expRow = el("div", { cls: "lg-field lg-card-exp" });
 		expRow.appendChild(el("label", { cls: "lg-field-label", text: "过期时间" }));
-		const expInput = el("input", { cls: "lg-input", attr: { type: "date" } }) as HTMLInputElement;
+		const expInput = el("input", { cls: "lg-input", attr: { type: "date" } });
 		expInput.value = this.expiresAt;
 		expInput.addEventListener("change", () => {
 			this.expiresAt = expInput.value;
@@ -126,7 +126,7 @@ export class CardModal extends Modal {
 		/* 备注 */
 		const noteRow = el("div", { cls: "lg-field" });
 		noteRow.appendChild(el("label", { cls: "lg-field-label", text: "备注" }));
-		const noteInput = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "哪买的、送了多少、有什么限制" } }) as HTMLInputElement;
+		const noteInput = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "哪买的、送了多少、有什么限制" } });
 		noteInput.value = this.note;
 		noteInput.addEventListener("input", () => {
 			this.note = noteInput.value;

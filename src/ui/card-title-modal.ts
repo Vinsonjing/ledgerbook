@@ -1,4 +1,4 @@
-import { App, Modal, Notice } from "obsidian";
+import { App, Modal } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { CardKey, CardLabel } from "../types";
 import { clear, el } from "./dom";
@@ -73,7 +73,7 @@ export class CardTitleModal extends Modal {
 			});
 		});
 
-		const input = el("input", { cls: "lg-input", attr: { type: "text", placeholder: CARD_DEFAULTS[this.key].title } }) as HTMLInputElement;
+		const input = el("input", { cls: "lg-input", attr: { type: "text", placeholder: CARD_DEFAULTS[this.key].title } });
 		input.value = this.title;
 		input.addEventListener("input", () => (this.title = input.value));
 

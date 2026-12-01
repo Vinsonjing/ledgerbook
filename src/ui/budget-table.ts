@@ -237,7 +237,7 @@ export class BudgetTableModal extends Modal {
 		const skipBox = el("input", {
 			cls: "lg-bgt-skip",
 			attr: { type: "checkbox", title: "这个月不管预算：不算超支，也不进年度年度结余" }
-		}) as HTMLInputElement;
+		});
 		skipBox.checked = d.skip;
 		skipBox.addEventListener("change", () => {
 			d.skip = skipBox.checked;

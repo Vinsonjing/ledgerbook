@@ -89,15 +89,13 @@ export class SavingModal extends Modal {
 	private render(): void {
 		const c = this.contentEl;
 		clear(c);
-		const cur = this.plugin.store.data.settings.currency;
-		const dec = this.plugin.store.data.settings.decimal;
 		this.rowEls = [];
 
 		/* 日期 */
 		const dateRow = el("div", { cls: "lg-field" });
 		dateRow.appendChild(el("label", { cls: "lg-field-label", text: "哪天的余额" }));
 		const dateWrap = el("div", { cls: "lg-sav-date" });
-		const dateInput = el("input", { cls: "lg-input", attr: { type: "date" } }) as HTMLInputElement;
+		const dateInput = el("input", { cls: "lg-input", attr: { type: "date" } });
 		dateInput.value = this.date;
 		dateInput.addEventListener("change", () => {
 			this.date = dateInput.value || todayISO();
@@ -145,7 +143,7 @@ export class SavingModal extends Modal {
 		const inInput = el("input", {
 			cls: "lg-input",
 			attr: { type: "text", inputmode: "decimal", placeholder: "0", autocomplete: "off" }
-		}) as HTMLInputElement;
+		});
 		inInput.value = this.investIn;
 		inInput.addEventListener("input", () => {
 			this.investIn = inInput.value;
@@ -159,7 +157,7 @@ export class SavingModal extends Modal {
 
 		const noteRow = el("div", { cls: "lg-field" });
 		noteRow.appendChild(el("label", { cls: "lg-field-label", text: "备注" }));
-		const noteInput = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "这个月怎么变的，一句话" } }) as HTMLInputElement;
+		const noteInput = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "这个月怎么变的，一句话" } });
 		noteInput.value = this.note;
 		noteInput.addEventListener("input", () => {
 			this.note = noteInput.value;
@@ -213,7 +211,7 @@ export class SavingModal extends Modal {
 				ok.click();
 			}
 		};
-		c.addEventListener("keydown", (ev) => onKey(ev as KeyboardEvent));
+		c.addEventListener("keydown", (ev) => onKey(ev));
 
 		window.setTimeout(() => {
 			const first = this.rowEls.find((r) => r.amount);
@@ -273,7 +271,7 @@ export class SavingModal extends Modal {
 				const name = el("input", {
 					cls: "lg-sav-name-input",
 					attr: { type: "text", placeholder: "新账户叫什么", autocomplete: "off" }
-				}) as HTMLInputElement;
+				});
 				name.value = row.name;
 				name.addEventListener("input", () => {
 					row.name = name.value;
@@ -288,7 +286,7 @@ export class SavingModal extends Modal {
 			const amount = el("input", {
 				cls: "lg-sav-amt",
 				attr: { type: "text", inputmode: "decimal", placeholder: "—", autocomplete: "off", spellcheck: "false" }
-			}) as HTMLInputElement;
+			});
 			amount.value = row.amount;
 			// 负余额（欠款、亏到本金以下）标一下就看得出来「负号留着」，不然只当自己是手滑
 			const paintNeg = () => amount.classList.toggle("is-neg", parseAmount(amount.value) !== null && (parseAmount(amount.value) as number) < 0);
@@ -515,7 +513,7 @@ export class AccountsModal extends Modal {
 		const store = this.plugin.store;
 		const row = el("div", { cls: "lg-acc-row" + (a.archived ? " is-archived" : "") });
 
-		const icon = el("input", { cls: "lg-input lg-acc-ico", attr: { type: "text", maxlength: "2", placeholder: "🏦" } }) as HTMLInputElement;
+		const icon = el("input", { cls: "lg-input lg-acc-ico", attr: { type: "text", maxlength: "2", placeholder: "🏦" } });
 		icon.value = a.icon || "";
 		icon.addEventListener("change", () => {
 			store.updateAccount(a.id, { icon: icon.value });
@@ -523,7 +521,7 @@ export class AccountsModal extends Modal {
 		});
 		row.appendChild(icon);
 
-		const name = el("input", { cls: "lg-input lg-acc-name", attr: { type: "text", placeholder: "账户名" } }) as HTMLInputElement;
+		const name = el("input", { cls: "lg-input lg-acc-name", attr: { type: "text", placeholder: "账户名" } });
 		name.value = a.name;
 		name.dataset.acc = a.id;
 		name.addEventListener("change", () => {

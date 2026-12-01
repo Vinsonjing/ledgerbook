@@ -27,6 +27,14 @@ const personal = process.argv.includes("--personal");
 const store = process.argv.includes("--store");
 
 /**
+ * 混淆只给站外那份用，得显式点名：
+ *   node build.mjs production --obf     站外版（混淆，客服端热门路径但不进目录）
+ *   node build.mjs production           发布版（可读，npm run build 的默认）
+ * 默认不混淆是为了让审核那边「从源码构建」的结果和 Release 里那份逐字节对得上。
+ */
+const obf = process.argv.includes("--obf");
+
+/**
  * 本地构建直接落进 vault 的插件目录；CI 里只写 dist/。
  *
  * 目录名跟着 manifest.id 走 —— 以后改 id 不用再回来改这个路径。
@@ -92,7 +100,7 @@ async function harden(file) {
 	);
 }
 
-if (prod && !personal && !store) await harden(path.join(OUT, "main.js"));
+if (prod && !personal && obf) await harden(path.join(OUT, "main.js"));
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.copyFileSync("styles.css", path.join(OUT, "styles.css"));
@@ -123,7 +131,7 @@ if (personal) {
 	fs.rmSync(MARK, { force: true });
 }
 if (prod) {
-	const snap = path.join("dist", personal ? "build-personal" : store ? "build-store" : "build-public");
+	const snap = path.join("dist", personal ? "build-personal" : obf ? "build-public" : "build-store");
 	fs.mkdirSync(snap, { recursive: true });
 	for (const f of ["main.js", "styles.css", "manifest.json", "LICENSE"]) {
 		fs.copyFileSync(path.join(OUT, f), path.join(snap, f));
@@ -132,7 +140,7 @@ if (prod) {
 
 console.log(
 	(prod ? "构建完成（production）" : "构建完成（dev）") +
-		(personal ? " · 个人版（含按活跃天）" : store ? " · 商店版（未混淆，可提交审核）" : " · 公开版（无按活跃天）"),
+		(personal ? " · 个人版（含按活跃天）" : obf ? " · 公开版（混淆，仅站外）" : " · 发布版（未混淆，与 Release 一致）"),
 	"→",
 	OUT
 );

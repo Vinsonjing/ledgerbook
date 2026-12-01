@@ -4,7 +4,7 @@ import { autoNoteOf } from "../store";
 import type { CustomField, CustomFieldType, CustomValue, Entry, Kind, SpreadFreq, SubCycle, SubMode } from "../types";
 import { cardBalanceLabel, cardRows, recentCategories } from "../selectors";
 import { clamp, evalAmount, fmtMoney, gapDays, isTravelCategoryName, parseItemDate, spreadDate, todayISO, weekdayLabel } from "../utils";
-import { clear, el, iconBtn } from "./dom";
+import { clear, el } from "./dom";
 import { closeIconPicker, openIconPicker } from "./icon-picker";
 import { CategoryManagerModal, nextPaletteColor } from "./category-manager";
 import { t } from "../i18n";
@@ -745,7 +745,7 @@ export class EntryModal extends Modal {
 			});
 			input = btn;
 		} else if (field.type === "select") {
-			const sel = el("select", { cls: "lg-input lg-custom-input" }) as HTMLSelectElement;
+			const sel = el("select", { cls: "lg-input lg-custom-input" });
 			sel.appendChild(el("option", { attr: { value: "" }, text: "—" }));
 			for (const o of field.options || []) sel.appendChild(el("option", { attr: { value: o }, text: o }));
 			sel.value = typeof cur === "string" ? cur : "";
@@ -762,7 +762,7 @@ export class EntryModal extends Modal {
 					inputmode: field.type === "money" ? "decimal" : undefined,
 					placeholder: field.type === "money" ? "金额" : field.type === "date" ? "" : "填点"
 				}
-			}) as HTMLInputElement;
+			});
 			inp.value = cur === undefined || cur === null ? "" : String(cur);
 			inp.addEventListener("input", () => {
 				const v = inp.value.trim();
@@ -800,8 +800,8 @@ export class EntryModal extends Modal {
 	/** 就地起一个字段：名字 + 类型（下拉得填选项），加完立刻出现在上面那排格子里 */
 	private buildFieldCreator(): HTMLElement {
 		const wrap = el("div", { cls: "lg-custom-creator" });
-		const name = el("input", { cls: "lg-input", attr: { type: "text", placeholder: t("字段名（支付方式 / 报销人）"), autocomplete: "off" } }) as HTMLInputElement;
-		const type = el("select", { cls: "lg-input" }) as HTMLSelectElement;
+		const name = el("input", { cls: "lg-input", attr: { type: "text", placeholder: t("字段名（支付方式 / 报销人）"), autocomplete: "off" } });
+		const type = el("select", { cls: "lg-input" });
 		const TYPES: [CustomFieldType, string][] = [
 			["text", "文本"],
 			["number", "数字"],
@@ -811,7 +811,7 @@ export class EntryModal extends Modal {
 			["select", "下拉"]
 		];
 		for (const [v, label] of TYPES) type.appendChild(el("option", { attr: { value: v }, text: label }));
-		const options = el("input", { cls: "lg-input", attr: { type: "text", placeholder: t("选项，用逗号隔开（现金,刷卡,转账）"), autocomplete: "off" } }) as HTMLInputElement;
+		const options = el("input", { cls: "lg-input", attr: { type: "text", placeholder: t("选项，用逗号隔开（现金,刷卡,转账）"), autocomplete: "off" } });
 		options.addClass("is-hidden");
 
 		const commit = () => {
@@ -1366,11 +1366,11 @@ export class EntryModal extends Modal {
 		const countInput = el("input", {
 			cls: "lg-input lg-spread-count",
 			attr: { type: "number", min: "2", max: "999", step: "1", inputmode: "numeric" }
-		}) as HTMLInputElement;
+		});
 		countInput.value = this.spreadCount;
 		row1.appendChild(countInput);
 		row1.appendChild(el("span", { cls: "lg-spread-label", text: "次，节奏" }));
-		const freqSel = el("select", { cls: "lg-input lg-spread-freq" }) as HTMLSelectElement;
+		const freqSel = el("select", { cls: "lg-input lg-spread-freq" });
 		(
 			[
 				["week", "每周"],
@@ -1393,7 +1393,7 @@ export class EntryModal extends Modal {
 		row2.appendChild(el("span", { cls: "lg-spread-label", text: "从" }));
 		row2.appendChild(el("span", { cls: "lg-spread-from", text: from }));
 		row2.appendChild(el("span", { cls: "lg-spread-label", text: "到" }));
-		const untilInput = el("input", { cls: "lg-input lg-spread-until", attr: { type: "date" } }) as HTMLInputElement;
+		const untilInput = el("input", { cls: "lg-input lg-spread-until", attr: { type: "date" } });
 		row2.appendChild(untilInput);
 		pane.appendChild(row2);
 
@@ -1527,7 +1527,7 @@ export class EntryModal extends Modal {
 		const resaleInput = el("input", {
 			cls: "lg-input lg-resale-input",
 			attr: { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "算出掉能收回多少，可先空着" }
-		}) as HTMLInputElement;
+		});
 		resaleInput.value = this.resaleRaw;
 		this.resaleInput = resaleInput;
 		resaleInput.addEventListener("input", () => {
@@ -1648,14 +1648,14 @@ export class EntryModal extends Modal {
 
 		const row = el("div", { cls: "lg-field" });
 		row.appendChild(el("label", { cls: "lg-field-label", text: "从卡里扣" }));
-		const sel = el("select", { cls: "lg-input lg-select lg-card-select" }) as HTMLSelectElement;
-		const none = el("option", { attr: { value: "" }, text: "不关联（现金 / 其他）" }) as HTMLOptionElement;
+		const sel = el("select", { cls: "lg-input lg-select lg-card-select" });
+		const none = el("option", { attr: { value: "" }, text: "不关联（现金 / 其他）" });
 		sel.appendChild(none);
 		rows.forEach((r) => {
 			const opt = el("option", {
 				attr: { value: r.card.id },
 				text: `${r.card.icon ? r.card.icon + " " : ""}${r.card.name} · ${cardBalanceLabel(r, (n) => fmtMoney(n, cur, dec))}`
-			}) as HTMLOptionElement;
+			});
 			sel.appendChild(opt);
 		});
 		// 卡已经不在了（被删掉）就当没关联，别显示一个空选项
@@ -1670,7 +1670,7 @@ export class EntryModal extends Modal {
 		const bonusInput = el("input", {
 			cls: "lg-input lg-card-bonus",
 			attr: { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "这笔用赠金抵了多少" }
-		}) as HTMLInputElement;
+		});
 		bonusInput.value = this.cardBonusRaw;
 		this.bonusInput = bonusInput;
 		bonusInput.addEventListener("input", () => {
@@ -1790,7 +1790,7 @@ export class EntryModal extends Modal {
 
 	private buildCategoryCreator(): HTMLElement {
 		const wrap = el("div", { cls: "lg-cat-chip lg-cat-creator" });
-		const input = el("input", { cls: "lg-cat-creator-input", attr: { type: "text", placeholder: t("分类名") } }) as HTMLInputElement;
+		const input = el("input", { cls: "lg-cat-creator-input", attr: { type: "text", placeholder: t("分类名") } });
 		const commit = () => {
 			const name = input.value.trim();
 			if (!name) {

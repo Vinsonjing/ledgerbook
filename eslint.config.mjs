@@ -13,6 +13,7 @@ const auditRules = {
 	"obsidianmd/validate-license": "error",
 	"obsidianmd/no-nodejs-modules": "error",
 	"obsidianmd/no-forbidden-elements": "error",
+	"obsidianmd/prefer-file-manager-trash-file": "error",
 	"obsidianmd/prefer-get-language": "warn",
 	"obsidianmd/detach-leaves": "warn",
 	"obsidianmd/no-sample-code": "warn",
@@ -24,7 +25,15 @@ const auditRules = {
 	"obsidianmd/prefer-window-timers": "warn",
 	"obsidianmd/prefer-instanceof": "warn",
 	"obsidianmd/prefer-active-doc": "warn",
-	"obsidianmd/vault/iterate": "warn"
+	"obsidianmd/vault/iterate": "warn",
+	/* 审核面板上那几类 TS 告警，用同一条规则集在本地复现 */
+	"@typescript-eslint/no-floating-promises": "error",
+	"@typescript-eslint/no-misused-promises": "error",
+	"@typescript-eslint/no-unnecessary-type-assertion": "warn",
+	"@typescript-eslint/no-unsafe-assignment": "warn",
+	"@typescript-eslint/no-unsafe-member-access": "warn",
+	"@typescript-eslint/await-thenable": "warn",
+	"@typescript-eslint/no-unused-vars": "warn"
 };
 
 export default [
@@ -38,7 +47,7 @@ export default [
 				sourceType: "module"
 			}
 		},
-		plugins: { obsidianmd }
+		plugins: { obsidianmd, "@typescript-eslint": tseslint.plugin }
 	},
 	{
 		files: ["src/**/*.ts"],
@@ -53,3 +62,4 @@ export default [
 		rules: process.env.AUDIT === "1" ? auditRules : {}
 	}
 ];
+

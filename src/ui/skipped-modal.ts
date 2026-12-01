@@ -48,7 +48,7 @@ export class SkippedRowsModal extends Modal {
 
 		const footer = el("div", { cls: "lg-modal-footer" });
 		const copy = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "复制清单" });
-		copy.addEventListener("click", () => this.copyAll());
+		copy.addEventListener("click", () => void this.copyAll());
 		footer.appendChild(copy);
 		footer.appendChild(el("div", { cls: "lg-spacer" }));
 		const ok = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "知道了" });

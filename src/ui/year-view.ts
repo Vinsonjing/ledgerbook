@@ -4,7 +4,7 @@ import { VIEW_TYPE_MONTH, VIEW_TYPE_YEAR } from "../constants";
 import { budgetPool, yearAgg } from "../selectors";
 import type { BudgetRow } from "../selectors";
 import type { MonthAgg, YearAgg } from "../types";
-import { fmtMoney, monthLabel, todayISO } from "../utils";
+import { fmtMoney, todayISO } from "../utils";
 import { BudgetTableModal } from "./budget-table";
 import {capturePageScroll, clear, el } from "./dom";
 import { buildPoolBanner } from "./pool-banner";

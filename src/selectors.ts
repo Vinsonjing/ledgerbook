@@ -1256,7 +1256,7 @@ export function workoutStats(data: LedgerData, monthKey: string): WorkoutStats {
 		byActivity: [...actMap.entries()]
 			.map(([id, v]) => {
 				const act = actById.get(id);
-				return { activityId: id, name: act?.name || "未知", icon: act?.icon, kind: act?.kind || ("other" as ActivityKind), ...v };
+				return { activityId: id, name: act?.name || "未知", icon: act?.icon, kind: act?.kind || ("other"), ...v };
 			})
 			.sort((a, b) => b.minutes - a.minutes)
 	};
@@ -1425,7 +1425,7 @@ export function subscriptionBoard(data: LedgerData): SubBoard {
 		// 同一个周期里记了两次（改金额留下的）只算一期；年付按年、月付按月
 		const periods = new Set(
 			all.map((h) => {
-				const c = (h.sub || cycle) as SubCycle;
+				const c = (h.sub || cycle);
 				return c === "year" ? h.date.slice(0, 4) : h.date.slice(0, 7);
 			})
 		).size;

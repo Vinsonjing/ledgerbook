@@ -2,7 +2,7 @@ import { App, Modal, Notice } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { Kind } from "../types";
 import { fmtMoney, todayISO } from "../utils";
-import { clear, dot, el } from "./dom";
+import { clear, el } from "./dom";
 
 /**
  * 批量修改：只做两件事 —— 换分类、挪日期。

@@ -112,7 +112,7 @@ export class MergeSpreadModal extends Modal {
 		/* 整笔金额 */
 		const totalRow = el("div", { cls: "lg-field" });
 		totalRow.appendChild(el("label", { cls: "lg-field-label", text: "整笔金额" }));
-		const totalInput = el("input", { cls: "lg-input", attr: { type: "text", inputmode: "decimal" } }) as HTMLInputElement;
+		const totalInput = el("input", { cls: "lg-input", attr: { type: "text", inputmode: "decimal" } });
 		totalInput.value = this.totalRaw;
 		totalInput.addEventListener("input", () => {
 			this.totalRaw = totalInput.value;
@@ -125,7 +125,7 @@ export class MergeSpreadModal extends Modal {
 		/* 次数 + 节奏 */
 		const countRow = el("div", { cls: "lg-spread-row lg-merge-row-line" });
 		countRow.appendChild(el("span", { cls: "lg-spread-label", text: "一共" }));
-		const countInput = el("input", { cls: "lg-input lg-spread-count", attr: { type: "number", min: "2", max: "999" } }) as HTMLInputElement;
+		const countInput = el("input", { cls: "lg-input lg-spread-count", attr: { type: "number", min: "2", max: "999" } });
 		countInput.value = this.countRaw;
 		countInput.addEventListener("input", () => {
 			this.countRaw = countInput.value;
@@ -133,7 +133,7 @@ export class MergeSpreadModal extends Modal {
 		});
 		countRow.appendChild(countInput);
 		countRow.appendChild(el("span", { cls: "lg-spread-label", text: "次，节奏" }));
-		const freqSel = el("select", { cls: "lg-input lg-spread-freq" }) as HTMLSelectElement;
+		const freqSel = el("select", { cls: "lg-input lg-spread-freq" });
 		(["week", "biweek", "month", "day"] as SpreadFreq[]).forEach((f) => {
 			const opt = createEl("option");
 			opt.value = f;
@@ -151,7 +151,7 @@ export class MergeSpreadModal extends Modal {
 		/* 第一次 */
 		const fromRow = el("div", { cls: "lg-field" });
 		fromRow.appendChild(el("label", { cls: "lg-field-label", text: "第一次的日期" }));
-		const fromInput = el("input", { cls: "lg-input", attr: { type: "date" } }) as HTMLInputElement;
+		const fromInput = el("input", { cls: "lg-input", attr: { type: "date" } });
 		fromInput.value = this.from;
 		fromInput.addEventListener("change", () => {
 			this.from = fromInput.value || this.from;

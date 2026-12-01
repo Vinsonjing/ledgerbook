@@ -8,7 +8,7 @@ import { exportRows, toCSV } from "../csv";
 import { createDefaultData } from "../defaults";
 import { ConfirmModal, CsvPasteModal } from "./modals";
 import { CategoryManagerModal } from "./category-manager";
-import { accessState, licenseOwner, licenseState, LICENSE_MAJOR } from "../license";
+import { accessState, licenseOwner, licenseState } from "../license";
 import type { AccessState, LicenseState } from "../license";
 import { MODULE_BY_ID } from "../modules";
 
@@ -81,7 +81,7 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 						.setIcon("file-text")
 						.setTooltip(t("打开数据文件"))
 						.onClick(() => {
-							tab.app.workspace.openLinkText(plugin.settings.dataPath, "", false);
+							void tab.app.workspace.openLinkText(plugin.settings.dataPath, "", false);
 						})
 				);
 			}
@@ -103,10 +103,11 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 			name: "立即备份",
 			desc: "手动生成一份当前账本的快照。",
 			button: "备份",
-			action: async (host) => {
-				const path = await plugin.store.backup("手动");
-				new Notice(path ? t("已备份到 {p}", { p: path }) : t("备份失败"));
-				void host;
+			action: () => {
+				void (async () => {
+					const path = await plugin.store.backup("手动");
+					new Notice(path ? t("已备份到 {p}", { p: path }) : t("备份失败"));
+				})();
 			}
 		},
 
@@ -214,9 +215,11 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 			name: "导出 CSV",
 			desc: "导出成表格，方便在 Excel / Numbers 里看。",
 			button: "导出",
-			action: async () => {
-				const path = await tab.writeExport(`账本导出-${fileStamp()}.csv`, toCSV(exportRows(store)));
-				if (path) new Notice(t("已导出到 {p}", { p: path }));
+			action: () => {
+				void (async () => {
+					const path = await tab.writeExport(`账本导出-${fileStamp()}.csv`, toCSV(exportRows(store)));
+					if (path) new Notice(t("已导出到 {p}", { p: path }));
+				})();
 			}
 		},
 		{
@@ -224,9 +227,11 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 			name: "导出 JSON",
 			desc: "完整数据结构，可用于迁移或自己写脚本分析。",
 			button: "导出",
-			action: async () => {
-				const path = await tab.writeExport(`账本导出-${fileStamp()}.json`, JSON.stringify(store.data, null, 2));
-				if (path) new Notice(t("已导出到 {p}", { p: path }));
+			action: () => {
+				void (async () => {
+					const path = await tab.writeExport(`账本导出-${fileStamp()}.json`, JSON.stringify(store.data, null, 2));
+					if (path) new Notice(t("已导出到 {p}", { p: path }));
+				})();
 			}
 		},
 		{

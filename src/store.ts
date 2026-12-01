@@ -109,7 +109,7 @@ function normalizeService(raw: Partial<ServiceItem> & { entryId: string }): Serv
 	const periods: UsagePeriod[] = Array.isArray(raw.periods)
 		? raw.periods
 				.filter((p) => p && isDate(p.from))
-				.map((p) => (isDate(p.to) ? { from: p.from, to: p.to as string } : { from: p.from }))
+				.map((p) => (isDate(p.to) ? { from: p.from, to: p.to } : { from: p.from }))
 				.sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0))
 		: [];
 	return {
@@ -386,8 +386,10 @@ export class LedgerStore {
 		for (const c of candidates) {
 			if (!c) continue;
 			try {
-				const parsed = JSON.parse(c);
-				if (parsed && typeof parsed === "object" && Array.isArray(parsed.entries)) return parsed as LedgerData;
+				const parsed: unknown = JSON.parse(c);
+				if (parsed && typeof parsed === "object" && Array.isArray((parsed as { entries?: unknown }).entries)) {
+					return parsed as LedgerData;
+				}
 			} catch {
 				/* 忽略，尝试下一个 */
 			}
@@ -416,7 +418,7 @@ export class LedgerStore {
 				: [],
 			// 字段不存在 = 老数据，给一套默认；字段在但是空的 = 你自己删光了，别给塞回来
 			activities: Array.isArray(raw.activities)
-				? raw.activities.filter((a) => a && a.id && a.name).map((a) => ({ ...a, kind: ACTIVITY_KINDS.includes(a.kind as ActivityKind) ? a.kind : "other" }))
+				? raw.activities.filter((a) => a && a.id && a.name).map((a) => ({ ...a, kind: ACTIVITY_KINDS.includes(a.kind) ? a.kind : "other" }))
 				: DEFAULT_ACTIVITIES.map((a) => ({ ...a })),
 			workouts: Array.isArray(raw.workouts) ? raw.workouts.filter((w) => w && w.date && typeof w.minutes === "number" && w.activityId).map((w) => ({ ...w, month: w.month || monthKeyOf(w.date), minutes: Math.max(0, Math.round(w.minutes)), createdAt: w.createdAt || Date.now() })) : [],
 			habits: Array.isArray(raw.habits) ? raw.habits.filter((h) => h && h.id && h.name) : DEFAULT_HABITS.map((h) => ({ ...h })),
@@ -514,7 +516,7 @@ export class LedgerStore {
 					// 单位：分类定单位，记录跟着走
 					unit: String(src.unit || "").trim() || undefined,
 					archived: src.archived === true ? true : undefined
-				} as GoodsCategory;
+				};
 			})
 			.filter((c) => !!c.name);
 		const goodsCatIds = new Set(data.goodsCategories.map((c) => c.id));
@@ -538,11 +540,11 @@ export class LedgerStore {
 				// 关联的储值卡先原样留着，等 cards 读出来之后再清掉指向已删卡的
 				const cardId = kind === "expense" && typeof e.cardId === "string" ? e.cardId : undefined;
 				// 分次只对「支出 + 按天」有意义，别的类型读盘时直接丢掉
-				const spread = kind === "expense" && precision === "day" ? normalizeSpread(e.spread as Spread | undefined, date) : undefined;
+				const spread = kind === "expense" && precision === "day" ? normalizeSpread(e.spread, date) : undefined;
 				// 明细：一串零碎并成的一笔。这里同样是一个字段一个字段重建的，
 				// 漏了它重载 Obsidian 就只剩总额，小项全没了
 				const items: EntryItem[] | undefined = Array.isArray(e.items)
-					? (e.items as EntryItem[])
+					? (e.items)
 							.map((it) => {
 								const one: EntryItem = {
 									note: typeof it?.note === "string" ? it.note.trim() : "",
@@ -593,7 +595,7 @@ export class LedgerStore {
 					pendingReimb: kind === "expense" && e.pendingReimb === true ? true : undefined,
 					createdAt: e.createdAt || Date.now(),
 					updatedAt: e.updatedAt || e.createdAt || Date.now()
-				} as Entry;
+				};
 			});
 		// 清掉指向已不存在记录的「大件」
 		const alive = new Set(data.entries.map((e) => e.id));
@@ -657,7 +659,7 @@ export class LedgerStore {
 					note: src.note || undefined,
 					createdAt: Number(src.createdAt) || Date.now(),
 					updatedAt: Number(src.updatedAt) || Number(src.createdAt) || Date.now()
-				} as PrepaidCard;
+				};
 			})
 			.filter((c) => c.amount > 0);
 		// 卡被删了的话，挂在它身上的记录要把关系断掉，否则列表里会留个空名字
@@ -693,7 +695,7 @@ export class LedgerStore {
 					note: (src.note || "").replace(/[\r\n]+/g, " ").trim() || undefined,
 					createdAt: Number(src.createdAt) || Date.now(),
 					updatedAt: Number(src.updatedAt) || Number(src.createdAt) || Date.now()
-				} as SavingSnapshot;
+				};
 			})
 			.filter((s) => !!s.date)
 			.sort((a, b) => (a.date === b.date ? a.createdAt - b.createdAt : a.date < b.date ? -1 : 1));
@@ -733,7 +735,7 @@ export class LedgerStore {
 					note: (src.note || "").replace(/[\r\n]+/g, " ").trim() || undefined,
 					createdAt: Number(src.createdAt) || Date.now(),
 					updatedAt: Number(src.updatedAt) || Number(src.createdAt) || Date.now()
-				} as Goods;
+				};
 			})
 			// 没有名字、没有日期、容量为 0 的都算不出一条能比的记录，丢掉
 			.filter((g) => !!g.name && !!g.date && g.amount > 0)
@@ -992,7 +994,7 @@ export class LedgerStore {
 			.sort((a, b) => b.stat.mtime - a.stat.mtime);
 		for (const old of backups.slice(12)) {
 			try {
-				await this.app.vault.delete(old);
+				await this.app.fileManager.trashFile(old);
 			} catch {
 				/* 忽略 */
 			}

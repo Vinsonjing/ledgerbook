@@ -10,6 +10,14 @@
 > Core views are free; the five advanced modules are a one-time ¥6.6, verified offline. Tip QR codes in the About tab are voluntary and unlock nothing. No ads, no telemetry.
 
 
+## English
+
+Ledgerbook is a Markdown-native personal ledger for Obsidian. Everything you record lives in a single plain Markdown file inside your own vault — no account, no server, no network requests.
+
+It gives you a calendar month view with overview cards, monthly income, carry-over budgets, subscriptions and prepaid cards, amortised large purchases with cost-per-use, business-trip reimbursement that never inflates your income, project tagging, and a year overview that shows which months went over budget and why. Data can be exported to CSV or JSON at any time, and imports accept pasted or hand-edited Markdown tables.
+
+Free: month view, entry list, year view, statistics, savings goals. The five advanced modules (budget, subscriptions and prepaid cards, big-ticket amortisation, cost-per-use comparison, trip reimbursement) are a one-time ¥6.6 purchase, activated offline with a key. No subscription, no ads, no telemetry.
+
 ## 你是不是也这样
 
 - 记账软件用了三个月就弃了，因为**记一笔要跳三层菜单**；

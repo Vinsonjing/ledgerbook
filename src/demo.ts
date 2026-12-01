@@ -21,7 +21,6 @@ import type {
 	Project,
 	SavingSnapshot,
 	ServiceItem,
-	Spread,
 	Trip
 } from "./types";
 import { shiftMonth, todayISO } from "./utils";
@@ -171,7 +170,7 @@ export function demoBundle(): DemoBundle {
 			createdAt: now + n,
 			updatedAt: now + n,
 			...fields
-		} as Entry;
+		};
 	};
 
 	/* ——— 记录：每条一个功能点 ——— */
@@ -226,7 +225,7 @@ export function demoBundle(): DemoBundle {
 				freq: "week",
 				from: d3,
 				until: addDays(d3, 15 * 7)
-			} as Spread,
+			},
 			memo: "示例：一次付掉、按次摊开 —— 日历上每周只出现 ¥160，月支出不会当月爆掉"
 		}),
 

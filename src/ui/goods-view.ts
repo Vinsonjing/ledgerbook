@@ -225,7 +225,7 @@ export class GoodsView extends ItemView {
 	/** 在物品页直接建一个分类：建完就切过去，下一件记的就是它 */
 	private buildCategoryCreator(): HTMLElement {
 		const wrap = el("div", { cls: "lg-cat-chip lg-cat-creator lg-goods-cat-add" });
-		const input = el("input", { cls: "lg-cat-creator-input", attr: { type: "text", placeholder: "分类名" } }) as HTMLInputElement;
+		const input = el("input", { cls: "lg-cat-creator-input", attr: { type: "text", placeholder: "分类名" } });
 		let done = false;
 		const commit = () => {
 			if (done) return;

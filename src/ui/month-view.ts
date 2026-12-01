@@ -29,7 +29,6 @@ import { buildToolbar } from "./toolbar";
 import { clearDemo, hasDemo } from "../demo";
 import { maybeShowOnboarding } from "./onboarding";
 import { viewCanUse } from "../paid-lock";
-import type { AccessState } from "../license";
 
 export class MonthView extends ItemView {
 	private unsub?: () => void;
@@ -182,7 +181,7 @@ export class MonthView extends ItemView {
 	 * 数字从账本里现数：有订阅 4 项、大件 2 件、卡 1 张就说 4/2/1，
 	 * 一样都没有就不显示这张卡 —— 别对着一个空账本催付费。
 	 */
-	private buildPausedNote(acc: AccessState): HTMLElement | null {
+	private buildPausedNote(): HTMLElement | null {
 		const data = this.plugin.store.data;
 		/* 只数「这个模块没解锁、但我确实有数据」的那几类：
 		   单独买了物品比价的，不该再被告知「物品也收起了」 */
@@ -1071,7 +1070,7 @@ export class MonthView extends ItemView {
 
 		/* 试用到期 / 只买了其中几个：没解锁的那几个模块收起了，但账本里一条都没少。
 		   这里必须写明白 —— 订阅板、大件卡忽然消失，第一反应是「我的数据没了」 */
-		const paused = this.buildPausedNote(this.plugin.access());
+		const paused = this.buildPausedNote();
 		if (paused) side.appendChild(paused);
 
 		/* 订阅放最上面：它管的是「别忘了续费」，比看账更急。关掉这个模块就整块不画 */

@@ -98,7 +98,7 @@ export class MergeItemsModal extends Modal {
 		const nameInput = el("input", {
 			cls: "lg-input",
 			attr: { type: "text", placeholder: "留空就自动用第一项", autocomplete: "off" }
-		}) as HTMLInputElement;
+		});
 		nameInput.value = this.note;
 		nameInput.addEventListener("input", () => {
 			this.note = nameInput.value;
@@ -113,7 +113,7 @@ export class MergeItemsModal extends Modal {
 		const dateInput = el("input", {
 			cls: "lg-input",
 			attr: { type: this.kind === "income" ? "month" : "date" }
-		}) as HTMLInputElement;
+		});
 		dateInput.value = this.date;
 		dateInput.addEventListener("change", () => {
 			this.date = dateInput.value || this.date;
@@ -123,7 +123,7 @@ export class MergeItemsModal extends Modal {
 
 		const catField = el("div", { cls: "lg-field" });
 		catField.appendChild(el("label", { cls: "lg-field-label", text: "分类" }));
-		const sel = el("select", { cls: "lg-input" }) as HTMLSelectElement;
+		const sel = el("select", { cls: "lg-input" });
 		this.plugin.store.categoriesOf(this.kind).forEach((cat) => {
 			const opt = createEl("option");
 			opt.value = cat.id;

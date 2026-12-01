@@ -326,12 +326,12 @@ export default class FinanceLedgerPlugin extends Plugin {
 		if (existing.length) {
 			const leaf = existing[0];
 			await leaf.setViewState({ type, active: true });
-			workspace.revealLeaf(leaf);
+			await workspace.revealLeaf(leaf);
 			return;
 		}
 		const leaf = workspace.getLeaf("tab");
 		await leaf.setViewState({ type, active: true });
-		workspace.revealLeaf(leaf);
+		await workspace.revealLeaf(leaf);
 	}
 
 	openEntry(opts: EntryModalOptions): void {

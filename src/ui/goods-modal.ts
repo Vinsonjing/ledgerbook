@@ -294,7 +294,7 @@ export class GoodsModal extends Modal {
 		this.nameInput = el("input", {
 			cls: "lg-input",
 			attr: { type: "text", placeholder: "猫粮 / 水乳 / 猫砂", autocomplete: "off", list: "lg-goods-names" }
-		}) as HTMLInputElement;
+		});
 		this.nameInput.value = this.name;
 		this.nameInput.addEventListener("input", () => {
 			this.name = this.nameInput.value;
@@ -332,7 +332,7 @@ export class GoodsModal extends Modal {
 		/* 日期 */
 		const dateRow = el("div", { cls: "lg-field" });
 		dateRow.appendChild(el("label", { cls: "lg-field-label", text: "日期" }));
-		const dateInput = el("input", { cls: "lg-input lg-goods-date", attr: { type: "date" } }) as HTMLInputElement;
+		const dateInput = el("input", { cls: "lg-input lg-goods-date", attr: { type: "date" } });
 		dateInput.value = this.date;
 		dateInput.addEventListener("change", () => {
 			if (this.linkedSource()) return;
@@ -349,7 +349,7 @@ export class GoodsModal extends Modal {
 		/* 备注 */
 		const noteRow = el("div", { cls: "lg-field" });
 		noteRow.appendChild(el("label", { cls: "lg-field-label", text: "备注" }));
-		const noteInput = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "哪个平台、有没有优惠（选填）" } }) as HTMLInputElement;
+		const noteInput = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "哪个平台、有没有优惠（选填）" } });
 		noteInput.value = this.note;
 		noteInput.addEventListener("input", () => {
 			this.note = noteInput.value;
@@ -536,7 +536,7 @@ export class GoodsModal extends Modal {
 
 	private buildCategoryCreator(): HTMLElement {
 		const wrap = el("div", { cls: "lg-cat-chip lg-cat-creator" });
-		const input = el("input", { cls: "lg-cat-creator-input", attr: { type: "text", placeholder: "分类名" } }) as HTMLInputElement;
+		const input = el("input", { cls: "lg-cat-creator-input", attr: { type: "text", placeholder: "分类名" } });
 		let done = false;
 		const commit = () => {
 			if (done) return;
@@ -590,7 +590,7 @@ export class GoodsModal extends Modal {
 		this.qtyInput = el("input", {
 			cls: "lg-input lg-goods-qty-input",
 			attr: { type: "text", inputmode: "decimal", placeholder: "10", autocomplete: "off" }
-		}) as HTMLInputElement;
+		});
 		this.qtyInput.value = this.qty;
 		this.qtyInput.addEventListener("input", () => {
 			this.qty = this.qtyInput.value;
@@ -602,7 +602,7 @@ export class GoodsModal extends Modal {
 		this.unitInput = el("input", {
 			cls: "lg-input lg-goods-unit",
 			attr: { type: "text", placeholder: "斤", autocomplete: "off", list: "lg-goods-units" }
-		}) as HTMLInputElement;
+		});
 		this.unitInput.value = this.unit;
 		this.unitInput.addEventListener("input", () => {
 			this.unit = this.unitInput.value;
@@ -663,7 +663,7 @@ export class GoodsModal extends Modal {
 		this.priceInput = el("input", {
 			cls: "lg-input",
 			attr: { type: "text", inputmode: "decimal", placeholder: "200", autocomplete: "off" }
-		}) as HTMLInputElement;
+		});
 		this.priceInput.value = this.price;
 		this.priceInput.addEventListener("input", () => {
 			this.price = this.priceInput.value;
@@ -805,10 +805,10 @@ export class GoodsModal extends Modal {
 		} else if (cmp.diff === undefined || cmp.diff === 0) {
 			sub.setText(`和上次一样 · 上次 ${fmtUnitPrice(cmp.prev.price, cur, dec)}/${unit}（${cmp.prev.date}）`);
 		} else {
-			const up = cmp.diff! > 0;
+			const up = cmp.diff > 0;
 			const pct = cmp.pct !== undefined ? `（${up ? "+" : "−"}${Math.abs(Math.round(cmp.pct * 100))}%）` : "";
 			const badge = el("span", { cls: "lg-goods-calc-trend " + (up ? "is-up" : "is-down") });
-			badge.setText(`${up ? "贵了" : "便宜了"} ${fmtUnitPrice(Math.abs(cmp.diff!), cur, dec)}${pct}`);
+			badge.setText(`${up ? "贵了" : "便宜了"} ${fmtUnitPrice(Math.abs(cmp.diff), cur, dec)}${pct}`);
 			sub.appendChild(badge);
 			sub.appendChild(
 				el("span", { text: `· 上次 ${fmtUnitPrice(cmp.prev.price, cur, dec)}/${unit}（${cmp.prev.date}）` })
@@ -870,7 +870,7 @@ export class GoodsModal extends Modal {
 		const cancel = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "取消" });
 		cancel.addEventListener("click", () => this.close());
 		footer.appendChild(cancel);
-		this.batchSaveBtn = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "保存" }) as HTMLButtonElement;
+		this.batchSaveBtn = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "保存" });
 		this.batchSaveBtn.addEventListener("click", () => this.saveBatch());
 		footer.appendChild(this.batchSaveBtn);
 		c.appendChild(footer);
@@ -912,7 +912,7 @@ export class GoodsModal extends Modal {
 		const fill = el("div", { cls: "lg-batch-fill" });
 
 		/* 分类：每项可以不同类（水乳 / 防晒各归各的），单位跟着类走 */
-		const catEl = el("select", { cls: "lg-input lg-batch-cat" }) as HTMLSelectElement;
+		const catEl = el("select", { cls: "lg-input lg-batch-cat" });
 		catEl.appendChild(new Option("未分类", ""));
 		const cats = this.plugin.store.goodsCategoriesOf(true).filter((cat) => !cat.archived || cat.id === row.categoryId);
 		for (const cat of cats) catEl.appendChild(new Option(cat.unit ? `${cat.name} · ${cat.unit}` : cat.name, cat.id));
@@ -923,14 +923,14 @@ export class GoodsModal extends Modal {
 		const qtyEl = el("input", {
 			cls: "lg-input lg-batch-qty",
 			attr: { type: "text", inputmode: "decimal", placeholder: "容量", autocomplete: "off" }
-		}) as HTMLInputElement;
+		});
 		qtyEl.value = row.qty;
 		fill.appendChild(qtyEl);
 
 		const unitEl = el("input", {
 			cls: "lg-input lg-batch-unit",
 			attr: { type: "text", placeholder: "单位", autocomplete: "off", list: "lg-batch-units" }
-		}) as HTMLInputElement;
+		});
 		unitEl.value = row.unit;
 		fill.appendChild(unitEl);
 
@@ -1278,7 +1278,7 @@ export class ExpensePickModal extends Modal {
 		const search = el("input", {
 			cls: "lg-input",
 			attr: { type: "search", placeholder: "搜名称、分类、金额、日期", autocomplete: "off" }
-		}) as HTMLInputElement;
+		});
 		search.value = this.query;
 		search.addEventListener("input", () => {
 			this.query = search.value;

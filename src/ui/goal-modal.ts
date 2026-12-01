@@ -26,7 +26,7 @@ export class GoalModal extends Modal {
 		const ta = el("textarea", {
 			cls: "lg-textarea lg-goal-input",
 			attr: { rows: "5", placeholder: "比如：存下 3 万 / 少点外卖 / 把相机买了\n想写几行写几行，换行会保留" }
-		}) as HTMLTextAreaElement;
+		});
 		ta.value = this.plugin.store.goal(this.year);
 		c.appendChild(ta);
 

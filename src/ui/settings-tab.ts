@@ -2,22 +2,18 @@ import { App, Notice, PluginSettingTab, Setting, TFile, normalizePath, setIcon }
 import type { SettingDefinitionItem } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { EntryInput } from "../store";
-import type { ActivityKind, Kind } from "../types";
 import { MODULES, moduleOn } from "../modules";
 import { PRICE_ALL } from "../license";
-import { actionCanUse, uiCanUse } from "../paid-lock";
+import { actionCanUse } from "../paid-lock";
 import type { ModuleDef, ModuleGroup } from "../modules";
 import { previewImport } from "../csv";
-import { ACTIVITY_KIND_LABEL } from "../defaults";
-import { fmtMoney, todayISO } from "../utils";
+import { fmtMoney } from "../utils";
 import { clear, el, iconBtn } from "./dom";
 import { setUiLang, t } from "../i18n";
 import { ConfirmModal } from "./modals";
 import { SkippedRowsModal } from "./skipped-modal";
-import { MigrateCategoryModal } from "./migrate-modal";
-import { openIconPicker } from "./icon-picker";
 import { QR_ALIPAY, QR_WECHAT } from "./maker-assets";
-import { generalSpec, renderGeneral } from "./settings-general";
+import { renderGeneral } from "./settings-general";
 
 /**
  * 作者页上所有对外身份信息集中在这里 —— 换名字、换账号、换码都不用翻界面代码。
@@ -151,7 +147,6 @@ export class LedgerSettingTab extends PluginSettingTab {
 
 		// 五张卡共用一个价：不再逐张写「¥2」，否则用户要在「买哪个」上做一次
 		// 比钱更贵的决策。这里写一次全包价，卡上只留「进阶」两个字
-		const acc = this.plugin.access();
 		const lockedCount = MODULES.filter((m) => m.paid === true && !actionCanUse(m.id, this.plugin)).length;
 		if (lockedCount > 0) {
 			const bar = el("div", { cls: "lg-price-bar" });
@@ -190,7 +185,6 @@ export class LedgerSettingTab extends PluginSettingTab {
 	private moduleCard(m: ModuleDef): HTMLElement {
 		// 开关状态看用户自己的偏好；进阶模块没解锁时另外画成「未解锁」
 		const pref = moduleOn(this.plugin.settings.modules, m.id);
-		const acc = this.plugin.access();
 		// 逐模块判：单独买一个的码只该点亮那一个
 		const entitled = m.paid === true ? actionCanUse(m.id, this.plugin) : true;
 		const lockedPaid = m.paid === true && !entitled;
@@ -307,13 +301,15 @@ export class LedgerSettingTab extends PluginSettingTab {
 			row.appendChild(val);
 			const btns = el("span", { cls: "lg-maker-row-btns" });
 			if (c.copy) {
-				const btn = iconBtn("copy", t("复制"), async () => {
-					try {
-						await navigator.clipboard.writeText(c.value);
-						new Notice(t("已复制：{v}", { v: c.value }));
-					} catch {
-						new Notice(t("复制失败，请手动选中复制"));
-					}
+				const btn = iconBtn("copy", t("复制"), () => {
+					void (async () => {
+						try {
+							await navigator.clipboard.writeText(c.value);
+							new Notice(t("已复制：{v}", { v: c.value }));
+						} catch {
+							new Notice(t("复制失败，请手动选中复制"));
+						}
+					})();
 				});
 				btns.appendChild(btn);
 			}
@@ -440,7 +436,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 				return;
 		}
 		this.plugin.store.notify();
-		await this.plugin.store.save();
+		this.plugin.store.save();
 	}
 
 	/** 选 CSV 文件：必须挂到 DOM 上，Electron 里游离的 input 有时弹不出选择框 */
@@ -452,15 +448,17 @@ export class LedgerSettingTab extends PluginSettingTab {
 		input.className = "lg-file-input";
 		activeDocument.body.appendChild(input);
 		const cleanup = () => window.setTimeout(() => input.remove(), 1000);
-		input.addEventListener("change", async () => {
-			const file = input.files?.[0];
-			if (!file) {
+		input.addEventListener("change", () => {
+			void (async () => {
+				const file = input.files?.[0];
+				if (!file) {
+					cleanup();
+					return;
+				}
+				const text = await file.text();
 				cleanup();
-				return;
-			}
-			const text = await file.text();
-			cleanup();
-			this.handleImport(text);
+				this.handleImport(text);
+			})();
 		});
 		input.addEventListener("cancel", cleanup);
 		input.click();

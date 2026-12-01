@@ -146,10 +146,6 @@ export function moduleSince(id: string): number {
 
 /* ---------------- base64url：不依赖 Buffer，手机端也能跑 ---------------- */
 
-function toBytes(str: string): Uint8Array {
-	return new TextEncoder().encode(str);
-}
-
 function fromBytes(bytes: Uint8Array): string {
 	return new TextDecoder().decode(bytes);
 }
@@ -160,12 +156,6 @@ function b64urlToBytes(s: string): Uint8Array {
 	const out = new Uint8Array(bin.length);
 	for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
 	return out;
-}
-
-function bytesToB64url(bytes: Uint8Array): string {
-	let bin = "";
-	for (const b of bytes) bin += String.fromCharCode(b);
-	return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 function hexToBytes(hex: string): Uint8Array {

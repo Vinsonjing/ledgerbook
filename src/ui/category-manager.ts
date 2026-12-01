@@ -150,14 +150,14 @@ export class CategoryManagerModal extends Modal {
 				});
 			});
 
-			const color = el("input", { cls: "lg-set-color", attr: { type: "color", title: "颜色" } }) as HTMLInputElement;
+			const color = el("input", { cls: "lg-set-color", attr: { type: "color", title: "颜色" } });
 			color.value = cat.color;
 			color.addEventListener("change", () => {
 				this.patch(cat.id, { color: color.value });
 				this.opts.onChange?.();
 			});
 
-			const name = el("input", { cls: "lg-input lg-set-name", attr: { type: "text", placeholder: "分类名称" } }) as HTMLInputElement;
+			const name = el("input", { cls: "lg-input lg-set-name", attr: { type: "text", placeholder: "分类名称" } });
 			name.value = cat.name;
 			name.addEventListener("change", () => {
 				const v = name.value.trim();
@@ -179,7 +179,7 @@ export class CategoryManagerModal extends Modal {
 			row.appendChild(name);
 
 			if (this.isGoods) {
-				const unit = el("input", { cls: "lg-input lg-set-unit", attr: { type: "text", placeholder: "单位（g / ml / 包）", autocomplete: "off" } }) as HTMLInputElement;
+				const unit = el("input", { cls: "lg-input lg-set-unit", attr: { type: "text", placeholder: "单位（g / ml / 包）", autocomplete: "off" } });
 				unit.value = cat.unit || "";
 				unit.addEventListener("change", () => {
 					this.patch(cat.id, { unit: unit.value.trim() || undefined });
@@ -240,9 +240,9 @@ export class CategoryManagerModal extends Modal {
 
 	private buildAddRow(): HTMLElement {
 		const wrap = el("div", { cls: "lg-catm-add" });
-		const name = el("input", { cls: "lg-input", attr: { type: "text", placeholder: this.isGoods ? "新分类名称（宠物 / 护肤 / 日用）" : "新分类名称", autocomplete: "off" } }) as HTMLInputElement;
+		const name = el("input", { cls: "lg-input", attr: { type: "text", placeholder: this.isGoods ? "新分类名称（宠物 / 护肤 / 日用）" : "新分类名称", autocomplete: "off" } });
 		const unit = this.isGoods
-			? (el("input", { cls: "lg-input lg-set-unit", attr: { type: "text", placeholder: "单位（g / ml）", autocomplete: "off" } }) as HTMLInputElement)
+			? (el("input", { cls: "lg-input lg-set-unit", attr: { type: "text", placeholder: "单位（g / ml）", autocomplete: "off" } }))
 			: null;
 		const add = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: t("添加") });
 

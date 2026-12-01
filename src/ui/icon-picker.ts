@@ -42,7 +42,7 @@ export function openIconPicker(anchor: HTMLElement, current: string, onPick: (ic
 	const input = el("input", {
 		cls: "lg-iconpop-input",
 		attr: { type: "text", placeholder: "也可以直接粘一个表情进来，回车确认", maxlength: "16" }
-	}) as HTMLInputElement;
+	});
 	input.addEventListener("keydown", (ev) => {
 		ev.stopPropagation();
 		if (ev.key === "Enter") {

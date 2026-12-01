@@ -226,8 +226,8 @@ export class TripModal extends Modal {
 		this.incomesHost = el("div", { cls: "lg-trip-incomes" });
 		c.appendChild(this.incomesHost);
 		const incomeRow = el("div", { cls: "lg-trip-income-add" });
-		this.createAmount = el("input", { cls: "lg-input", attr: { type: "number", min: "0", step: "0.01", placeholder: "到账金额" } }) as HTMLInputElement;
-		this.createDate = el("input", { cls: "lg-input lg-input-date", attr: { type: "date" } }) as HTMLInputElement;
+		this.createAmount = el("input", { cls: "lg-input", attr: { type: "number", min: "0", step: "0.01", placeholder: "到账金额" } });
+		this.createDate = el("input", { cls: "lg-input lg-input-date", attr: { type: "date" } });
 		this.createDate.value = todayISO();
 		// 从「记一笔收入」切过来：金额和日期已经填过了，别让人再填一遍
 		if (this.draft && !this.incomeEntryIds.length) {
@@ -338,7 +338,7 @@ export class TripModal extends Modal {
 			const btn = el("button", {
 				cls: "lg-trip-mode" + (this.mode === id ? " is-on" : ""),
 				attr: { type: "button", title: id === "natural" ? "从走到回一天不落" : "只数周一到周五" }
-			}) as HTMLButtonElement;
+			});
 			btn.setText(text);
 			btn.dataset.mode = id;
 			btn.addEventListener("click", () => {
@@ -372,9 +372,9 @@ export class TripModal extends Modal {
 		this.legs.forEach((d, i) => {
 			const row = el("div", { cls: "lg-trip-leg" });
 
-			const from = el("input", { cls: "lg-input lg-input-date", attr: { type: "date", min: "1900-01-01", max: "2100-12-31" } }) as HTMLInputElement;
+			const from = el("input", { cls: "lg-input lg-input-date", attr: { type: "date", min: "1900-01-01", max: "2100-12-31" } });
 			from.value = d.from;
-			const to = el("input", { cls: "lg-input lg-input-date", attr: { type: "date", min: "1900-01-01", max: "2100-12-31" } }) as HTMLInputElement;
+			const to = el("input", { cls: "lg-input lg-input-date", attr: { type: "date", min: "1900-01-01", max: "2100-12-31" } });
 			to.value = d.to;
 
 			const syncDays = () => {
@@ -403,17 +403,17 @@ export class TripModal extends Modal {
 				syncDays();
 			});
 
-			const origin = el("input", { cls: "lg-input lg-trip-from", attr: { type: "text", placeholder: "从哪（选填）", title: "出发地，比如公司、上海" } }) as HTMLInputElement;
+			const origin = el("input", { cls: "lg-input lg-trip-from", attr: { type: "text", placeholder: "从哪（选填）", title: "出发地，比如公司、上海" } });
 			origin.value = d.origin;
 			origin.addEventListener("input", () => (d.origin = origin.value));
 			origin.addEventListener("keydown", (ev) => ev.stopPropagation());
 
-			const place = el("input", { cls: "lg-input lg-trip-place", attr: { type: "text", placeholder: "去哪（选填）", title: "目的地，比如北京" } }) as HTMLInputElement;
+			const place = el("input", { cls: "lg-input lg-trip-place", attr: { type: "text", placeholder: "去哪（选填）", title: "目的地，比如北京" } });
 			place.value = d.place;
 			place.addEventListener("input", () => (d.place = place.value));
 			place.addEventListener("keydown", (ev) => ev.stopPropagation());
 
-			const perDay = el("input", { cls: "lg-input lg-trip-perday", attr: { type: "number", min: "0", step: "1", title: "每天补贴" } }) as HTMLInputElement;
+			const perDay = el("input", { cls: "lg-input lg-trip-perday", attr: { type: "number", min: "0", step: "1", title: "每天补贴" } });
 			perDay.value = d.perDay;
 			perDay.addEventListener("input", () => {
 				d.perDay = perDay.value;
@@ -421,7 +421,7 @@ export class TripModal extends Modal {
 				this.paintSummary(cur, dec);
 			});
 
-			const days = el("input", { cls: "lg-input lg-trip-days", attr: { type: "number", min: "1", step: "1", title: "算几天" } }) as HTMLInputElement;
+			const days = el("input", { cls: "lg-input lg-trip-days", attr: { type: "number", min: "1", step: "1", title: "算几天" } });
 			days.value = d.days;
 			days.addEventListener("input", () => {
 				const auto = this.autoDays(d);
@@ -557,7 +557,7 @@ export class TripModal extends Modal {
 		const list = el("div", { cls: "lg-trip-cands" });
 		cands.forEach((e) => {
 			const row = el("label", { cls: "lg-trip-cand" });
-			const cb = el("input", { attr: { type: "checkbox" } }) as HTMLInputElement;
+			const cb = el("input", { attr: { type: "checkbox" } });
 			cb.addEventListener("change", () => {
 				if (cb.checked) {
 					if (!this.entryIds.includes(e.id)) this.entryIds.push(e.id);
