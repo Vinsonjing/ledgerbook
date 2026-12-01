@@ -12,6 +12,13 @@
 >
 > The core views (recording, list, year, stats, savings) are **free forever**. Five advanced modules — budgets, subscription reminders, prepaid cards, big-purchase amortisation & cost-per-use, and business-trip reimbursements — require a **one-time ¥6.6 license key** (no subscription, future features included). The key is verified offline; nothing is sent anywhere.
 
+> **插件内的静态推广 / Static promotion inside the plugin**
+>
+> 「关于」页里有一个「支持开发」区，放的是作者本人的微信 / 支付宝收款码，纯自愿打赏，和买授权码不是一回事，
+> 不打赏也不影响任何功能。除此之外插件内没有任何广告、没有联播、没有遥测。
+>
+> The "About" tab has a small "support the developer" block with the author's own WeChat / Alipay QR codes — purely voluntary tips, unrelated to the license key, and nothing is restricted without them. There are no other ads, no ad networks, no telemetry.
+
 
 ## 你是不是也这样
 
