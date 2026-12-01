@@ -378,12 +378,11 @@ function renderBuyCard(container: HTMLElement): void {
 	row.appendChild(el("span", { cls: "lg-buy-label", text: t("小红书号") }));
 	row.appendChild(el("span", { cls: "lg-buy-id", text: XHS_ID }));
 
-	// 用真的 a 标签而不是 button + window.open：
-	// Obsidian 会把 a 的点击交给系统浏览器，button 里调 window.open 在设置页里会被吃掉
-	const buyBtn = el("a", {
-		cls: "lg-buy-btn is-primary",
-		attr: { href: BUY_URL, target: "_blank", rel: "noopener noreferrer" },
-		text: t("去购买")
+	// 设置页里拦外链的行为不一致（button 里 window.open、a 标签都试过，有的环境就是没反应），
+	// 索性只做一件事：把链接塞进剪贴板，再用 Notice 告诉人去浏览器粘贴
+	const buyBtn = el("button", { cls: "lg-buy-btn is-primary", attr: { type: "button" }, text: t("去购买") });
+	buyBtn.addEventListener("click", () => {
+		void copyBuyLink();
 	});
 	row.appendChild(buyBtn);
 
@@ -397,7 +396,7 @@ function renderBuyCard(container: HTMLElement): void {
 	card.appendChild(
 		el("div", {
 			cls: "lg-buy-note",
-			text: t("走上面的购买链接下单，付款后我把授权码发到你小红书私信 —— 真人发码，可能要等一会儿。拿到码粘到上面，点「激活」。")
+			text: t("点「去购买」会把购买链接复制到剪贴板，到浏览器打开就能下单。付款后我把授权码发到你小红书私信 —— 真人发码，可能要等一会儿；拿到码粘到上面点「激活」。")
 		})
 	);
 	container.appendChild(card);
@@ -407,6 +406,16 @@ async function copyXhsId(okText: string): Promise<void> {
 	try {
 		await navigator.clipboard.writeText(XHS_ID);
 		new Notice(okText);
+	} catch {
+		new Notice(t("复制不了，手动记一下：{id}", { id: XHS_ID }));
+	}
+}
+
+/** 购买链接进剪贴板：比在设置页里硬开新窗口可靠，任何环境都不会被吞 */
+async function copyBuyLink(): Promise<void> {
+	try {
+		await navigator.clipboard.writeText(BUY_URL);
+		new Notice(t("链接已复制，去浏览器粘贴打开"), 6000);
 	} catch {
 		new Notice(t("复制不了，手动记一下：{id}", { id: XHS_ID }));
 	}

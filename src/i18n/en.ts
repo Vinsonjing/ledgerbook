@@ -679,4 +679,8 @@ export const EN: Record<string, string> = {
 	"走上面的购买链接下单，付款后我把授权码发到你小红书私信 —— 真人发码，可能要等一会儿。拿到码粘到上面，点「激活」。":
 		"Buy through the link above. After payment I send the license key to your Xiaohongshu messages — a real person sends it, so it may take a while. Paste the key above and press Activate.",
 
+	"链接已复制，去浏览器粘贴打开": "Link copied — paste it into your browser to open.",
+	"点「去购买」会把购买链接复制到剪贴板，到浏览器打开就能下单。付款后我把授权码发到你小红书私信 —— 真人发码，可能要等一会儿；拿到码粘到上面点「激活」。":
+		"Press Buy now to copy the purchase link, then open it in your browser to order. After payment I send the license key to your Xiaohongshu messages — a real person sends it, so it may take a while. Paste the key above and press Activate.",
+
 };
