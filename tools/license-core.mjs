@@ -67,8 +67,8 @@ export function hasKey(file = keyFile()) {
 	return existsSync(file);
 }
 
-/** 签一枚码。modules 为空 = 全套（不写 u 字段，和最早那批码同形状） */
-export function signCode({ email, order, date, major = 2, modules }, file = keyFile()) {
+/** 签一枚码。modules 为空 = 全套（不写 u 字段，和最早那批码同形状）；pool 只在码池里用 */
+export function signCode({ email, order, date, major = 2, modules, pool }, file = keyFile()) {
 	if (!email || !String(email).includes("@")) {
 		const err = new Error("买家邮箱不对");
 		err.code = "BAD_EMAIL";
@@ -83,6 +83,7 @@ export function signCode({ email, order, date, major = 2, modules }, file = keyF
 		m: Number(major) || 2
 	};
 	if (list.length && list.length < PAID.length) payload.u = list;
+	if (pool) payload.p = String(pool).trim();
 
 	const msg = Buffer.from(JSON.stringify(payload), "utf8");
 	const pem = readFileSync(file);

@@ -45,6 +45,14 @@ export interface LicensePayload {
 	 * 那些人买的是全套，不能因为改了玩法就把他们的功能收回。
 	 */
 	u?: string[];
+	/**
+	 * 码池编号（如 2026-12#007）。
+	 *
+	 * 预生成的码在签发时还不知道买家是谁，`e` 里只能放占位邮箱。
+	 * 有 p 就说明这枚是池码：设置页显示「授权码 #007」，不假装有买家邮箱。
+	 * 真买家是谁记在发码台账的 pool 字段里。
+	 */
+	p?: string;
 }
 
 /**
@@ -236,11 +244,21 @@ export function accessState(
 	return { allowed: false, reason: "trial-end", info: null, daysLeft: 0, unlocked: [] };
 }
 
-/** 邮箱打码：zjv8324@163.com → zj***4@163.com，截图上不会暴露买家 */export function maskEmail(email: string): string {
+/** 邮箱打码：zjv8324@163.com → zj***4@163.com，截图上不会暴露买家 */
+export function maskEmail(email: string): string {
 	const at = email.indexOf("@");
 	if (at <= 0) return email;
 	const name = email.slice(0, at);
 	const head = name.slice(0, 2);
 	const tail = name.length > 4 ? name.slice(-1) : "";
 	return `${head}***${tail}${email.slice(at)}`;
+}
+
+/**
+ * 设置页上「这枚码属于谁」那一行：
+ * 池码显示「授权码 2026-12#007」（签发时还没有买家，不能拿占位邮箱糊弄），
+ * 一人一码的显示打码邮箱。
+ */
+export function licenseOwner(payload: LicensePayload): string {
+	return payload.p ? `授权码 ${payload.p}` : maskEmail(payload.e);
 }

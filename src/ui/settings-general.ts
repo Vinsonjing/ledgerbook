@@ -8,7 +8,7 @@ import { exportRows, toCSV } from "../csv";
 import { createDefaultData } from "../defaults";
 import { ConfirmModal, CsvPasteModal } from "./modals";
 import { CategoryManagerModal } from "./category-manager";
-import { accessState, licenseState, maskEmail } from "../license";
+import { accessState, licenseOwner, licenseState } from "../license";
 import type { AccessState, LicenseState } from "../license";
 import { MODULE_BY_ID } from "../modules";
 
@@ -287,7 +287,7 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 				plugin.settings.licenseKey = code;
 				await plugin.savePluginSettings();
 				const st = licenseState(code);
-				if (st.info) new Notice(t("已激活：{e}", { e: maskEmail(st.info.e) }));
+				if (st.info) new Notice(t("已激活：{e}", { e: licenseOwner(st.info) }));
 				else if (st.mode === "preview") new Notice(t("已保存（预览模式，暂不校验）"));
 				else new Notice(t("这个码验不过，检查一下有没有抄漏"));
 				tab.display();
@@ -315,7 +315,7 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 function licenseDesc(state: LicenseState, access: AccessState, raw: string): string {
 	if (access.reason === "licensed") {
 		const base = t("已激活：{e} · 签发 {d} · 大版本 {m}", {
-			e: maskEmail(access.info!.e),
+			e: licenseOwner(access.info!),
 			d: access.info!.d,
 			m: String(access.info!.m)
 		});

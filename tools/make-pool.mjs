@@ -112,7 +112,9 @@ function make() {
 			email: `buyer${pad(seq)}@ledgerbook.app`,
 			order,
 			major: 2,
-			modules: PAID
+			modules: PAID,
+			// 有 p，设置页就显示「授权码 2026-12#007」，不会把占位邮箱当买家
+			pool: `${batch}#${pad(seq)}`
 		});
 		pool.items.push({ seq, order, code, used: false, buyer: "", order_no: "", usedAt: "" });
 	}

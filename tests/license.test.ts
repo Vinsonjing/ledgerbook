@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { verifyLicense, licenseState, maskEmail, LICENSE_ENFORCE, trialDaysLeft, accessState, TRIAL_DAYS } from "../src/license";
+import { verifyLicense, licenseState, maskEmail, licenseOwner, LICENSE_ENFORCE, trialDaysLeft, accessState, TRIAL_DAYS } from "../src/license";
 
 /* 测试里现造一把钥匙：私钥签名，公钥交给 verifyLicense，不碰真实私钥 */
 
@@ -86,6 +86,23 @@ describe("maskEmail", () => {
 	});
 	it("不是邮箱就原样返回", () => {
 		expect(maskEmail("nope")).toBe("nope");
+	});
+});
+
+describe("licenseOwner —— 池码不假装有买家邮箱", () => {
+	it("一人一码的显示打码邮箱", () => {
+		expect(licenseOwner({ v: 1, e: "zjv8324@163.com", o: "X", d: "2026-12-01", m: 2 })).toBe("zj***4@163.com");
+	});
+	it("预生成的池码显示编号", () => {
+		// 池码签发时还不知道买家是谁，e 只是占位 —— 别把它当邮箱显示
+		const poolCode = { v: 1, e: "buyer007@ledgerbook.app", o: "2026-12-007", d: "2026-12-01", m: 2, p: "2026-12#007" };
+		expect(licenseOwner(poolCode)).toBe("授权码 2026-12#007");
+	});
+	it("池码照样能验签，p 字段不破坏格式", () => {
+		const { privateKey, pubHex } = makeKeypair();
+		const payload = { v: 1, e: "buyer007@ledgerbook.app", o: "2026-12-007", d: "2026-12-01", m: 2, p: "2026-12#007" };
+		const info = verifyLicense(issue(privateKey, payload), pubHex);
+		expect(info?.p).toBe("2026-12#007");
 	});
 });
 
