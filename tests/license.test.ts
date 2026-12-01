@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSync, sign } from "node:crypto";
-import { verifyLicense, licenseState, maskEmail, licenseOwner, staleOf, unlockedOf, MODULE_SINCE, PAID_MODULE_IDS as PAID, LICENSE_ENFORCE, LICENSE_MAJOR, REVOKED_EMAILS, trialDaysLeft, accessState, TRIAL_DAYS } from "../src/license";
+import { verifyLicense, licenseState, maskEmail, licenseOwner, staleOf, unlockedOf, MODULE_SINCE, PAID_MODULE_IDS as PAID, LICENSE_ENFORCE, LICENSE_MAJOR, REVOKED_EMAILS, accessState } from "../src/license";
 
 /* 测试里现造一把钥匙：私钥签名，公钥交给 verifyLicense，不碰真实私钥 */
 
@@ -162,51 +162,26 @@ describe("licenseOwner —— 池码不假装有买家邮箱", () => {
 	});
 });
 
-describe("trialDaysLeft —— 7 天怎么数", () => {
-	const DAY = 86_400_000;
-	const t0 = Date.parse("2026-11-30T10:00:00Z");
-
-	it("没记过起点、或者起点坏了，都按满额算", () => {
-		expect(trialDaysLeft(undefined, t0)).toBe(TRIAL_DAYS);
-		expect(trialDaysLeft("", t0)).toBe(TRIAL_DAYS);
-		expect(trialDaysLeft("不是日期", t0)).toBe(TRIAL_DAYS);
-	});
-
-	it("刚装上就是 7 天，过了三天半还剩 4 天", () => {
-		expect(trialDaysLeft(new Date(t0).toISOString(), t0)).toBe(7);
-		expect(trialDaysLeft(new Date(t0 - 3.5 * DAY).toISOString(), t0)).toBe(4);
-	});
-
-	it("满 7 天当天就是 0，之后一直是 0，不会变负数", () => {
-		expect(trialDaysLeft(new Date(t0 - 7 * DAY).toISOString(), t0)).toBe(0);
-		expect(trialDaysLeft(new Date(t0 - 30 * DAY).toISOString(), t0)).toBe(0);
-	});
-
-	it("时钟被往回调（起点在未来）也不给白送时间，按满额算", () => {
-		expect(trialDaysLeft(new Date(t0 + 5 * DAY).toISOString(), t0)).toBe(7);
-	});
-});
-
-describe("accessState —— 授权码优先，其次试用", () => {
+describe("accessState —— 只看码，没有试用期", () => {
 	it("预览模式下谁都放行，reason 标 preview", () => {
-		const st = accessState("", undefined);
+		if (LICENSE_ENFORCE) return; // 已开卖：见下一条
+		const st = accessState("");
 		expect(st.allowed).toBe(true);
-		if (!LICENSE_ENFORCE) expect(st.reason).toBe("preview");
+		expect(st.reason).toBe("preview");
 	});
 
-	it("没码也没有试用起点时，开卖后会落在试用里而不是直接锁死", () => {
-		const st = accessState("", undefined);
+	it("开卖后没码就是 unpaid：一个进阶模块都不开", () => {
+		const st = accessState("");
 		if (LICENSE_ENFORCE) {
-			expect(st.reason).toBe("trial");
-			expect(st.daysLeft).toBe(TRIAL_DAYS);
-			expect(st.allowed).toBe(true);
+			expect(st.reason).toBe("unpaid");
+			expect(st.allowed).toBe(false);
+			expect(st.unlocked).toEqual([]);
 		}
 	});
 
-	it("有真码就是 licensed，和试用无关", () => {
+	it("码验不过时不会冒充 licensed", () => {
 		const { privateKey, pubHex } = makeKeypair();
-		// accessState 用内置公钥，这里只能验证「码无效时不冒充 licensed」
-		const junk = accessState("LB1.bad.bad", new Date().toISOString());
+		const junk = accessState("LB1.bad.bad");
 		expect(junk.reason).not.toBe("licensed");
 		expect(verifyLicense(issue(privateKey, PAYLOAD), pubHex)?.e).toBe(PAYLOAD.e);
 	});

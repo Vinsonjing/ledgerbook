@@ -269,7 +269,7 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 	const plugin = tab.plugin;
 	const saved = (plugin.settings.licenseKey || "").trim();
 	const state = licenseState(saved);
-	const access = accessState(saved, plugin.settings.trialStart);
+	const access = accessState(saved);
 	setting.setDesc(licenseDesc(state, access, saved));
 
 	let input: TextComponent | null = null;
@@ -345,16 +345,11 @@ function licenseDesc(state: LicenseState, access: AccessState, raw: string): str
 			? t("已填写，但还没开始校验（预览模式）。")
 			: t("还没填。现在是预览模式：暂不校验，全部功能都能用。");
 	}
-	if (access.reason === "trial") {
-		return t("试用中：还剩 {n} 天，五个进阶模块都能用；到期后它们会收起，免费部分不受影响。", {
-			n: String(access.daysLeft)
-		});
-	}
-	// trial-end：码填了但验不过，或者压根没填
+	// 没码：码填了但验不过，或者压根没填
 	if (raw && !state.info) {
 		return t("这个码验不过：可能抄漏了字符，或者不是这个插件的码。");
 	}
-	return t("试用已结束，进阶模块已收起。五个全开 ¥6.6 一次买断，记账、月视图、明细、年度、统计、储蓄一直免费。要买就上小红书搜「今日喝什么粥」私信我，把邮箱发我，码回你私信，粘在这里激活。");
+	return t("还没激活。五个进阶模块（预算、订阅/储值卡、大件摊销、物品比价、出差报销）一次买断 ¥6.6，记账、月视图、明细、年度、统计、储蓄一直免费。要买就上小红书搜「今日喝什么粥」私信我，把邮箱发我，码回你私信，粘在这里激活。");
 }
 
 /** 把解锁的模块 id 翻成中文名：budget、recur → 预算与年度结转、订阅与储值卡 */

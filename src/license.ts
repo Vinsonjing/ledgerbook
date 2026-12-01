@@ -12,7 +12,7 @@
  * 为什么是 Ed25519 而不是自己拼一串：Ed25519 只有 64 字节签名、纯离线可验、
  * 一段 JS 就能跑（@noble/ed25519，约 5KB），手机上也能用。
  *
- * 已经开卖：LICENSE_ENFORCE = true。真码 → 永久可用，没码 → 7 天试用，试用过了才拦。
+ * 已经开卖：LICENSE_ENFORCE = true。真码 → 永久可用，没码 → 进阶模块关着。
  * 需要临时放开（比如排查别人的问题）时把它改回 false 重新构建即可，界面会写「预览模式」。
  */
 import * as ed from "@noble/ed25519";
@@ -214,22 +214,17 @@ export function licenseState(code: string | undefined): LicenseState {
 	return { active: true, info, mode: "preview", stale };
 }
 
-/** 试用天数：装好就能用一周，到期才需要码，免得下载了半天打不开 */
-export const TRIAL_DAYS = 7;
-
-export type AccessReason = "preview" | "licensed" | "trial" | "trial-end" | "outdated" | "revoked";
+export type AccessReason = "preview" | "licensed" | "unpaid" | "outdated" | "revoked";
 
 export interface AccessState {
 	allowed: boolean;
-	/** preview = 还没开始校验；licensed = 有真码；trial = 还在试用期；trial-end = 试用到期 */
+	/** preview = 还没开始校验；licensed = 有真码；unpaid = 没码 */
 	reason: AccessReason;
 	info: LicensePayload | null;
-	/** 试用还剩几天（最后一天算 1）；已授权或预览模式下是 0 */
-	daysLeft: number;
 	/**
 	 * 哪些进阶模块能用。
 	 *
-	 * "all" = 全部（试用期、预览模式，以及没写 u 字段的老码）；
+	 * "all" = 全部（预览模式，以及没写 u 字段的老码）；
 	 * 数组 = 只解锁了这几个（单独买的那种）。
 	 */
 	unlocked: "all" | string[];
@@ -262,50 +257,33 @@ export function unlockedOf(info: LicensePayload | null): "all" | string[] {
 
 /** 这个模块现在能不能用。免费模块永远 true（本函数只问付费的） */
 export function moduleUnlocked(acc: AccessState, id: string): boolean {
-	if (acc.reason === "preview" || acc.reason === "trial") return true;
+	if (acc.reason === "preview") return true;
 	if (acc.reason !== "licensed") return false;
 	return acc.unlocked === "all" || acc.unlocked.includes(id);
 }
 
-/** 试用剩几天；0 表示到期。trialStart 为空或坏掉时按「还没开始」算满额 */
-export function trialDaysLeft(trialStart: string | undefined, now: number = Date.now()): number {
-	if (!trialStart) return TRIAL_DAYS;
-	const start = Date.parse(trialStart);
-	if (!Number.isFinite(start)) return TRIAL_DAYS;
-	const used = Math.floor((now - start) / 86_400_000);
-	if (used < 0) return TRIAL_DAYS;
-	return Math.max(0, TRIAL_DAYS - used);
-}
-
 /**
- * 插件里真正问「现在能不能用」的地方 —— 授权码优先，其次试用，最后才是拦。
+ * 插件里真正问「现在能不能用」的地方 —— 只看码，没有试用期。
  *
- * 预览模式（还没开卖）一律放行；开卖后：真码 → 永久；没码但在 7 天内 → 试用；
- * 试用过了 → 只画那张提示卡。试用起点由 main.ts 在启用插件时写进 data.json。
+ * 预览模式（还没开卖）一律放行；开卖后：真码 → 能用，没码 → 关着。
  */
-export function accessState(
-	code: string | undefined,
-	trialStart: string | undefined,
-	now: number = Date.now()
-): AccessState {
+export function accessState(code: string | undefined): AccessState {
 	const lic = licenseState(code);
 	if (lic.info) {
 		// 码验过了，但签的是旧大版本、或者这个邮箱被拉黑了：照没码处理，
 		// 状态单独标出来，界面才能说清楚「不是没买，是这枚码不作数了」
 		if (lic.stale) {
-			return { allowed: false, reason: lic.stale, info: lic.info, daysLeft: 0, unlocked: [] };
+			return { allowed: false, reason: lic.stale, info: lic.info, unlocked: [] };
 		}
 		const unlocked = unlockedOf(lic.info);
 		// 有码但一个模块都没解锁（作者把 u 写空了），等于没用：仍然按没码走，
 		// 但状态留 licensed，免得界面说他「没买过」
 		const any = unlocked === "all" || unlocked.length > 0;
-		return { allowed: any, reason: "licensed", info: lic.info, daysLeft: 0, unlocked };
+		return { allowed: any, reason: "licensed", info: lic.info, unlocked };
 	}
-	if (!LICENSE_ENFORCE) return { allowed: true, reason: "preview", info: null, daysLeft: 0, unlocked: "all" };
+	if (!LICENSE_ENFORCE) return { allowed: true, reason: "preview", info: null, unlocked: "all" };
 
-	const left = trialDaysLeft(trialStart, now);
-	if (left > 0) return { allowed: true, reason: "trial", info: null, daysLeft: left, unlocked: "all" };
-	return { allowed: false, reason: "trial-end", info: null, daysLeft: 0, unlocked: [] };
+	return { allowed: false, reason: "unpaid", info: null, unlocked: [] };
 }
 
 /** 邮箱打码：zjv8324@163.com → zj***4@163.com，截图上不会暴露买家 */

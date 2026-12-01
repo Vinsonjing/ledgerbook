@@ -12,28 +12,21 @@ import { uiCanUse, viewCanUse, actionCanUse } from "../src/paid-lock";
 const GOOD =
 	"LB1.eyJ2IjoxLCJlIjoidGVzdEBjaWV1LmRldiIsIm8iOiJTRUxGVEVTVC0xMjAxIiwiZCI6IjIwMjYtMTItMDEiLCJtIjoyfQ.yeH4-A9c_y6h5njeyM2tgn0PyBZLlFSlEbiu2wmxFYz7M6e-FbtefbtCwbiWh1KsYcHjXWpl9Vu9jL302863DA";
 
-const today = new Date().toISOString().slice(0, 10);
-const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
-
-function fake(code?: string, trialStart?: string) {
-	return { settings: { licenseKey: code, trialStart } };
+function fake(code?: string) {
+	return { settings: { licenseKey: code } };
 }
 
-const cases: Array<{ name: string; code?: string; trial?: string }> = [
-	{ name: "没填码、试用期内", trial: today },
-	{ name: "没填码、试用过期", trial: daysAgo(8) },
-	{ name: "没填码、从没开始试用" },
-	{ name: "真码" , code: GOOD },
-	{ name: "真码 + 试用过期", code: GOOD, trial: daysAgo(30) },
-	{ name: "码填错了、试用期内", code: "LB1.abc.def", trial: today },
-	{ name: "码填错了、试用过期", code: "LB1.abc.def", trial: daysAgo(9) }
+const cases: Array<{ name: string; code?: string }> = [
+	{ name: "没填码" },
+	{ name: "真码", code: GOOD },
+	{ name: "码填错了", code: "LB1.abc.def" }
 ];
 
 describe("三道闸和 moduleUnlocked 结论一致", () => {
 	for (const c of cases) {
 		it(c.name, () => {
-			const p = fake(c.code, c.trial);
-			const acc = accessState(c.code, c.trial);
+			const p = fake(c.code);
+			const acc = accessState(c.code);
 			for (const id of ["budget", "recur", "service", "goods", "trip", "month", "list"]) {
 				const expected = moduleUnlocked(acc, id);
 				expect(uiCanUse(id, p, acc), id + " · ui").toBe(expected);
@@ -48,7 +41,7 @@ describe("三道闸是三份独立实现", () => {
 	it("三个函数不共用同一个判定入口", async () => {
 		const src = await import("../src/paid-lock");
 		// 只要有一个被改成 return true，这里立刻就能看见三份结论不一致
-		const p = fake(undefined, daysAgo(30));
+		const p = fake();
 		expect(src.uiCanUse("budget", p)).toBe(false);
 		expect(src.viewCanUse("budget", p)).toBe(false);
 		expect(src.actionCanUse("budget", p)).toBe(false);

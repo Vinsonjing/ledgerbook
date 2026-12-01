@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSync, sign } from "node:crypto";
 import {
+	LICENSE_ENFORCE,
 	PAID_MODULE_IDS,
 	PRICE_ALL,
 	PRICE_PER_MODULE,
@@ -62,7 +63,7 @@ describe("全包定价", () => {
 	it("u: [\"goods\"] 只解锁物品比价，其他四个仍然锁着", () => {
 		const info = verifyLicense(issue({ ...BASE, u: ["goods"] }), KEYS.pubHex)!;
 		expect(unlockedOf(info)).toEqual(["goods"]);
-		const st = { ...accessState("", undefined), reason: "licensed" as const, allowed: true, info, unlocked: unlockedOf(info) };
+		const st = { ...accessState(""), reason: "licensed" as const, allowed: true, info, unlocked: unlockedOf(info) };
 		expect(moduleUnlocked(st, "goods")).toBe(true);
 		for (const id of ["budget", "recur", "service", "trip"]) expect(moduleUnlocked(st, id)).toBe(false);
 	});
@@ -80,17 +81,15 @@ describe("全包定价", () => {
 	it("u 全是乱写的：等于什么都没买，不会误开全套", () => {
 		const info = verifyLicense(issue({ ...BASE, u: ["nope"] }), KEYS.pubHex)!;
 		expect(unlockedOf(info)).toEqual([]);
-		const st = accessState(issue({ ...BASE, u: ["nope"] }), undefined);
+		const st = accessState(issue({ ...BASE, u: ["nope"] }));
 		// 内置公钥验不过测试钥匙，所以这里只验「空清单」这条口径
 		expect(unlockedOf(info)).toHaveLength(0);
 		expect(st.reason).not.toBe("licensed");
 	});
 
-	it("试用期内五个模块都算解锁，到期后一个都不算", () => {
-		const trial = accessState("", new Date().toISOString());
-		for (const id of PAID_MODULE_IDS) expect(moduleUnlocked(trial, id)).toBe(true);
-
-		const ended = accessState("", new Date(Date.now() - 30 * 86_400_000).toISOString());
-		for (const id of PAID_MODULE_IDS) expect(moduleUnlocked(ended, id)).toBe(false);
+	it("没码时五个进阶模块一个都不算解锁", () => {
+		const none = accessState("");
+		if (!LICENSE_ENFORCE) return; // 预览模式下一律放行
+		for (const id of PAID_MODULE_IDS) expect(moduleUnlocked(none, id)).toBe(false);
 	});
 });

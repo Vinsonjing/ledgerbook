@@ -13,7 +13,7 @@
  * 改一处只放行一层：界面开了，视图照样不画；视图画了，动作照样被拒。
  * 不是不可破，是把「一行」变成「几处、每处形状还不一样」。
  *
- * 语义必须和 moduleUnlocked 完全一致（试用期、预览模式、拉黑、老码），
+ * 语义必须和 moduleUnlocked 完全一致（预览模式、拉黑、老码），
  * 否则用户会看到「入口能点但一片空白」这种鬼状态。tests/paid-lock.test.ts 逐条对拍。
  */
 import {
@@ -22,16 +22,15 @@ import {
 	licenseState,
 	moduleUnlocked,
 	staleOf,
-	trialDaysLeft,
 	unlockedOf
 } from "./license";
 import type { AccessState } from "./license";
 
-type HasSettings = { settings: { licenseKey?: string; trialStart?: string } };
+type HasSettings = { settings: { licenseKey?: string } };
 
 /** 第一道：界面层。入口开不开（历史口径，保持不动） */
 export function uiCanUse(id: string, plugin: HasSettings, acc?: AccessState): boolean {
-	const st = acc ?? accessState(plugin.settings.licenseKey, plugin.settings.trialStart);
+	const st = acc ?? accessState(plugin.settings.licenseKey);
 	return moduleUnlocked(st, id);
 }
 
@@ -40,12 +39,12 @@ export function viewCanUse(id: string, plugin: HasSettings): boolean {
 	if (!LICENSE_ENFORCE) return true;
 	const info = licenseState(plugin.settings.licenseKey).info;
 	if (info) {
-		// 有码就只认码，不再拿试用兜底 —— 被拉黑的、码比模块旧的，都该是关着的
+		// 只认码 —— 被拉黑的、码比模块旧的，都该是关着的
 		if (staleOf(info)) return false;
 		const set = unlockedOf(info);
 		return set === "all" || set.indexOf(id) >= 0;
 	}
-	return trialDaysLeft(plugin.settings.trialStart) > 0;
+	return false;
 }
 
 /** 第三道：动作层。写数据之前问一句，锁着就别写 */
@@ -59,5 +58,5 @@ export function actionCanUse(id: string, plugin: HasSettings): boolean {
 		// 用 some 而不是 includes，和上面那道不共用同一个数组方法：形状不同才要多改一处
 		return set.some((m) => m === id);
 	}
-	return trialDaysLeft(plugin.settings.trialStart) > 0;
+	return false;
 }

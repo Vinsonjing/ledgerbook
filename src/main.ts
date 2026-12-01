@@ -45,8 +45,7 @@ const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
 	autoBackup: true,
 	uiLang: "auto",
 	licenseKey: "",
-	trialStart: "",
-	onboarded: false
+		onboarded: false
 };
 
 const ALL_VIEWS = [
@@ -289,12 +288,6 @@ export default class FinanceLedgerPlugin extends Plugin {
 	async loadPluginSettings(): Promise<void> {
 		const raw = (await this.loadData()) as Partial<PluginSettings> | null;
 		this.settings = Object.assign({}, DEFAULT_PLUGIN_SETTINGS, raw || {});
-		// 试用从「第一次启用这个插件」开始算，写死在本地 data.json 里，
-		// 不上报、不联网。老用户升级上来也会在这一刻起算，不会突然被锁。
-		if (!this.settings.trialStart) {
-			this.settings.trialStart = new Date().toISOString();
-			await this.savePluginSettings();
-		}
 	}
 
 	async savePluginSettings(): Promise<void> {
@@ -447,13 +440,13 @@ export default class FinanceLedgerPlugin extends Plugin {
 		return moduleOn(this.settings.modules, id);
 	}
 
-	/** 现在算不算有权限用进阶模块（授权码 → 试用 → 没有） */
+	/** 现在算不算有权限用进阶模块（有码 → 能用，没码 → 没有） */
 	access() {
-		return accessState(this.settings.licenseKey, this.settings.trialStart);
+		return accessState(this.settings.licenseKey);
 	}
 
 	/**
-	 * 授权状态变了之后（填码 / 清码 / 试用到期后补码），把开着的账本视图重画一遍。
+	 * 授权状态变了之后（填码 / 清码），把开着的账本视图重画一遍。
 	 *
 	 * 不重画的话，用户在设置里填完码、切回月视图，看到的还是「进阶模块已收起」的旧样子 ——
 	 * 除了以为没激活成功，还会以为数据丢了。这里只调各视图自己的 render()：

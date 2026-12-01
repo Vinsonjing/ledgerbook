@@ -3,7 +3,7 @@ import { createPrivateKey, sign } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { accessState, licenseState, moduleUnlocked, verifyLicense } from "../src/license";
+import { accessState, licenseState, LICENSE_ENFORCE, moduleUnlocked, verifyLicense } from "../src/license";
 
 /**
  * 用「真私钥」签一张码，看插件里内联的真公钥认不认。
@@ -37,7 +37,7 @@ describe.skipIf(!HAS_KEY)("真私钥 ↔ 插件公钥 配对", () => {
 
 	it("真私钥签的「单品码」只点亮买过的那一个模块", () => {
 		const code = issueReal({ ...PAYLOAD, o: "SELFTEST-ONLY", u: ["goods"] });
-		const st = accessState(code, undefined);
+		const st = accessState(code);
 		expect(st.reason).toBe("licensed");
 		expect(st.unlocked).toEqual(["goods"]);
 		expect(moduleUnlocked(st, "goods")).toBe(true);
@@ -46,19 +46,17 @@ describe.skipIf(!HAS_KEY)("真私钥 ↔ 插件公钥 配对", () => {
 	});
 
 	it("老码（没有 u 字段）仍然是全套 —— 早买的人不能被改规则收回功能", () => {
-		const st = accessState(issueReal(PAYLOAD), undefined);
+		const st = accessState(issueReal(PAYLOAD));
 		expect(st.unlocked).toBe("all");
 		for (const id of ["budget", "recur", "service", "goods", "trip"]) {
 			expect(moduleUnlocked(st, id)).toBe(true);
 		}
 	});
-	it("真码能解锁：有码时不管试用有没有过期都放行", () => {
-		const longAgo = new Date(Date.now() - 60 * 86_400_000).toISOString();
-		const st = accessState(issueReal(PAYLOAD), longAgo);
+	it("真码能解锁：五个模块全开", () => {
+		const st = accessState(issueReal(PAYLOAD));
 		expect(st.allowed).toBe(true);
 		expect(st.reason).toBe("licensed");
 		expect(st.info?.e).toBe(PAYLOAD.e);
-		expect(st.daysLeft).toBe(0);
 		expect(licenseState(issueReal(PAYLOAD)).active).toBe(true);
 	});
 
@@ -67,9 +65,7 @@ describe.skipIf(!HAS_KEY)("真私钥 ↔ 插件公钥 配对", () => {
 		const parts = code.split(".");
 		const bad = `${parts[0]}.${parts[1]}.${parts[2].slice(0, -1)}${parts[2].slice(-1) === "A" ? "B" : "A"}`;
 		expect(verifyLicense(bad)).toBeNull();
-		// 试用早就过期 + 码是坏的 → 拦住；trialStart 为空时按「还没开始试用」放行，见下一组测试
-		const expired = new Date(Date.now() - 30 * 86_400_000).toISOString();
-		expect(accessState(bad, expired).reason).toBe("trial-end");
+		expect(accessState(bad).reason).toBe("unpaid");
 	});
 
 	it("把真码的 payload 改了（签名不动）验不过 —— 改邮箱骗不了", () => {
@@ -86,30 +82,18 @@ describe.skipIf(!HAS_KEY)("真私钥 ↔ 插件公钥 配对", () => {
 	});
 });
 
-describe("试用期与拦截口径", () => {
-	const day = 86_400_000;
-
-	it("刚装上是 7 天试用，放行", () => {
-		const st = accessState(undefined, new Date().toISOString());
-		expect(st.allowed).toBe(true);
-		expect(st.reason).toBe("trial");
-		expect(st.daysLeft).toBe(7);
+describe("没码就是关着（没有试用期）", () => {
+	it("从来没填过码：进阶模块全关", () => {
+		const st = accessState(undefined);
+		if (LICENSE_ENFORCE) {
+			expect(st.allowed).toBe(false);
+			expect(st.reason).toBe("unpaid");
+			expect(st.unlocked).toEqual([]);
+		}
 	});
 
-	it("第 6 天还剩 1 天，第 7 天整到期，第 8 天该拦了", () => {
-		const start = new Date().toISOString();
-		expect(accessState(undefined, start, Date.now() + 6 * day).daysLeft).toBe(1);
-		expect(accessState(undefined, start, Date.now() + 7 * day).allowed).toBe(false);
-		expect(accessState(undefined, start, Date.now() + 7 * day).reason).toBe("trial-end");
-	});
-
-	it("trialStart 是空的或者坏掉，按还有试用算，别把人直接锁外面", () => {
-		expect(accessState(undefined, undefined).allowed).toBe(true);
-		expect(accessState(undefined, "不是日期").allowed).toBe(true);
-	});
-
-	it("没码 + 试用过期 = 只有一个空码能救", () => {
-		const st = accessState(undefined, new Date(Date.now() - 30 * day).toISOString());
+	it("码填错了：同样关着，不冒充已购买", () => {
+		const st = accessState("LB1.abc.def");
 		expect(st.allowed).toBe(false);
 		expect(st.info).toBeNull();
 	});

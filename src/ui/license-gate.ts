@@ -21,7 +21,7 @@ export function licenseGate(c: HTMLElement, plugin: FinanceLedgerPlugin, moduleI
 	// 免费模块、或者没说要查哪个模块：直接放行
 	if (!moduleId || !isPaidModule(moduleId)) return true;
 
-	const st = accessState(plugin.settings.licenseKey, plugin.settings.trialStart);
+	const st = accessState(plugin.settings.licenseKey);
 	if (uiCanUse(moduleId, plugin, st)) return true;
 
 	const name = t(MODULE_BY_ID.get(moduleId)?.label ?? "");
