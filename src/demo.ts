@@ -348,6 +348,34 @@ export function demoBundle(): DemoBundle {
 			note: "朋友还的红包",
 			mark: "lucky",
 			memo: "示例：好事也能标一下，首页那张「好运多多」会攒着"
+		}),
+
+		// ⑱⑲⑳ 已经报完的那趟出差：垫付两笔、到账一笔。
+		// 日期往前推三周，正好落在上个月 —— 出差单本来就跨月，报销款回来时人已经回来了。
+		// 到账 1760 = 垫付 1040 + 补贴 720（4 天 × 180），净收入只有 720，垫付那截是核销
+		entry(18, {
+			kind: "expense",
+			categoryId: "c-travel",
+			amount: 420,
+			date: addDays(day, -21),
+			note: "北京出差：高铁",
+			pendingReimb: true
+		}),
+		entry(19, {
+			kind: "expense",
+			categoryId: "c-travel",
+			amount: 620,
+			date: addDays(day, -19),
+			note: "北京出差：酒店",
+			pendingReimb: true
+		}),
+		entry(20, {
+			kind: "income",
+			categoryId: "i-trip",
+			amount: 1760,
+			date: addDays(day, -16),
+			note: "北京出差：报销到账",
+			memo: "示例：到账 1760 里只有补贴 720 算收入，剩下 1040 是把垫付核销掉"
 		})
 	];
 
@@ -412,7 +440,7 @@ export function demoBundle(): DemoBundle {
 		}
 	];
 
-	/* ——— 出差报销单：垫付、补贴、到账 ——— */
+	/* ——— 出差报销单：一张没报的、一张报完的，四种数字都能对上 ——— */
 	const trips: Trip[] = [
 		{
 			id: `${DEMO_PREFIX}trip-1`,
@@ -422,6 +450,18 @@ export function demoBundle(): DemoBundle {
 			incomeEntryIds: [],
 			note: "示例：垫付挂进单子，补贴按天自动算，等报销到账再记一笔收入",
 			createdAt: now
+		},
+		{
+			// 已报：到账 1760 ≥ 应报 1760，垫付核销、只留补贴
+			id: `${DEMO_PREFIX}trip-2`,
+			name: "北京出差（已报）",
+			legs: [{ from: addDays(day, -21), to: addDays(day, -17), origin: "上海", place: "北京", perDay: 180, days: 4 }],
+			// 五天的行程，按工作日只算 4 天 —— 手工改过天数就是这样存的，重开也不会变
+			dayMode: "workday",
+			entryIds: [`${DEMO_PREFIX}18`, `${DEMO_PREFIX}19`],
+			incomeEntryIds: [`${DEMO_PREFIX}20`],
+			note: "示例：报完的单子在这里 —— 到账 1760、垫付 1040，净收入就是补贴 720",
+			createdAt: now + 2
 		}
 	];
 

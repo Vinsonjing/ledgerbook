@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { clearDemo, demoBundle, hasDemo, seedDemo } from "../src/demo";
+import { tripRows } from "../src/selectors";
 import type { LedgerData } from "../src/types";
 import type { LedgerStore } from "../src/store";
 
@@ -48,27 +49,54 @@ describe("示例数据", () => {
 	const b = demoBundle();
 
 	it("覆盖每个功能点：分次、明细、订阅、储值卡、比价、大件、出差、项目、标记、储蓄、预算", () => {
-		expect(b.entries).toHaveLength(17);
+		expect(b.entries).toHaveLength(20);
 		// 分次：网球班 spread 16 次
 		expect(b.entries.filter((e) => (e.spread?.count ?? 0) > 1)).toHaveLength(1);
 		// 明细：一笔里挂两条
 		expect(b.entries.filter((e) => (e.items?.length ?? 0) >= 2).length).toBeGreaterThanOrEqual(2);
 		// 订阅：月付 + 年付各一条
 		expect(b.entries.filter((e) => e.sub).map((e) => e.sub).sort()).toEqual(["month", "year"]);
-		// 储值卡 / 物品比价 / 大件 / 出差 / 项目 / 糟糕 / 好运
+		// 储值卡 / 物品比价 / 大件 / 出差（待报 + 已报）/ 项目 / 糟糕 / 好运
 		expect(b.cards).toHaveLength(1);
 		expect(b.goods).toHaveLength(2);
 		expect(b.services).toHaveLength(2);
-		expect(b.trips).toHaveLength(1);
+		expect(b.trips).toHaveLength(2);
 		expect(b.projects).toHaveLength(1);
 		expect(b.entries.some((e) => e.mark === "bad")).toBe(true);
 		expect(b.entries.some((e) => e.mark === "lucky")).toBe(true);
 		// 一级分次（「打牌」那种正负混填的明细）
 		expect(b.entries.some((e) => (e.items ?? []).some((i) => i.amount < 0))).toBe(true);
+		// 报销到账那条得是收入，而且挂到单子上 —— 不然「出差」页只有待报、看不到净额
+		const reimb = b.entries.find((e) => e.id === "demo-20");
+		expect(reimb?.kind).toBe("income");
+		expect(b.trips.some((t) => t.incomeEntryIds.includes("demo-20"))).toBe(true);
 		// 储蓄快照两条（不然储蓄页算不出「较上次」）
 		expect(b.savings).toHaveLength(2);
 		// 预算三个月一条线
 		expect(Object.keys(b.budgets)).toHaveLength(3);
+	});
+
+	it("出差两张单子：一张待报、一张已报，净收入正好是补贴", () => {
+		const rows = tripRows({
+			entries: b.entries,
+			trips: b.trips,
+			settings: { travelPerDay: 180 }
+		} as unknown as LedgerData);
+		expect(rows).toHaveLength(2);
+
+		const done = rows.find((r) => r.received > 0);
+		expect(done?.cost).toBe(1040);
+		expect(done?.allowance).toBe(720);
+		expect(done?.expected).toBe(1760);
+		expect(done?.received).toBe(1760);
+		// 到账减去垫付，剩下的才是自己赚的
+		expect(done?.netIncome).toBe(720);
+		expect(done?.diff).toBe(0);
+		expect(done?.settled).toBe(true);
+
+		const pending = rows.find((r) => r.received === 0);
+		expect(pending?.cost).toBe(620);
+		expect(pending?.settled).toBe(false);
 	});
 
 	it("id 全带 demo- 前缀，日期不堆在同一天", () => {
@@ -91,7 +119,7 @@ describe("塞 / 清示例", () => {
 	it("塞进 store 后能认出来，预算一起落进去", () => {
 		const store = fakeStore();
 		const n = seedDemo(store);
-		expect(n).toBe(17);
+		expect(n).toBe(20);
 		expect(hasDemo(store)).toBe(true);
 		expect(Object.keys(store.data.budgets)).toHaveLength(3);
 	});
