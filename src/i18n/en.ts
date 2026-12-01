@@ -625,6 +625,7 @@ export const EN: Record<string, string> = {
 	"试用中：还剩 {n} 天，五个进阶模块都能用；到期后它们会收起，免费部分不受影响。": "Trial: {n} day(s) left, all five advanced modules are available. After that they are hidden; the free part keeps working.",
 	"试用已结束，进阶模块已收起。填上授权码即解锁；记账、月视图、明细、年度、统计、储蓄一直免费。": "Trial over — advanced modules are hidden. Add a license key to unlock them; recording, month view, the entry list, year, stats and savings stay free.",
 	"「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 常规 最下面可以填。": "\"{name}\" is an advanced module — add a license key to use it. You can paste one at the bottom of Settings → Ledgerbook → General.",
+	"「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 模块，最上面就是授权码。": "\"{name}\" is an advanced module — add a license key to use it. The key field is at the top of Settings → Ledgerbook → Modules.",
 	"先在日历上点一天": "Start on the calendar",
 	"点任意一个格子，就能写那天花了什么。改了日期也不用挪格子，日历自己会重排。": "Tap any day cell to write down what you spent that day. Change a date later and the calendar re-sorts itself.",
 	"一次记一堆？写明细": "Spent on several things? Use items",

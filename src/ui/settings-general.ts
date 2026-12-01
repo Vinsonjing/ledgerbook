@@ -254,27 +254,29 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 				}).open()
 		},
 
-		{ kind: "heading", name: "授权" },
-		{
-			kind: "render",
-			name: "授权码",
-			desc: "一人一码，离线校验 —— 插件不会把码发到任何地方。",
-			render: (setting, tab) => renderLicense(setting, tab)
-		}
 	];
 }
 
-/** 授权那一行：输入框 + 激活 + 清除，状态直接写在描述里，不多弹一层窗 */
-function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
+/**
+ * 授权区。挂在「模块」页最上面 —— 那一页本来就是「哪些能开」，
+ * 解锁靠什么（一枚码）就该长在这句话旁边，而不是压在「常规」最底下。
+ *
+ * 返回输入框，调用方（模块卡上的按钮）拿它做定位与聚焦。
+ */
+export function renderLicenseBlock(container: HTMLElement, tab: LedgerSettingTab): HTMLInputElement | null {
+	const setting = new Setting(container).setName(t("授权码"));
+	setting.setDesc(t("一人一码，离线校验 —— 插件不会把码发到任何地方。"));
 	const plugin = tab.plugin;
 	const saved = (plugin.settings.licenseKey || "").trim();
 	const state = licenseState(saved);
 	const access = accessState(saved);
 	setting.setDesc(licenseDesc(state, access, saved));
 
-	let input: TextComponent | null = null;
+	// 用一层对象拿输入框：addText 的回调里才建组件，闭包改的是属性不是变量，
+	// 这样 return 的时候 TS 也认得它可能已经被赋值过
+	const box: { input: TextComponent | null } = { input: null };
 	setting.addText((text) => {
-		input = text;
+		box.input = text;
 		text.setPlaceholder("LB1.…").setValue(saved);
 		text.inputEl.spellcheck = false;
 		text.inputEl.addClass("lg-license-input");
@@ -284,7 +286,7 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 		btn.setButtonText(t("激活"))
 			.setCta()
 			.onClick(async () => {
-				const code = (input?.getValue() || "").trim();
+				const code = (box.input?.getValue() || "").trim();
 				if (!code) {
 					new Notice(t("先把授权码粘进来"));
 					return;
@@ -315,6 +317,8 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 				})
 		);
 	}
+
+	return box.input ? box.input.inputEl : null;
 }
 
 function licenseDesc(state: LicenseState, access: AccessState, raw: string): string {

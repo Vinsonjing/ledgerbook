@@ -9149,58 +9149,9 @@ input.lg-sav-amt {
 	}
 }
 
-/* 整插件付费：没授权码时，视图位置只放这一张卡 */
-.lg-locked {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: 72px 24px;
-}
-
-.lg-locked-box {
-	max-width: 440px;
-	text-align: center;
-}
-
-.lg-locked-title {
-	font-size: 15px;
-	font-weight: 600;
-	color: var(--text-normal);
-	margin-bottom: 10px;
-}
-
-.lg-locked-desc {
-	font-size: 13px;
-	line-height: 1.75;
-	color: var(--text-muted);
-	margin-bottom: 20px;
-}
-
-.lg-locked-btn {
-	padding: 7px 18px;
-	border-radius: 6px;
-	border: 1px solid transparent;
-	background: var(--interactive-accent);
-	color: var(--text-on-accent);
-	font-size: 13px;
-	font-weight: 600;
-	cursor: pointer;
-}
-
-.lg-locked-btn:hover {
-	background: var(--interactive-accent-hover);
-}
 /* 授权码输入框：比别的输入框长一点，一串码 paste 进来能看全 */
 .lg-license-input {
 	min-width: 300px;
-}
-/* 锁卡里的「怎么买」一行：比正文弱一点，别抢标题 */
-.lg-locked-buy {
-	font-size: 12px;
-	line-height: 1.7;
-	color: var(--text-faint);
-	margin-bottom: 18px;
-	max-width: 420px;
 }
 /* 模块页：进阶牌与未解锁态 */
 .lg-mod-badge.is-paid {

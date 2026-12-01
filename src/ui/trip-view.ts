@@ -1,13 +1,13 @@
 import { ItemView, WorkspaceLeaf } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
-import { VIEW_TYPE_TRIP } from "../constants";
+import { VIEW_TYPE_MONTH, VIEW_TYPE_TRIP } from "../constants";
 import { tripRows, tripSummary } from "../selectors";
 import type { TripRow } from "../selectors";
 import { fmtMoney } from "../utils";
 import {capturePageScroll, clear, el } from "./dom";
 import { TripModal } from "./trip-modal";
 import { buildToolbar } from "./toolbar";
-import { licenseGate } from "./license-gate";
+import { viewCanUse } from "../paid-lock";
 
 type Filter = "all" | "pending" | "settled";
 
@@ -51,8 +51,11 @@ export class TripView extends ItemView {
 	}
 
 	render(): void {
-		// 没授权就只画提示卡（LICENSE_ENFORCE 关着时这里永远放行）
-		if (!licenseGate(this.contentEl, this.plugin, "trip")) return;
+		// 没解锁就当场回月视图：不留提示卡，也不留一个点不进去的空页签
+		if (!viewCanUse("trip", this.plugin)) {
+			void this.plugin.switchView(this.leaf, VIEW_TYPE_MONTH);
+			return;
+		}
 		const c = this.contentEl;
 		const restoreScroll = capturePageScroll(c);
 		clear(c);

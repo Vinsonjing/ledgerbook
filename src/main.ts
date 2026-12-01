@@ -482,7 +482,7 @@ export default class FinanceLedgerPlugin extends Plugin {
 	private noticeModuleOff(id: string): void {
 		const name = MODULE_BY_ID.get(id)?.label ?? id;
 		if (isPaidModule(id) && !actionCanUse(id, this)) {
-			new Notice(t("「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 常规 最下面可以填。", { name }), 6000);
+			new Notice(t("「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 模块，最上面就是授权码。", { name }), 6000);
 			return;
 		}
 		new Notice(t("「{name}」在设置里关掉了。设置 → Ledgerbook → 模块，打开就能用。", { name }), 6000);

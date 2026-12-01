@@ -8,7 +8,6 @@ import {capturePageScroll, clear, el } from "./dom";
 import { buildInvestPL, buildSavingTrend } from "./saving-chart";
 import { AccountsModal, SavingModal } from "./saving-modal";
 import { buildToolbar } from "./toolbar";
-import { licenseGate } from "./license-gate";
 
 /**
  * 储蓄 = 一个月抄一次余额。
@@ -51,8 +50,6 @@ export class SavingView extends ItemView {
 	}
 
 	render(): void {
-		// 没授权就只画提示卡（LICENSE_ENFORCE 关着时这里永远放行）
-		if (!licenseGate(this.contentEl, this.plugin)) return;
 		const c = this.contentEl;
 		const restoreScroll = capturePageScroll(c);
 		clear(c);

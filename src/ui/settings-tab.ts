@@ -3,7 +3,6 @@ import type { SettingDefinitionItem } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { EntryInput } from "../store";
 import { MODULES, moduleOn } from "../modules";
-import { PRICE_ALL } from "../license";
 import { actionCanUse } from "../paid-lock";
 import type { ModuleDef, ModuleGroup } from "../modules";
 import { previewImport } from "../csv";
@@ -13,7 +12,7 @@ import { setUiLang, t } from "../i18n";
 import { ConfirmModal } from "./modals";
 import { SkippedRowsModal } from "./skipped-modal";
 import { QR_ALIPAY, QR_WECHAT } from "./maker-assets";
-import { renderGeneral } from "./settings-general";
+import { renderGeneral, renderLicenseBlock } from "./settings-general";
 
 /**
  * 作者页上所有对外身份信息集中在这里 —— 换名字、换账号、换码都不用翻界面代码。
@@ -48,7 +47,7 @@ const MAP_LABEL: Record<string, string> = {
 export class LedgerSettingTab extends PluginSettingTab {
 	private timer: number | null = null;
 	/** 当前在哪个 tab 上：常规 / 模块 / 关于。切 tab 就整页重画，逻辑简单不易错 */
-	private activeTab: "general" | "modules" | "about" = "general";
+	private activeTab: "general" | "modules" | "about" | null = null;
 
 	constructor(app: App, public readonly plugin: FinanceLedgerPlugin) {
 		super(app, plugin);
@@ -71,6 +70,12 @@ export class LedgerSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		clear(containerEl);
 		containerEl.addClass("lg-settings");
+
+		// 第一次打开落在哪一页：没码的人先看「模块」——授权码和怎么买都在那一页最上面，
+		// 省得去「常规」最底下翻；已经激活的人还是回「常规」，那里才是日常改设置的地方
+		if (this.activeTab === null) {
+			this.activeTab = (this.plugin.settings.licenseKey || "").trim() ? "general" : "modules";
+		}
 
 		this.renderTabs(containerEl);
 		const body = containerEl.createDiv({ cls: "lg-set-body" });
@@ -140,30 +145,19 @@ export class LedgerSettingTab extends PluginSettingTab {
 	 * 再打开就全回来了。这一页只管「显不显示」，收不收费看授权，不在这里分。
 	 */
 	renderModules(body: HTMLElement): void {
+		// 授权码放在这一页最上面：这一页讲的就是「哪些模块能开」，
+		// 解锁靠的那枚码就该长在这句话旁边，而不是压在「常规」最底下
+		const licenseInput = renderLicenseBlock(body, this);
+		const focusLicense = () => {
+			if (!licenseInput) return;
+			licenseInput.scrollIntoView({ block: "center" });
+			licenseInput.focus();
+		};
+
 		body.createEl("p", {
 			cls: "setting-item-description",
 			text: t("只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。带「进阶」标的模块要授权码才能打开。")
 		});
-
-		// 五张卡共用一个价：不再逐张写「¥2」，否则用户要在「买哪个」上做一次
-		// 比钱更贵的决策。这里写一次全包价，卡上只留「进阶」两个字
-		const lockedCount = MODULES.filter((m) => m.paid === true && !actionCanUse(m.id, this.plugin)).length;
-		if (lockedCount > 0) {
-			const bar = el("div", { cls: "lg-price-bar" });
-			bar.appendChild(
-				el("div", {
-					cls: "lg-price-text",
-					text: t("五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅，以后更新都包含。", { p: String(PRICE_ALL) })
-				})
-			);
-			const go = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: t("¥{p} 全包解锁", { p: String(PRICE_ALL) }) });
-			go.addEventListener("click", () => {
-				this.activeTab = "general";
-				this.display();
-			});
-			bar.appendChild(go);
-			body.appendChild(bar);
-		}
 
 		const groups: { key: ModuleGroup; title: string; note: string }[] = [
 			{ key: "daily", title: "记账", note: "每天要用的，建议都开着。" },
@@ -177,12 +171,12 @@ export class LedgerSettingTab extends PluginSettingTab {
 			new Setting(body).setName(t(g.title)).setHeading();
 			body.createEl("p", { cls: "setting-item-description", text: t(g.note) });
 			const wrap = el("div", { cls: "lg-mod-list" });
-			for (const m of mods) wrap.appendChild(this.moduleCard(m));
+			for (const m of mods) wrap.appendChild(this.moduleCard(m, focusLicense));
 			body.appendChild(wrap);
 		}
 	}
 
-	private moduleCard(m: ModuleDef): HTMLElement {
+	private moduleCard(m: ModuleDef, focusLicense: () => void): HTMLElement {
 		// 开关状态看用户自己的偏好；进阶模块没解锁时另外画成「未解锁」
 		const pref = moduleOn(this.plugin.settings.modules, m.id);
 		// 逐模块判：单独买一个的码只该点亮那一个
@@ -227,13 +221,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 
 		if (lockedPaid) {
 			setting.addButton((btn) =>
-				btn
-					.setButtonText(t("¥{p} 全包解锁", { p: String(PRICE_ALL) }))
-					.setCta()
-					.onClick(() => {
-						this.activeTab = "general";
-						this.display();
-					})
+				btn.setButtonText(t("去填授权码")).setCta().onClick(focusLicense)
 			);
 		}
 

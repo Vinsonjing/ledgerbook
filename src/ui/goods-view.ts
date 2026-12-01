@@ -1,6 +1,6 @@
 import { ItemView, WorkspaceLeaf } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
-import { VIEW_TYPE_GOODS } from "../constants";
+import { VIEW_TYPE_GOODS, VIEW_TYPE_MONTH } from "../constants";
 import { goodsGroups, goodsSummary } from "../selectors";
 import type { GoodsGroup, GoodsRow } from "../selectors";
 import { fmtMoney, fmtUnitPrice } from "../utils";
@@ -8,7 +8,7 @@ import {capturePageScroll, clear, el } from "./dom";
 import { ExpensePickModal, GoodsModal, qtyLabel } from "./goods-modal";
 import { CategoryManagerModal } from "./category-manager";
 import { buildToolbar } from "./toolbar";
-import { licenseGate } from "./license-gate";
+import { viewCanUse } from "../paid-lock";
 
 /**
  * 「物品」= 长期要买的东西，一次一条：买了多少、花了多少，折成单位价。
@@ -59,8 +59,11 @@ export class GoodsView extends ItemView {
 	}
 
 	render(): void {
-		// 没授权就只画提示卡（LICENSE_ENFORCE 关着时这里永远放行）
-		if (!licenseGate(this.contentEl, this.plugin, "goods")) return;
+		// 没解锁就当场回月视图：不留提示卡，也不留一个点不进去的空页签
+		if (!viewCanUse("goods", this.plugin)) {
+			void this.plugin.switchView(this.leaf, VIEW_TYPE_MONTH);
+			return;
+		}
 		const c = this.contentEl;
 		const restoreScroll = capturePageScroll(c);
 		clear(c);
