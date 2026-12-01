@@ -8,9 +8,13 @@ import { exportRows, toCSV } from "../csv";
 import { createDefaultData } from "../defaults";
 import { ConfirmModal, CsvPasteModal } from "./modals";
 import { CategoryManagerModal } from "./category-manager";
-import { accessState, licenseOwner, licenseState } from "../license";
+import { accessState, licenseOwner, licenseState, PRICE_ALL } from "../license";
 import type { AccessState, LicenseState } from "../license";
 import { MODULE_BY_ID } from "../modules";
+
+/** 小红书号与搜索入口。号和名字都写死在设置页里，买家不用去别处找 */
+const XHS_ID = "95293285222";
+const XHS_URL = "https://www.xiaohongshu.com/search_result?keyword=%E4%BB%8A%E6%97%A5%E5%96%9D%E4%BB%80%E4%B9%88%E7%B2%A5";
 
 /**
  * 「常规」这一页的设置项，用一份表描述一次，两个渲染器共用。
@@ -318,6 +322,9 @@ export function renderLicenseBlock(container: HTMLElement, tab: LedgerSettingTab
 		);
 	}
 
+	// 没码（或码被停了）才把买法摆出来，已激活的人不用看这块
+	if (access.reason === "unpaid" || access.reason === "revoked") renderBuyCard(container);
+
 	return box.input ? box.input.inputEl : null;
 }
 
@@ -353,7 +360,50 @@ function licenseDesc(state: LicenseState, access: AccessState, raw: string): str
 	if (raw && !state.info) {
 		return t("这个码验不过：可能抄漏了字符，或者不是这个插件的码。");
 	}
-	return t("还没激活。五个进阶模块（预算、订阅/储值卡、大件摊销、物品比价、出差报销）一次买断 ¥6.6，记账、月视图、明细、年度、统计、储蓄一直免费。要买就上小红书搜「今日喝什么粥」私信我，把邮箱发我，码回你私信，粘在这里激活。");
+	return t("还没激活。记账、月视图、明细、年度、统计、储蓄一直免费；五个进阶模块要授权码。");
+}
+
+/**
+ * 买法单独一块，不塞进设置项那行小字里 ——
+ * 那一栏窄、字号也小，「小红书号」埋在里面根本看不见。
+ */
+function renderBuyCard(container: HTMLElement): void {
+	const card = el("div", { cls: "lg-buy-card" });
+	card.appendChild(
+		el("div", { cls: "lg-buy-title", text: t("¥{p} 一次买断，五个进阶模块全开", { p: String(PRICE_ALL) }) })
+	);
+
+	const row = el("div", { cls: "lg-buy-row" });
+	row.appendChild(el("span", { cls: "lg-buy-label", text: t("小红书号") }));
+	row.appendChild(el("span", { cls: "lg-buy-id", text: XHS_ID }));
+
+	const copyBtn = el("button", { cls: "lg-buy-btn", attr: { type: "button" }, text: t("复制号") });
+	copyBtn.addEventListener("click", () => {
+		void copyXhsId(t("号已复制，贴到小红书搜索框就行"));
+	});
+	row.appendChild(copyBtn);
+
+	const openBtn = el("button", { cls: "lg-buy-btn", attr: { type: "button" }, text: t("打开小红书") });
+	openBtn.addEventListener("click", () => window.open(XHS_URL, "_blank"));
+	row.appendChild(openBtn);
+
+	card.appendChild(row);
+	card.appendChild(
+		el("div", {
+			cls: "lg-buy-note",
+			text: t("搜这个号或「今日喝什么粥」，私信我：要一个码 + 你的邮箱。码回你私信，粘在上面点「激活」。")
+		})
+	);
+	container.appendChild(card);
+}
+
+async function copyXhsId(okText: string): Promise<void> {
+	try {
+		await navigator.clipboard.writeText(XHS_ID);
+		new Notice(okText);
+	} catch {
+		new Notice(t("复制不了，手动记一下：{id}", { id: XHS_ID }));
+	}
 }
 
 /** 把解锁的模块 id 翻成中文名：budget、recur → 预算与年度结转、订阅与储值卡 */

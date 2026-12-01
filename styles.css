@@ -9153,6 +9153,56 @@ input.lg-sav-amt {
 .lg-license-input {
 	min-width: 300px;
 }
+/* 「怎么买」一块：小红书号放大、能复制，别埋进设置项那行小字 */
+.lg-buy-card {
+	margin: 10px 0 6px;
+	padding: 12px 16px;
+	border-radius: 10px;
+	background: var(--background-secondary);
+	border: 1px solid var(--background-modifier-border);
+}
+.lg-buy-title {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-normal);
+	margin-bottom: 8px;
+}
+.lg-buy-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+.lg-buy-label {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+.lg-buy-id {
+	font-family: var(--font-monospace);
+	font-size: 19px;
+	font-weight: 700;
+	letter-spacing: 1.5px;
+	color: var(--text-accent);
+	user-select: all;
+}
+.lg-buy-btn {
+	padding: 4px 12px;
+	font-size: 12px;
+	border-radius: 6px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--interactive-normal);
+	color: var(--text-normal);
+	cursor: pointer;
+}
+.lg-buy-btn:hover {
+	background: var(--interactive-hover);
+}
+.lg-buy-note {
+	font-size: 12px;
+	line-height: 1.7;
+	color: var(--text-muted);
+}
 /* 模块页：进阶牌与未解锁态 */
 .lg-mod-badge.is-paid {
 	background: var(--background-modifier-hover);

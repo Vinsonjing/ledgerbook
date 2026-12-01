@@ -664,4 +664,15 @@ export const EN: Record<string, string> = {
 	"试用中：还剩 {n} 天，到期后填码继续用。": "Trial: {n} days left, then a license key keeps it going.",
 	"7 天试用已结束。填上授权码就能接着用，账本没有任何改动。":
 		"The 7-day trial has ended. Enter a license key to continue — the ledger is untouched.",
+	"还没激活。记账、月视图、明细、年度、统计、储蓄一直免费；五个进阶模块要授权码。":
+		"Not activated yet. Recording, month view, details, yearly, stats and savings stay free; the five advanced modules need a license key.",
+	"¥{p} 一次买断，五个进阶模块全开": "¥{p} once — all five advanced modules unlocked.",
+	"小红书号": "Xiaohongshu ID",
+	"复制号": "Copy ID",
+	"号已复制，贴到小红书搜索框就行": "ID copied — paste it into Xiaohongshu search.",
+	"打开小红书": "Open Xiaohongshu",
+	"搜这个号或「今日喝什么粥」，私信我：要一个码 + 你的邮箱。码回你私信，粘在上面点「激活」。":
+		"Search this ID or \"今日喝什么粥\", then message me: ask for a key and leave your email. The key comes back in that chat — paste it above and press Activate.",
+	"复制不了，手动记一下：{id}": "Couldn't copy — note it down manually: {id}",
+
 };
