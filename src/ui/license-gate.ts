@@ -58,7 +58,7 @@ export function licenseGate(c: HTMLElement, plugin: FinanceLedgerPlugin, moduleI
 		box.createDiv({
 			cls: "lg-locked-buy",
 			text: t(
-				"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。",
+				"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。到小红书搜「今日喝什么粥」私信我下单，买完把邮箱发我，码回你小红书私信。",
 				{ all: String(PRICE_ALL) }
 			)
 		});

@@ -616,6 +616,10 @@ export const EN: Record<string, string> = {
 		"Recording, details, yearly, stats and savings are free forever and none of your records were touched. Budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims are the five advanced modules — one key opens them all.",
 	"试用已结束，进阶模块已收起。填上授权码即解锁；五个全开 ¥6.6 一次买断，记账、月视图、明细、年度、统计、储蓄一直免费。":
 		"Trial over — advanced modules are hidden. A license key unlocks them: ¥6.6 for all five, one-time. Recording, month view, details, yearly, stats and savings stay free.",	"¥9.9 一次买断，永久可用。购买方式见插件说明页（设置 → 第三方插件 → Ledgerbook）。": "One-time purchase of ¥9.9, yours forever. How to buy is described on the plugin page (Settings → Community plugins → Ledgerbook).",
+	"试用已结束，进阶模块已收起。五个全开 ¥6.6 一次买断，记账、月视图、明细、年度、统计、储蓄一直免费。要买就上小红书搜「今日喝什么粥」私信我，把邮箱发我，码回你私信，粘在这里激活。":
+		"Trial over — advanced modules are hidden. All five are a one-time ¥6.6; recording, month view, details, yearly, stats and savings stay free. To buy, message the Xiaohongshu account \"今日喝什么粥\" with your email, and the key comes back in that chat — paste it here to activate.",
+	"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。到小红书搜「今日喝什么粥」私信我下单，买完把邮箱发我，码回你小红书私信。":
+		"All five for ¥{all} — one-time, no subscription, and future features are included without entering a new key. Order by messaging the Xiaohongshu account \"今日喝什么粥\" and send your email there; the key is delivered in that chat.",
 	"试用中：还剩 {n} 天，五个进阶模块都能用；到期后它们会收起，免费部分不受影响。": "Trial: {n} day(s) left, all five advanced modules are available. After that they are hidden; the free part keeps working.",
 	"试用已结束，进阶模块已收起。填上授权码即解锁；记账、月视图、明细、年度、统计、储蓄一直免费。": "Trial over — advanced modules are hidden. Add a license key to unlock them; recording, month view, the entry list, year, stats and savings stay free.",
 	"「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 常规 最下面可以填。": "\"{name}\" is an advanced module — add a license key to use it. You can paste one at the bottom of Settings → Ledgerbook → General.",
