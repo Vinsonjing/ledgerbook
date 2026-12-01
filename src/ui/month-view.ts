@@ -180,7 +180,7 @@ export class MonthView extends ItemView {
 		bar.appendChild(
 			el("span", {
 				cls: "lg-demo-text",
-				text: "这些是示例记录，随便点开改、删都没关系 —— 真实记账从明天开始也一样。"
+				text: "这些是示例，一条演示一个功能 —— 分次、明细、订阅、储值卡、比价、出差、项目都在里面，左边每个页签都能点进去看看。"
 			})
 		);
 		const btn = el("button", { cls: "lg-btn lg-btn-link", attr: { type: "button" }, text: "清空示例" });

@@ -1828,8 +1828,10 @@ export function savingPoints(data: LedgerData): SavingPoint[] {
 			const acc = byId.get(line.accountId);
 			const amount = Number(line.amount) || 0;
 			// 账户被删了但行还在（手改过账本）：当成普通账户算，别把这笔钱悄悄丢掉
+			// 投资的钱本来就是「总储蓄的一部分」，所以两边都要加：
+			// 只加进 invest 的话，投资 1.8 万、现金 4.5 万会显示总储蓄 4.5 万、现金 2.7 万，两头都不对
 			if (acc?.invest) invest += amount;
-			else total += amount;
+			total += amount;
 		}
 		total = round2(total);
 		invest = round2(invest);

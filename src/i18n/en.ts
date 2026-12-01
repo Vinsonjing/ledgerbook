@@ -584,7 +584,16 @@ export const EN: Record<string, string> = {
 	"上一步": "Back",
 	"下一步": "Next",
 	"塞点示例给我": "Give me samples",
-	"这些是示例记录，随便点开改、删都没关系 —— 真实记账从明天开始也一样。": "These are sample entries — open, edit or delete them freely. You can start real recording any time.",
+	"这些是示例，一条演示一个功能 —— 分次、明细、订阅、储值卡、比价、出差、项目都在里面，左边每个页签都能点进去看看。":
+		"Samples, one per feature — instalments, itemised entries, subscriptions, prepaid cards, price comparison, business trips and projects. Every tab on the left has something to look at.",
+	"年度和统计在页签里；换月份点标题两边的箭头。想先看看长什么样，我塞一版示例给你 —— 每个功能各一条。":
+		"Yearly and stats live in the tabs; the arrows next to the title switch months. Want to see it in action? I can drop in a set of samples — one entry per feature.",
+	"塞一版示例看看": "Drop in the samples",
+	// 示例数据里的名字（英文界面下显示英文，中文界面不受影响）
+	"天猫超市卡": "Tmall supermarket card",
+	"猫粮": "Cat food",
+	"上海出差": "Shanghai business trip",
+	"换眼镜": "New glasses",
 	"清空示例": "Clear samples",
 	"这七天里记的东西一条都没动，还在这份账本里。填上授权码就能接着用，校验在本地做，插件不联网。":
 		"Everything you recorded this week is untouched, still in the same ledger. Enter a license key to keep going — the check is local, the plugin never goes online.",

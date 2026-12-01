@@ -33,7 +33,7 @@ function steps(): Step[] {
 		{
 			emoji: "🎯",
 			title: t("月底想看「钱去哪了」"),
-			text: t("年度和统计在页签里；换月份点标题两边的箭头。要是只想先感受一下，我可以塞几条示例给你。")
+			text: t("年度和统计在页签里；换月份点标题两边的箭头。想先看看长什么样，我塞一版示例给你 —— 每个功能各一条。")
 		}
 	];
 }
@@ -75,7 +75,7 @@ export function maybeShowOnboarding(c: HTMLElement, plugin: FinanceLedgerPlugin,
 		dots.empty();
 		list.forEach((_, i) => dots.createDiv({ cls: "lg-guide-dot" + (i === index ? " is-on" : "") }));
 		prev.toggleClass("is-hidden", index === 0);
-		next.textContent = index === list.length - 1 ? t("塞点示例给我") : t("下一步");
+		next.textContent = index === list.length - 1 ? t("塞一版示例看看") : t("下一步");
 	};
 
 	prev.addEventListener("click", () => {
