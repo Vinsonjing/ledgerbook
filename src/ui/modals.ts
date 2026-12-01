@@ -343,10 +343,15 @@ export class EntryModal extends Modal {
 
 		/* 顺手勾一下的几个记号：大件 / 糟糕的支出 / 好运多多 */
 		const checkRow = el("div", { cls: "lg-check-row" });
+		// 「大件」和订阅/充值同属进阶模块：没开就整块不摆，不然一堆看不懂的格子和标记
+		// 会挂在免费版的每一条记录上；买了（激活）之后自己就回来了
+		const svcOn = this.plugin.moduleOn("service");
 		if (this.kind === "expense") {
-			checkRow.appendChild(
-				this.buildCheckChip("🧰", "大件", this.wantService, "收编为耐用品，按天/按次摊本钱", (v) => (this.wantService = v))
-			);
+			if (svcOn) {
+				checkRow.appendChild(
+					this.buildCheckChip("🧰", "大件", this.wantService, "收编为耐用品，按天/按次摊本钱", (v) => (this.wantService = v))
+				);
+			}
 			// 出差模块关掉的人：没有报销单，这个标记也没处核销，整块不出现
 			if (this.plugin.moduleOn("trip")) {
 				checkRow.appendChild(
@@ -388,10 +393,15 @@ export class EntryModal extends Modal {
 		if (this.kind === "expense") c.appendChild(this.buildBadReasonBlock());
 
 		/* 订阅：按月/按年扣的固定开销（88VIP 是按年，视频会员是按月）；
-		   同一栏里还有「会出掉」—— 买来会二手卖掉，净支出 = 买价 − 回收价 */
+		   同一栏里还有「会出掉」—— 买来会二手卖掉，净支出 = 买价 − 回收价。
+		   这两栏（连同储值卡）都归进阶模块，关着的时候一个字都不露 */
 		if (this.kind === "expense") {
-			c.appendChild(this.buildSubBlock());
-			c.appendChild(this.buildCardBlock());
+			if (svcOn) {
+				c.appendChild(this.buildSubBlock());
+				c.appendChild(this.buildCardBlock());
+			} else {
+				c.appendChild(this.buildServiceOffNote());
+			}
 		}
 
 		/* 底部按钮 */
@@ -1582,6 +1592,18 @@ export class EntryModal extends Modal {
 		return this.temp ? "temp" : this.sub;
 	}
 
+	private buildServiceOffNote(): HTMLElement {
+		const note = el("div", { cls: "lg-field-note is-block lg-mod-off-note" });
+		const bits: string[] = [];
+		// 编辑一条以前标过订阅/刷卡/会出掉的记录：得说一句，不然金额对不上像是算错了
+		if (this.sub || this.temp || this.cardId) {
+			bits.push("这条以前记过订阅 / 刷卡 / 会出掉，标签先收起来了，数字照旧按当时算的走");
+		}
+		bits.push("订阅 / 充值、大件属于进阶模块，激活后这些格子会回到这里");
+		note.setText(bits.join("；") + "。");
+		return note;
+	}
+
 	/** 订阅 / 会出掉 那句折算提示。金额改了要跟着变，所以在 updateHint 里也会调 */
 	private subNoteText(): string {
 		const amount = evalAmount(this.amountRaw);
@@ -1904,10 +1926,13 @@ export class EntryModal extends Modal {
 			// 临时支出：买了还会二手卖掉。取消勾选要明确传 false，不然取消不掉
 			temp: this.kind === "expense" ? this.temp : false,
 			// 回收价：只有会出掉才有意义。空 = 0（一分钱收不回来），store 那边会清掉
-			resale: this.kind === "expense" && this.temp ? (evalAmount(this.resaleInput?.value ?? "") ?? 0) : 0,
+			// 模块关着的时候这一格没画出来，得退回去用打开时读到的原值，否则一保存就清零
+			resale:
+				this.kind === "expense" && this.temp ? (evalAmount(this.resaleInput?.value ?? this.resaleRaw) ?? 0) : 0,
 			cardId: this.kind === "expense" ? this.cardId : "",
-			// 赠金抵掉多少：空 = 一分没用，传 0 让 store 清掉
-			cardBonus: this.kind === "expense" ? (evalAmount(this.bonusInput?.value ?? "") ?? 0) : 0,
+			// 赠金抵掉多少：空 = 一分没用，传 0 让 store 清掉（同样有「没画出来就用原值」这回事）
+			cardBonus:
+				this.kind === "expense" ? (evalAmount(this.bonusInput?.value ?? this.cardBonusRaw) ?? 0) : 0,
 			// 出差待报销：明确传 false 才能取消勾选
 			pendingReimb: this.kind === "expense" ? this.wantPending : false,
 			// 自定义属性：整体替换，空值在 store 里会被丢掉
@@ -1917,8 +1942,12 @@ export class EntryModal extends Modal {
 			// 分次记录也能当大件：它自己就知道「一共 16 次」，收编后直接按次计价（网球班就是这种情况）。
 			// 以前这里写了 !this.spreadOn 才收编，结果勾了「大件」的分次记录反而被 removeService 掉，
 			// 表现就是「网球怎么都加不进大件」。
-			if (this.wantService) this.plugin.store.addServices([saved.id]);
-			else this.plugin.store.removeService(saved.id);
+			// 大件收编跟着模块开关走：模块关着时勾选框根本没画出来，
+			// wantService 是从旧记录读来的 true —— 这时候去 removeService 会把已有的大件悄悄踢掉
+			if (this.plugin.moduleOn("service")) {
+				if (this.wantService) this.plugin.store.addServices([saved.id]);
+				else this.plugin.store.removeService(saved.id);
+			}
 		}
 		if (this.editingId) {
 			new Notice("已保存");

@@ -929,8 +929,8 @@ export class MonthView extends ItemView {
 		// 分次的用一个小小的 ⟳ 顶掉圆点：格子里本来就窄，虚线边 + 这个符号已经说明它是摊开的一次，
 		// 「第几次 / 共几次」放进 title，不跟名字抢地方
 		else if (spread) chip.appendChild(el("span", { cls: "lg-chip-loop", text: "⟳" }));
-		// 会出掉的用 ↩：这笔钱以后能抵回来一部分
-		else if (e.temp) chip.appendChild(el("span", { cls: "lg-chip-loop", text: "↩" }));
+		// 会出掉的用 ↩：这笔钱以后能抵回来一部分（这一步属于进阶模块，模块关着就不标）
+		else if (e.temp && this.plugin.moduleOn("service")) chip.appendChild(el("span", { cls: "lg-chip-loop", text: "↩" }));
 		// 多条明细的一笔：用 🧾 顶掉圆点，一眼看出这条里面是一串零碎
 		else if (item.items?.length) chip.appendChild(el("span", { cls: "lg-chip-ico", text: "🧾" }));
 		else if (e.icon) chip.appendChild(el("span", { cls: "lg-chip-ico", text: e.icon }));

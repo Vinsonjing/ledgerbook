@@ -220,6 +220,9 @@ export class ListView extends ItemView {
 
 	private rowEl(e: Entry, idx: number, cur: string, dec: number, tripRowsById: Map<string, TripRow>): HTMLElement {
 		const cat = this.plugin.store.category(e.categoryId);
+		// 订阅 / 刷卡 / 会出掉这些标记属于进阶模块：模块关着就别再往每条记录上挂，
+		// 不然免费版里满屏都是买不了也用不上的标签（激活之后自动回来）
+		const svcOn = this.plugin.moduleOn("service");
 		const row = el("div", {
 			cls: "lg-lrow" + (e.kind === "income" ? " is-income" : ""),
 			attr: { "data-id": e.id, "data-idx": String(idx) }
@@ -313,7 +316,7 @@ export class ListView extends ItemView {
 				})
 			);
 		}
-		if (e.sub) {
+		if (e.sub && svcOn) {
 			// 订阅：把周期和折算写在同一行，不然一年一扣的 88VIP 看不出「其实每月都在花」
 			const perMonth = e.sub === "month" ? e.amount : e.amount / 12;
 			nameCell.appendChild(
@@ -326,7 +329,7 @@ export class ListView extends ItemView {
 				})
 			);
 		}
-		if (e.cardId) {
+		if (e.cardId && svcOn) {
 			const card = this.plugin.store.card(e.cardId);
 			if (card) {
 				// 刷卡消费：写清楚钱是从哪张卡里出的，否则看不出「这笔不占现金」
@@ -339,7 +342,7 @@ export class ListView extends ItemView {
 				);
 			}
 		}
-		if (e.temp) {
+		if (e.temp && svcOn) {
 			// 临时支出：金额那栏已经是净额了，这一行负责说清「净额是怎么来的」
 			const back = e.resale && e.resale > 0 ? e.resale : 0;
 			nameCell.appendChild(
