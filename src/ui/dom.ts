@@ -48,7 +48,7 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, opts: ElOpts =
 	if (opts.children) {
 		for (const c of opts.children) {
 			if (c === null || c === undefined || c === false) continue;
-			node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+			node.appendChild(typeof c === "string" ? activeDocument.createTextNode(c) : c);
 		}
 	}
 	return node;

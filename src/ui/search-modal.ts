@@ -132,9 +132,9 @@ export class SearchModal extends Modal {
 			host.textContent = text;
 			return;
 		}
-		host.appendChild(document.createTextNode(text.slice(0, idx)));
+		host.appendChild(activeDocument.createTextNode(text.slice(0, idx)));
 		host.appendChild(el("mark", { text: text.slice(idx, idx + needle.length) }));
-		host.appendChild(document.createTextNode(text.slice(idx + needle.length)));
+		host.appendChild(activeDocument.createTextNode(text.slice(idx + needle.length)));
 	}
 
 	private onKey(ev: KeyboardEvent): void {

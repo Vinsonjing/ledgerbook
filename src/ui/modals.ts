@@ -212,7 +212,7 @@ export class EntryModal extends Modal {
 		if (this.resaleInput) this.resaleRaw = this.resaleInput.value;
 		// 焦点也得收回来：重建 DOM 之后原来的输入框已经不在文档里，
 		// 不还回去的话手就被踢到别处（以前是固定落回金额，正在敲日期都能被抢走）
-		const active = document.activeElement;
+		const active = activeDocument.activeElement;
 		this.focusSlot = !active
 			? null
 			: active === this.noteInput
@@ -431,8 +431,8 @@ export class EntryModal extends Modal {
 		if (opts.focus) {
 			window.setTimeout(() => {
 				// 30ms 里用户可能已经自己点到某一格了（比如直接去改日期）—— 别抢
-				const now = document.activeElement;
-				if (now && now !== document.body && this.contentEl.contains(now)) return;
+				const now = activeDocument.activeElement;
+				if (now && now !== activeDocument.body && this.contentEl.contains(now)) return;
 				if (!this.noteInput.value.trim()) {
 					this.noteInput.focus();
 					return;

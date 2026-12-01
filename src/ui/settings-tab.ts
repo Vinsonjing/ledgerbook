@@ -450,7 +450,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		input.accept = ".csv,text/csv,.txt";
 		// 样式走 CSS 类，不写内联 —— 社区指南不允许硬编码样式
 		input.className = "lg-file-input";
-		document.body.appendChild(input);
+		activeDocument.body.appendChild(input);
 		const cleanup = () => window.setTimeout(() => input.remove(), 1000);
 		input.addEventListener("change", async () => {
 			const file = input.files?.[0];

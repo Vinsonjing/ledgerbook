@@ -975,15 +975,15 @@ export class MonthView extends ItemView {
 
 		const move = (me: PointerEvent) => this.onDragMove(me);
 		const end = (ue: PointerEvent) => {
-			document.removeEventListener("pointermove", move);
-			document.removeEventListener("pointerup", end);
-			document.removeEventListener("pointercancel", end);
+			activeDocument.removeEventListener("pointermove", move);
+			activeDocument.removeEventListener("pointerup", end);
+			activeDocument.removeEventListener("pointercancel", end);
 			void ue;
 			this.endDrag();
 		};
-		document.addEventListener("pointermove", move);
-		document.addEventListener("pointerup", end);
-		document.addEventListener("pointercancel", end);
+		activeDocument.addEventListener("pointermove", move);
+		activeDocument.addEventListener("pointerup", end);
+		activeDocument.addEventListener("pointercancel", end);
 	}
 
 	private onDragMove(ev: PointerEvent): void {
@@ -1000,10 +1000,10 @@ export class MonthView extends ItemView {
 			const ghost = d.el.cloneNode(true) as HTMLElement;
 			ghost.addClass("lg-chip-ghost");
 			ghost.style.width = `${rect.width}px`;
-			document.body.appendChild(ghost);
+			activeDocument.body.appendChild(ghost);
 			this.ghost = ghost;
 			d.el.addClass("is-dragging");
-			document.body.addClass("lg-dragging-chip");
+			activeDocument.body.addClass("lg-dragging-chip");
 		}
 
 		if (this.ghost) {
@@ -1017,7 +1017,7 @@ export class MonthView extends ItemView {
 	private markDrop(x: number, y: number): void {
 		const d = this.drag;
 		if (!d) return;
-		const hit = document.elementFromPoint(x, y) as HTMLElement | null;
+		const hit = activeDocument.elementFromPoint(x, y) as HTMLElement | null;
 		const cell = (hit?.closest(".lg-cell") as HTMLElement | null) || null;
 		const next = cell && cell.dataset.date !== d.date ? cell : null;
 		if (next === this.dropCell) return;
@@ -1050,7 +1050,7 @@ export class MonthView extends ItemView {
 		this.ghost?.remove();
 		this.ghost = null;
 		d.el.removeClass("is-dragging");
-		document.body.removeClass("lg-dragging-chip");
+		activeDocument.body.removeClass("lg-dragging-chip");
 
 		if (!target) return;
 		const date = target.dataset.date;

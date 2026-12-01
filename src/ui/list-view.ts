@@ -249,7 +249,7 @@ export class ListView extends ItemView {
 		}
 		// 兼职：分类上标了「计入总额」的收入，和「好运」分开标 —— 这是辛苦钱，不是天上掉的
 		if (e.kind === "income" && cat?.extra) nameLine.appendChild(el("span", { cls: "lg-lnote-tag is-extra", text: "兼职" }));
-		nameLine.appendChild(document.createTextNode((e.icon ? e.icon + " " : "") + (e.note || "—")));
+		nameLine.appendChild(activeDocument.createTextNode((e.icon ? e.icon + " " : "") + (e.note || "—")));
 		nameCell.appendChild(nameLine);
 		if (e.memo) nameCell.appendChild(el("span", { cls: "lg-lnote-memo", text: e.memo }));
 		// 自定义属性：一行小标签，值短的才铺出来 —— 用户加这两个字段就是为了在列表里一眼看到
@@ -358,16 +358,16 @@ export class ListView extends ItemView {
 			// 一条记录里的小项：这是「一笔」花在哪了，不是几笔。点一下摊开看全
 			const credit = e.items.some((it) => it.amount < 0);
 			const line = el("span", { cls: "lg-lnote-spread is-items" });
-			line.appendChild(document.createTextNode(`🧾 ${e.items.length} 项 · `));
+			line.appendChild(activeDocument.createTextNode(`🧾 ${e.items.length} 项 · `));
 			e.items.forEach((it, i) => {
-				if (i) line.appendChild(document.createTextNode("、"));
+				if (i) line.appendChild(activeDocument.createTextNode("、"));
 				// 每一项各自不断行：摊开时只在项与项之间换行，别把「打车 ¥23」拆两半
 				// 带负号的那几项是「钱回来了」：打牌赢的那场、退回来的钱，用收入色标出来
 				const one = el("span", { cls: "lg-lnote-item" + (it.amount < 0 ? " is-credit" : "") });
 				// 不是整条那天花的项：把日子写在自己前面，一眼看得出哪笔是哪天的
 				// （只是记一下这事发生的日子；日历和统计还是按整条的日期算，不拆）
 				if (it.date) one.appendChild(el("span", { cls: "lg-lnote-item-date", text: it.date.slice(5) }));
-				one.appendChild(document.createTextNode(`${it.note || "—"} ${fmtMoney(it.amount, cur, dec)}`));
+				one.appendChild(activeDocument.createTextNode(`${it.note || "—"} ${fmtMoney(it.amount, cur, dec)}`));
 				if (it.amount < 0) one.setAttribute("title", "这一项是进账，抵掉同一笔里花出去的钱");
 				line.appendChild(one);
 			});
@@ -958,7 +958,7 @@ export class ListView extends ItemView {
 
 		const onMove = (ev: PointerEvent) => {
 			if (!this.dragging) return;
-			const node = document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
+			const node = activeDocument.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null;
 			const row = node ? (node.closest(".lg-lrow") as HTMLElement | null) : null;
 			if (row && this.anchor != null) {
 				const idx = Number(row.dataset.idx);
@@ -990,15 +990,15 @@ export class ListView extends ItemView {
 
 		body.addEventListener("pointerdown", onDown);
 		body.addEventListener("dblclick", onDbl);
-		document.addEventListener("pointermove", onMove);
-		document.addEventListener("pointerup", onUp);
-		document.addEventListener("pointercancel", onUp);
+		activeDocument.addEventListener("pointermove", onMove);
+		activeDocument.addEventListener("pointerup", onUp);
+		activeDocument.addEventListener("pointercancel", onUp);
 		this.detachDrag = () => {
 			body.removeEventListener("pointerdown", onDown);
 			body.removeEventListener("dblclick", onDbl);
-			document.removeEventListener("pointermove", onMove);
-			document.removeEventListener("pointerup", onUp);
-			document.removeEventListener("pointercancel", onUp);
+			activeDocument.removeEventListener("pointermove", onMove);
+			activeDocument.removeEventListener("pointerup", onUp);
+			activeDocument.removeEventListener("pointercancel", onUp);
 		};
 	}
 

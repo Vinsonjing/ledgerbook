@@ -79,7 +79,7 @@ export function openIconPicker(anchor: HTMLElement, current: string, onPick: (ic
 	foot.appendChild(clearBtn);
 	panel.appendChild(foot);
 
-	document.body.appendChild(panel);
+	activeDocument.body.appendChild(panel);
 
 	/* 贴在按钮下面。上下都放不下的时候不再硬翻，而是把面板压矮一点，
 	   宁可里面滚动，也别把刚点的那个按钮盖住。
@@ -120,13 +120,13 @@ export function openIconPicker(anchor: HTMLElement, current: string, onPick: (ic
 	};
 	// 延后一拍再挂，否则打开它的那一下点击会立刻把自己关掉
 	window.setTimeout(() => {
-		document.addEventListener("pointerdown", onDown, true);
-		document.addEventListener("keydown", onKey, true);
+		activeDocument.addEventListener("pointerdown", onDown, true);
+		activeDocument.addEventListener("keydown", onKey, true);
 	}, 0);
 
 	cleanup = () => {
-		document.removeEventListener("pointerdown", onDown, true);
-		document.removeEventListener("keydown", onKey, true);
+		activeDocument.removeEventListener("pointerdown", onDown, true);
+		activeDocument.removeEventListener("keydown", onKey, true);
 		window.removeEventListener("scroll", place, true);
 		window.removeEventListener("resize", place);
 		panel.remove();

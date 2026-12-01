@@ -48,7 +48,7 @@ export function openMenu(x: number, y: number, items: MenuItem[]): void {
 		menu.appendChild(row);
 	});
 
-	document.body.appendChild(menu);
+	activeDocument.body.appendChild(menu);
 
 	// 贴着光标弹，但别越过窗口边
 	const rect = menu.getBoundingClientRect();
@@ -66,17 +66,17 @@ export function openMenu(x: number, y: number, items: MenuItem[]): void {
 	};
 	// 下一帧再挂，免得「右键那一下」自己把菜单关了
 	window.setTimeout(() => {
-		document.addEventListener("mousedown", onDown);
-		document.addEventListener("contextmenu", onDown);
-		document.addEventListener("keydown", onKey);
+		activeDocument.addEventListener("mousedown", onDown);
+		activeDocument.addEventListener("contextmenu", onDown);
+		activeDocument.addEventListener("keydown", onKey);
 	}, 0);
 
 	opened = {
 		node: menu,
 		off: () => {
-			document.removeEventListener("mousedown", onDown);
-			document.removeEventListener("contextmenu", onDown);
-			document.removeEventListener("keydown", onKey);
+			activeDocument.removeEventListener("mousedown", onDown);
+			activeDocument.removeEventListener("contextmenu", onDown);
+			activeDocument.removeEventListener("keydown", onKey);
 		}
 	};
 }

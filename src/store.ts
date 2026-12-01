@@ -934,8 +934,6 @@ export class LedgerStore {
 			try {
 				const file = this.app.vault.getAbstractFileByPath(this.path);
 				if (file instanceof TFile) return await this.app.vault.read(file);
-				const any = this.app.vault.getFiles?.().find((f) => f.path === this.path);
-				if (any) return await this.app.vault.read(any);
 			} catch (err) {
 				console.error("[ledgerbook] vault 读取失败", err);
 			}

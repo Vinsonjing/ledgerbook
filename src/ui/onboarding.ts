@@ -52,7 +52,7 @@ export function maybeShowOnboarding(c: HTMLElement, plugin: FinanceLedgerPlugin,
 	const list = steps();
 	let index = 0;
 
-	const mask = document.body.createDiv({ cls: "lg-guide-mask" });
+	const mask = activeDocument.body.createDiv({ cls: "lg-guide-mask" });
 	const card = mask.createDiv({ cls: "lg-guide" });
 
 	const emoji = card.createDiv({ cls: "lg-guide-emoji" });
