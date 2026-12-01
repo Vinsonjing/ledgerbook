@@ -621,6 +621,7 @@ export const EN: Record<string, string> = {
 	"天猫超市卡": "Tmall supermarket card",
 	"猫粮": "Cat food",
 	"上海出差": "Shanghai business trip",
+	"北京出差（已报）": "Beijing trip (reimbursed)",
 	"换眼镜": "New glasses",
 	"清空示例": "Clear samples",
 	"这七天里记的东西一条都没动，还在这份账本里。填上授权码就能接着用，校验在本地做，插件不联网。":

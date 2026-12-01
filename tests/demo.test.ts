@@ -72,8 +72,12 @@ describe("示例数据", () => {
 		expect(b.trips.some((t) => t.incomeEntryIds.includes("demo-20"))).toBe(true);
 		// 储蓄快照两条（不然储蓄页算不出「较上次」）
 		expect(b.savings).toHaveLength(2);
-		// 预算三个月一条线
+		// 预算三个月一条线，其中上个月勾了「不算」（出差月不进年度结算）
 		expect(Object.keys(b.budgets)).toHaveLength(3);
+		const skipKeys = Object.keys(b.budgetSkip);
+		expect(skipKeys).toHaveLength(1);
+		expect(b.budgetSkip[skipKeys[0]]).toBe(true);
+		expect(b.budgets[skipKeys[0]]).toBeGreaterThan(0);
 	});
 
 	it("出差两张单子：一张待报、一张已报，净收入正好是补贴", () => {
@@ -122,6 +126,8 @@ describe("塞 / 清示例", () => {
 		expect(n).toBe(20);
 		expect(hasDemo(store)).toBe(true);
 		expect(Object.keys(store.data.budgets)).toHaveLength(3);
+		// 「不算」那一勾也跟着进来，不然预算弹窗看不出来这功能
+		expect(Object.keys(store.data.budgetSkip ?? {})).toHaveLength(1);
 	});
 
 	it("清示例只删 demo- 开头的，用户自己的记录和预算留住", () => {
@@ -142,5 +148,7 @@ describe("塞 / 清示例", () => {
 		// 这个月还有真实记录，预算留着；另外两个月是示例塞的，清掉
 		expect(store.data.budgets[month]).toBe(1234);
 		expect(Object.keys(store.data.budgets)).toHaveLength(1);
+		// 「不算」的勾也一起清掉，别留一个孤立的 skip 在那儿
+		expect(Object.keys(store.data.budgetSkip ?? {})).toHaveLength(0);
 	});
 });

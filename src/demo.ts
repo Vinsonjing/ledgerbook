@@ -40,6 +40,8 @@ export interface DemoBundle {
 	/** 三个月的预算：演示「预算」这个付费模块，也顺手给月视图一条参考线 */
 	budgets: Record<string, number>;
 	budgetNotes: Record<string, string>;
+	/** 勾了「不算」的月份：预算留着但不参与年度结算（出差月、年终奖月这种） */
+	budgetSkip: Record<string, boolean>;
 }
 
 export function hasDemo(store: LedgerStore): boolean {
@@ -95,6 +97,7 @@ export function clearDemo(store: LedgerStore): number {
 		if (realMonths.has(key)) continue;
 		delete data.budgets[key];
 		delete data.budgetNotes[key];
+		delete data.budgetSkip?.[key];
 	}
 
 	store.markChanged();
@@ -537,11 +540,16 @@ export function demoBundle(): DemoBundle {
 		[month]: 6000
 	};
 	const budgetNotes: Record<string, string> = {
-		[shiftMonth(month, -1)]: "上个月续了年费，超了一点",
+		[shiftMonth(month, -2)]: "上个月续了年费，超了一点",
+		[shiftMonth(month, -1)]: "示例：出差月 —— 垫付回头公司报，勾了「不算」，不进年度结算",
 		[month]: "示例：预算按月的，花超了那一格会变红"
 	};
+	// 上个月是出差月：预算留着，但勾「不算」—— 这类月份不该把年度结余搅乱
+	const budgetSkip: Record<string, boolean> = {
+		[shiftMonth(month, -1)]: true
+	};
 
-	return { entries, cards, goods, goodsCategories, services, trips, projects, savings, budgets, budgetNotes };
+	return { entries, cards, goods, goodsCategories, services, trips, projects, savings, budgets, budgetNotes, budgetSkip };
 }
 
 /**
@@ -565,6 +573,7 @@ export function seedDemo(store: LedgerStore): number {
 	data.savings.push(...b.savings);
 	data.budgets = { ...data.budgets, ...b.budgets };
 	data.budgetNotes = { ...data.budgetNotes, ...b.budgetNotes };
+	data.budgetSkip = { ...data.budgetSkip, ...b.budgetSkip };
 	store.markChanged();
 
 	return b.entries.length;
