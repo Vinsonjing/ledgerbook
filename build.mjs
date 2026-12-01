@@ -1,6 +1,7 @@
 import esbuild from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
+import JavaScriptObfuscator from "javascript-obfuscator";
 
 const prod = process.argv[2] === "production";
 
@@ -40,6 +41,47 @@ const ctx = await esbuild.context({
 
 await ctx.rebuild();
 await ctx.dispose();
+
+/**
+ * 发布版加一层混淆：只为了让「改一行解锁」变成「得先逆向」。
+ *
+ * 离线授权挡不住真正的逆向 —— 这里做的不是上锁，是把价格 6.6 的东西
+ * 变成「破解要花的时间比付钱还多」。
+ *
+ * 个人版不混淆：自己还要看日志、对行号。
+ * 混淆坏了很难查，所以保留 src 可读 + 只有 prod 走这条。
+ */
+async function harden(file) {
+	const before = fs.readFileSync(file, "utf8");
+	const t0 = Date.now();
+	const out = JavaScriptObfuscator.obfuscate(before, {
+		target: "browser",
+		compact: true,
+		identifierNamesGenerator: "hexadecimal",
+		// 字符串全打散、base64 编码：搜 "LB1"、搜界面文案都搜不到
+		stringArray: true,
+		stringArrayThreshold: 0.6,
+		stringArrayEncoding: ["base64"],
+		stringArrayRotate: true,
+		stringArrayShuffle: true,
+		splitStrings: false,
+		// 控制流平坦化：这一项最费时间也最挡人，阈值压到 0.25 换构建速度和体积
+		controlFlowFlattening: true,
+		controlFlowFlatteningThreshold: 0.25,
+		deadCodeInjection: false,
+		numbersToExpressions: true,
+		simplify: true,
+		// 自我防御会让代码无法格式化，出问题没法查，先不开
+		selfDefending: false,
+		disableConsoleOutput: false
+	}).getObfuscatedCode();
+	fs.writeFileSync(file, out, "utf8");
+	console.log(
+		`混淆 ${(before.length / 1024).toFixed(0)}KB → ${(out.length / 1024).toFixed(0)}KB，${Date.now() - t0}ms`
+	);
+}
+
+if (prod && !personal) await harden(path.join(OUT, "main.js"));
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.copyFileSync("styles.css", path.join(OUT, "styles.css"));
