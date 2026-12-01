@@ -264,8 +264,8 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
  * 返回输入框，调用方（模块卡上的按钮）拿它做定位与聚焦。
  */
 export function renderLicenseBlock(container: HTMLElement, tab: LedgerSettingTab): HTMLInputElement | null {
+	new Setting(container).setName(t("授权")).setHeading();
 	const setting = new Setting(container).setName(t("授权码"));
-	setting.setDesc(t("一人一码，离线校验 —— 插件不会把码发到任何地方。"));
 	const plugin = tab.plugin;
 	const saved = (plugin.settings.licenseKey || "").trim();
 	const state = licenseState(saved);

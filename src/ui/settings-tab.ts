@@ -191,8 +191,8 @@ export class LedgerSettingTab extends PluginSettingTab {
 		const head = name.nameEl;
 		if (m.locked) head.appendChild(el("span", { cls: "lg-mod-badge is-core", text: t("核心") }));
 		else if (m.paid) {
-			// 卡上只写「进阶」，价格统一写在上面那条 —— 五张卡各写一遍「¥6.6」，
-			// 看着像要买五次
+			// 卡上只写「进阶」：价格和买法统一在页顶的授权区说，
+			// 五张卡各写一遍「¥6.6」，看着像要买五次
 			head.appendChild(
 				el("span", {
 					cls: "lg-mod-badge is-paid" + (entitled ? " is-on" : ""),
