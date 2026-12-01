@@ -340,7 +340,7 @@ function licenseDesc(state: LicenseState, access: AccessState, raw: string): str
 	if (raw && !state.info) {
 		return t("这个码验不过：可能抄漏了字符，或者不是这个插件的码。");
 	}
-	return t("试用已结束，进阶模块已收起。填上授权码即解锁；单个 ¥2、五个全开 ¥10，记账、月视图、明细、年度、统计、储蓄一直免费。");
+	return t("试用已结束，进阶模块已收起。填上授权码即解锁；五个全开 ¥6.6 一次买断，记账、月视图、明细、年度、统计、储蓄一直免费。");
 }
 
 /** 把解锁的模块 id 翻成中文名：budget、recur → 预算与年度结转、订阅与储值卡 */

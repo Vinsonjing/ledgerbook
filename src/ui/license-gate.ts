@@ -3,7 +3,8 @@
  *
  * 现在的分法：记账核心（月视图、明细、记一笔、分类、导入）永远免费；
  * 预算、订阅储值卡、大件摊销、物品比价、出差报销这五个是进阶模块，
- * 每个 ¥2、五个合起来封顶 ¥10，一枚码可以只解锁其中几个。
+ * ¥6.6 全包一次买断。先按模块拆着卖过一版（单个 ¥2、封顶 ¥10），
+ * 2.16 起收回 —— 单模块定价让用户在「值不值 ¥2」上做的决策，比钱本身贵。
  *
  * 这个函数是兜底：付费视图的页签如果在授权变化前就开着，重开 Obsidian 时
  * 它还会被恢复出来，这里负责画成一张说明卡，而不是白屏。
@@ -11,7 +12,7 @@
  * 返回 true = 放行，false = 已经画好提示、调用方直接 return。
  */
 import { t } from "../i18n";
-import { accessState, moduleUnlocked, PRICE_ALL, PRICE_PER_MODULE } from "../license";
+import { accessState, moduleUnlocked, PRICE_ALL } from "../license";
 import { isPaidModule, MODULE_BY_ID } from "../modules";
 import type FinanceLedgerPlugin from "../main";
 
@@ -31,13 +32,12 @@ export function licenseGate(c: HTMLElement, plugin: FinanceLedgerPlugin, moduleI
 	box.createDiv({
 		cls: "lg-locked-desc",
 		text: t(
-			"记账、明细、年度、统计、储蓄一直是免费的，你的记录一条都没动。预算、订阅储值卡、大件摊销、物品比价、出差报销这五个是进阶模块，可以只买你要的那一个。"
+			"记账、明细、年度、统计、储蓄一直是免费的，你的记录一条都没动。预算、订阅储值卡、大件摊销、物品比价、出差报销这五个是进阶模块，一次全开。"
 		)
 	});
 	box.createDiv({
 		cls: "lg-locked-buy",
-		text: t("单个 ¥{per}，五个全开 ¥{all}（一次买断，永久可用）。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。", {
-			per: String(PRICE_PER_MODULE),
+		text: t("五个全开 ¥{all}，一次买断、不订阅、永久可用。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。", {
 			all: String(PRICE_ALL)
 		})
 	});

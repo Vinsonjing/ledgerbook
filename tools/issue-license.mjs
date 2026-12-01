@@ -1,16 +1,14 @@
 /**
  * 发码（命令行版）：给一个买家签一个授权码，一人一码。
  *
- *   # 全套（五个进阶模块，¥10）
+ *   # 全包（五个进阶模块，¥6.6）—— 现在只有这一种卖法
  *   node tools/issue-license.mjs --email zjv8324@163.com --order 20261130001
  *
- *   # 只买一个（¥2）
- *   node tools/issue-license.mjs --email a@b.com --order 微信1129 --only goods
+ *   # 老买家（早期按模块买过的）补全：不写 --only 就是全包，收 ¥0
+ *   node tools/issue-license.mjs --email a@b.com --order 微信1205
  *
- *   # 补买：只要写这次新买的，脚本会自动把他之前买过的并进来（订单台账在
- *   #   ~/.ledgerbook/orders.jsonl，按邮箱查）
- *   node tools/issue-license.mjs --email a@b.com --order 微信1205 --only budget
- *   → 新码 = 之前买的 + budget，让他覆盖旧码即可
+ *   # 内测/客服专用：只开某几个模块（--only 不对外，正常别用）
+ *   node tools/issue-license.mjs --email a@b.com --order 微信1129 --only goods
  *
  * 模块 id：budget 预算 / recur 订阅与储值卡 / service 大件摊销 /
  *          goods 物品比价 / trip 出差报销
@@ -20,7 +18,7 @@
  *
  * 不想记命令就用可视化发码台：双击 tools/发码台.cmd
  */
-import { LABEL, PAID, appendOrder, hasKey, keyFile, merge, ownedBy, priceOf, signCode } from "./license-core.mjs";
+import { LABEL, PAID, PRICE_ALL, appendOrder, hasKey, keyFile, merge, ownedBy, signCode } from "./license-core.mjs";
 
 const args = process.argv.slice(2);
 const get = (name) => {
@@ -66,23 +64,24 @@ try {
 	const modules = full ? PAID : merge(owned, buying);
 	result = signCode({ email, order, date, major, modules }, keyFile());
 
-	// 这一单该收多少：只算「这次新买、以前没有」的那几个，¥2 一个
+	// 这一单该收多少：全包一口价 ¥6.6；早期按模块买过的人补全不再收钱
+	// （改价不该让老买家为同一批功能再付一次）
 	fresh = full ? PAID.filter((m) => !owned.includes(m)) : buying.filter((m) => !owned.includes(m));
-	charge = priceOf(fresh);
+	charge = owned.length ? 0 : fresh.length ? PRICE_ALL : 0;
 
 	console.log("");
 	console.log("买家：", result.payload.e);
 	console.log("订单：", result.payload.o || "(未填)");
 	console.log("签发：", result.payload.d, "· 大版本", result.payload.m);
 	if (full) {
-		console.log("内容：", `全套五个模块（¥${priceOf(PAID)}）`);
+		console.log("内容：", `全包五个模块（¥${PRICE_ALL}）`);
 	} else {
 		console.log("本次新买：", buying.map((m) => LABEL[m] || m).join("、") || "(没写)");
 		if (owned.length) console.log("之前买过：", owned.map((m) => LABEL[m]).join("、"), "（已自动并入新码）");
 		console.log("码里包含：", modules.map((m) => LABEL[m]).join("、"), `（共 ${modules.length} 个）`);
 	}
 	if (owned.length) {
-		console.log("这一单收：", fresh.length ? `¥${charge}（新增 ${fresh.length} 个）` : "¥0 —— 他已经全买过了，别再收钱");
+		console.log("这一单收：", "¥0 —— 老买家补全，不再收钱");
 	} else {
 		console.log("这一单收：", `¥${charge}`);
 	}

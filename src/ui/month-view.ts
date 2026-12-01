@@ -204,7 +204,7 @@ export class MonthView extends ItemView {
 		box.appendChild(
 			el("div", {
 				cls: "lg-paused-tip",
-				text: "它们还在账本文件里，记账、明细、年度、统计、储蓄照常免费。填上授权码就原样回来，单个 ¥2、五个全开 ¥10。"
+				text: "它们还在账本文件里，记账、明细、年度、统计、储蓄照常免费。填上授权码就原样回来，五个全开 ¥6.6。"
 			})
 		);
 		return box;

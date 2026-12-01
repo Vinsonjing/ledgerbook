@@ -56,15 +56,26 @@ export interface LicensePayload {
  */
 export const PAID_MODULE_IDS = ["budget", "recur", "service", "goods", "trip"] as const;
 
-/** 单个模块的价格（元） */
+/** 全包价（元）：一次买断，五个进阶模块全开，不再按模块拆着卖 */
+export const PRICE_ALL = 6.6;
+
+/**
+ * 单个模块的价格（元）。
+ *
+ * 2.16 起不再按模块卖 —— 一拆开，用户要在「¥2 解锁订阅值不值」上做一次
+ * 比钱更贵的决策。这个常量留着只为两件事：给老买家算「他当时花了多少」、
+ * 以及按模块发码的内测口（tools/issue-license.mjs --only）。
+ */
 export const PRICE_PER_MODULE = 2;
 
-/** 全套封顶价（元）：买满就是全开，再多也不收 */
-export const PRICE_ALL = 10;
-
-/** 买 n 个模块该多少钱：¥2 一个，封顶 ¥10 */
+/**
+ * 买 n 个模块该多少钱：全包一口价 ¥6.6。
+ *
+ * 看着像「不管选几个都收全价」，就是这样 —— 选一个也是全开，
+ * 与其让用户算「买两个 ¥4 还是直接全包」，不如让他只做一个决定：买不买。
+ */
 export function priceFor(count: number): number {
-	return Math.min(PRICE_ALL, count * PRICE_PER_MODULE);
+	return count > 0 ? PRICE_ALL : 0;
 }
 
 export interface LicenseState {

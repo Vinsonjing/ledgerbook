@@ -13,12 +13,12 @@ import {
 import { MODULES } from "../src/modules";
 
 /**
- * 分开卖：单个 ¥2，五个合起来封顶 ¥10。
+ * 定价：¥6.6 全包，不再按模块拆着卖（曾经 ¥2/个、封顶 ¥10）。
  *
  * 这里锁三件事：
- * 1. 一枚码只点亮它写着的模块，别的一概不给；
+ * 1. 一枚码只点亮它写着的模块，别的一概不给（老码还认，模块清单口径不变）；
  * 2. 没有 u 字段的老码 = 全套（改玩法不能把早买的人的功能收回）；
- * 3. 价格口径：2、4、6、8、10，第五个不加价（否则五个加起来 10 正好，但买四个再补一个就得拦住）。
+ * 3. 价格口径：选一个也是全部，一口价 ¥6.6，不搞「买两个 ¥4 还是全包」那种算术题。
  */
 
 function makeKeypair() {
@@ -43,13 +43,15 @@ function issue(payload: Record<string, unknown>, withSignature = true): string {
 
 const BASE = { v: 1, e: "buyer@example.com", o: "ORDER-1", d: "2026-12-01", m: 2 };
 
-describe("按模块收费", () => {
-	it("价格：¥2 一个，封顶 ¥10", () => {
-		expect(PRICE_PER_MODULE).toBe(2);
-		expect(PRICE_ALL).toBe(10);
-		expect([0, 1, 2, 3, 4, 5].map(priceFor)).toEqual([0, 2, 4, 6, 8, 10]);
-		// 买超过五个（理论上不会发生）也不会更贵
+describe("全包定价", () => {
+	it("价格：¥6.6 一口价，勾几个都一样", () => {
+		expect(PRICE_ALL).toBe(6.6);
+		// 0 个 = 什么都没买；1 到 5 个都是全包价 —— 不再「买一个 ¥2」
+		expect([0, 1, 2, 3, 4, 5].map(priceFor)).toEqual([0, 6.6, 6.6, 6.6, 6.6, 6.6]);
+		// 超过五个（理论上不会发生）也不会更贵
 		expect(priceFor(9)).toBe(PRICE_ALL);
+		// 老价目留档：算「早期按模块买过的人花了多少」
+		expect(PRICE_PER_MODULE).toBe(2);
 	});
 
 	it("付费模块清单和模块登记表对齐 —— 两边少一个就是钱对不上", () => {

@@ -20,13 +20,22 @@ export const LABEL = {
 	trip: "出差报销单"
 };
 
-export const PRICE_EACH = 2;
-export const PRICE_ALL = 10;
+/**
+ * 全包价：¥6.6 一次买断，五个模块全开。
+ *
+ * 2.16 起不再按模块卖（曾经 ¥2/个、封顶 ¥10）。拆开卖的问题不是便宜，
+ * 是让用户在「值不值 2 块」上做一次比钱更贵的决策 —— 全包只留一个问题：买不买。
+ */
+export const PRICE_ALL = 6.6;
 
-/** n 个模块该收多少：¥2 一个，封顶 ¥10 */
+/** 老价目：只为算清「早期按模块买过的人一共花了多少」，不再对外报价 */
+export const PRICE_EACH = 2;
+
+/** n 个模块该收多少：选一个也是全开，一口价 ¥6.6 */
 export function priceFor(count) {
-	return Math.min(PRICE_ALL, count * PRICE_EACH);
+	return count > 0 ? PRICE_ALL : 0;
 }
+
 
 /** 一组模块 id 的价格（去重后算） */
 export function priceOf(ids) {

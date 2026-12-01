@@ -14,7 +14,7 @@
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { exec } from "node:child_process";
-import { LABEL, PAID, PRICE_EACH, appendOrder, hasKey, keyFile, merge, ownedBy, priceOf, readOrders, signCode } from "./license-core.mjs";
+import { LABEL, PAID, PRICE_ALL, appendOrder, hasKey, keyFile, merge, ownedBy, readOrders, signCode } from "./license-core.mjs";
 
 const TOKEN = randomBytes(12).toString("hex");
 const HOST = "127.0.0.1";
@@ -56,7 +56,7 @@ const server = createServer(async (req, res) => {
 	// 静态页不需要 token（不然浏览器直接打开会 403），但页面和接口用同一个进程内的 token 校验请求
 	if (req.method === "GET" && url.pathname === "/") {
 		res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-		res.end(PAGE.replace("__TOKEN__", TOKEN).replace("__PRICE__", String(PRICE_EACH)));
+		res.end(PAGE.replace("__TOKEN__", TOKEN).replace("__PRICE__", String(PRICE_ALL)));
 		return;
 	}
 
@@ -87,7 +87,8 @@ const server = createServer(async (req, res) => {
 			const full = !modules.length;
 			const merged = full ? PAID : merge(owned, modules);
 			const fresh = full ? PAID.filter((m) => !owned.includes(m)) : merged.filter((m) => !owned.includes(m));
-			const charge = priceOf(fresh);
+			// 全包一口价：新买家 ¥6.6；老买家（早期按模块买过）补全不再收钱
+			const charge = owned.length ? 0 : fresh.length ? PRICE_ALL : 0;
 
 			let signed;
 			try {
@@ -238,14 +239,14 @@ const PAGE = String.raw`<!doctype html>
 		</div>
 
 		<div class="mods" id="mods"></div>
-		<div class="hint" id="ownHint">一个都不勾 = 全套五个模块（¥10）</div>
+		<div class="hint" id="ownHint">一个都不勾 = 全包五个模块（¥6.6）</div>
 
 		<div class="total"><span>这一单收</span><b id="price">¥0</b><span class="hint" id="priceWhy"></span></div>
 
 		<div class="actions">
 			<button class="primary" id="go">生成授权码</button>
-			<button id="all">选全套</button>
-			<button id="clear">清空勾选</button>
+			<button id="all">全选</button>
+			<button id="clear">全不勾</button>
 			<span class="msg" id="msg"></span>
 		</div>
 
@@ -268,8 +269,8 @@ const PAGE = String.raw`<!doctype html>
 
 <script>
 const TOKEN = "__TOKEN__";
-const EACH = Number("__PRICE__");
-const ALLCAP = 10;
+// 全包价（服务端注入，改价只改 license-core.mjs 一处）
+const PRICE = Number("__PRICE__");
 const LABELS = {};
 
 async function api(path, opt) {
@@ -292,7 +293,7 @@ function paint() {
 		el.innerHTML =
 			'<input type="checkbox" data-id="' + id + '"' + (has ? " checked disabled" : "") + ' />' +
 			'<span class="nm">' + (LABELS[id] || id) + "</span>" +
-			'<span class="pr">' + (has ? "已买" : "¥" + EACH) + "</span>";
+			'<span class="pr">' + (has ? "已买" : "") + "</span>";
 		box.appendChild(el);
 	});
 	box.querySelectorAll("input").forEach((i) => i.addEventListener("change", price));
@@ -308,17 +309,18 @@ function price() {
 	const sel = picked();
 	const wants = sel.length ? sel : allIds;
 	const fresh = wants.filter((id) => !bought.has(id));
-	const charge = Math.min(ALLCAP, fresh.length * EACH);
+	// 全包一口价：新买家 ¥6.6；老买家（早期按模块买过）补全不再收钱
+	const charge = bought.size ? 0 : fresh.length ? PRICE : 0;
 	document.getElementById("price").textContent = "¥" + charge;
-	document.getElementById("priceWhy").textContent = sel.length
-		? "（勾了 " + sel.length + " 个，其中 " + fresh.length + " 个是新的）"
-		: fresh.length === allIds.length
-			? "（全套 " + allIds.length + " 个）"
-			: "（没勾 = 全套；他已经买过 " + (allIds.length - fresh.length) + " 个，只算新的 " + fresh.length + " 个）";
+	document.getElementById("priceWhy").textContent = bought.size
+		? "（老买家补全，不再收钱）"
+		: sel.length
+			? "（全包价，勾几个都一样）"
+			: "（没勾 = 全包 " + allIds.length + " 个）";
 	const own = [...bought].length;
 	document.getElementById("ownHint").textContent = own
-		? "这个买家已买过：" + [...bought].map((id) => LABELS[id] || id).join("、") + " —— 新码会自动带上，只勾这次新买的就行"
-		: "一个都不勾 = 全套五个模块（¥10）。买过的模块会自动并进新码，不重复收费。";
+		? "这个买家已买过：" + [...bought].map((id) => LABELS[id] || id).join("、") + " —— 新码会自动带上，补全不收钱"
+		: "一个都不勾 = 全包五个模块（¥" + PRICE + "）。早期按模块买过的人补全免费。";
 }
 
 async function loadEmail() {

@@ -4,7 +4,7 @@ import type FinanceLedgerPlugin from "../main";
 import type { EntryInput } from "../store";
 import type { ActivityKind, Kind } from "../types";
 import { MODULES, moduleOn } from "../modules";
-import { PRICE_PER_MODULE, moduleUnlocked } from "../license";
+import { PRICE_ALL, moduleUnlocked } from "../license";
 import type { ModuleDef, ModuleGroup } from "../modules";
 import { previewImport } from "../csv";
 import { ACTIVITY_KIND_LABEL } from "../defaults";
@@ -147,6 +147,27 @@ export class LedgerSettingTab extends PluginSettingTab {
 			text: t("只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。带「进阶」标的模块要授权码才能打开。")
 		});
 
+		// 五张卡共用一个价：不再逐张写「¥2」，否则用户要在「买哪个」上做一次
+		// 比钱更贵的决策。这里写一次全包价，卡上只留「进阶」两个字
+		const acc = this.plugin.access();
+		const lockedCount = MODULES.filter((m) => m.paid === true && !moduleUnlocked(acc, m.id)).length;
+		if (lockedCount > 0) {
+			const bar = el("div", { cls: "lg-price-bar" });
+			bar.appendChild(
+				el("div", {
+					cls: "lg-price-text",
+					text: t("五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅。", { p: String(PRICE_ALL) })
+				})
+			);
+			const go = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: t("¥{p} 全包解锁", { p: String(PRICE_ALL) }) });
+			go.addEventListener("click", () => {
+				this.activeTab = "general";
+				this.display();
+			});
+			bar.appendChild(go);
+			body.appendChild(bar);
+		}
+
 		const groups: { key: ModuleGroup; title: string; note: string }[] = [
 			{ key: "daily", title: "记账", note: "每天要用的，建议都开着。" },
 			{ key: "review", title: "看账", note: "翻旧账、找规律时用。" },
@@ -180,12 +201,12 @@ export class LedgerSettingTab extends PluginSettingTab {
 		const head = name.nameEl;
 		if (m.locked) head.appendChild(el("span", { cls: "lg-mod-badge is-core", text: t("核心") }));
 		else if (m.paid) {
-			// 徽标写清单价：没解锁就写价格（¥2），解锁了就写「已解锁」——
-			// 用户在这一页就能算清「再买一个多少钱」
+			// 卡上只写「进阶」，价格统一写在上面那条 —— 五张卡各写一遍「¥6.6」，
+			// 看着像要买五次
 			head.appendChild(
 				el("span", {
 					cls: "lg-mod-badge is-paid" + (entitled ? " is-on" : ""),
-					text: entitled ? t("进阶 · 已解锁") : t("进阶 · ¥{p}", { p: String(PRICE_PER_MODULE) })
+					text: entitled ? t("进阶 · 已解锁") : t("进阶")
 				})
 			);
 		}
@@ -211,7 +232,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		if (lockedPaid) {
 			setting.addButton((btn) =>
 				btn
-					.setButtonText(t("¥{p} 解锁", { p: String(PRICE_PER_MODULE) }))
+					.setButtonText(t("¥{p} 全包解锁", { p: String(PRICE_ALL) }))
 					.setCta()
 					.onClick(() => {
 						this.activeTab = "general";
