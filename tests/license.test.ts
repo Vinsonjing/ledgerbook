@@ -150,6 +150,10 @@ describe("licenseOwner —— 池码不假装有买家邮箱", () => {
 		const poolCode = { v: 1, e: "buyer007@ledgerbook.app", o: "2026-12-007", d: "2026-12-01", m: 2, p: "2026-12#007" };
 		expect(licenseOwner(poolCode)).toBe("授权码 2026-12#007");
 	});
+	it("填的是订单号就显示「订单 …」", () => {
+		// 小红书后台看得到订单号，不必再私信问买家要邮箱
+		expect(licenseOwner({ v: 1, e: "P12345678901", o: "XHS-1201", d: "2026-12-01", m: 2 })).toBe("订单 P12345678901");
+	});
 	it("池码照样能验签，p 字段不破坏格式", () => {
 		const { privateKey, pubHex } = makeKeypair();
 		const payload = { v: 1, e: "buyer007@ledgerbook.app", o: "2026-12-007", d: "2026-12-01", m: 2, p: "2026-12#007" };

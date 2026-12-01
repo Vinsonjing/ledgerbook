@@ -106,7 +106,7 @@ const server = createServer(async (req, res) => {
 			const full = !modules.length;
 			const merged = full ? PAID : merge(owned, modules);
 			const fresh = full ? PAID.filter((m) => !owned.includes(m)) : merged.filter((m) => !owned.includes(m));
-			// 全包一口价 ¥6.6；同一邮箱重发同一套不收钱
+			// 全包一口价 ¥6.6；同一买家重发同一套不收钱
 			const charge = fresh.length ? PRICE_ALL : 0;
 
 			let signed;
@@ -242,13 +242,13 @@ const PAGE = String.raw`<!doctype html>
 <body>
 <div class="wrap">
 	<h1>Ledgerbook 发码台</h1>
-	<div class="sub">填邮箱 + 订单号，勾上这次买的功能，点「生成授权码」。只在这台机器上跑，私钥不出本机。</div>
+	<div class="sub">填买家标识（邮箱或小红书订单号）+ 订单号，勾上这次买的功能，点「生成授权码」。只在这台机器上跑，私钥不出本机。</div>
 
 	<div class="card">
 		<div class="row">
 			<div class="field">
-				<label>买家邮箱（必填，码里会带着它，设置页打码显示）</label>
-				<input id="email" type="text" list="past" placeholder="buyer@example.com" autocomplete="off" />
+				<label>买家标识（必填：邮箱，或小红书订单号。码里带着它，设置页显示「订单 …」）</label>
+				<input id="email" type="text" list="past" placeholder="buyer@example.com 或 P12345678901" autocomplete="off" />
 				<datalist id="past"></datalist>
 			</div>
 			<div class="field">
@@ -279,7 +279,7 @@ const PAGE = String.raw`<!doctype html>
 	<div class="card">
 		<label style="margin-bottom:10px">最近发出去的码</label>
 		<table>
-			<thead><tr><th>时间</th><th>邮箱</th><th>订单</th><th>包含</th><th>收了</th><th>码尾</th></tr></thead>
+			<thead><tr><th>时间</th><th>标识</th><th>订单</th><th>包含</th><th>收了</th><th>码尾</th></tr></thead>
 			<tbody id="log"></tbody>
 		</table>
 		<div class="empty" id="logEmpty">还没有记录。</div>
@@ -328,7 +328,7 @@ function price() {
 	const sel = picked();
 	const wants = sel.length ? sel : allIds;
 	const fresh = wants.filter((id) => !bought.has(id));
-	// 全包一口价 ¥6.6；同一邮箱重发同一套不收钱
+	// 全包一口价 ¥6.6；同一买家重发同一套不收钱
 	const charge = fresh.length ? PRICE : 0;
 	document.getElementById("price").textContent = "¥" + charge;
 	document.getElementById("priceWhy").textContent = bought.size
@@ -338,7 +338,7 @@ function price() {
 			: "（没勾 = 全包 " + allIds.length + " 个）";
 	const own = [...bought].length;
 	document.getElementById("ownHint").textContent = own
-		? "这个邮箱已经拿过：" + [...bought].map((id) => LABELS[id] || id).join("、") + " —— 新码会自动带上"
+		? "这个买家已经拿过：" + [...bought].map((id) => LABELS[id] || id).join("、") + " —— 新码会自动带上"
 		: "一个都不勾 = 全包五个模块（¥" + PRICE + "）。";
 }
 
@@ -394,7 +394,7 @@ document.getElementById("clear").addEventListener("click", () => {
 document.getElementById("go").addEventListener("click", async () => {
 	const msg = document.getElementById("msg");
 	const email = document.getElementById("email").value.trim();
-	if (!email.includes("@")) { msg.className = "msg err"; msg.textContent = "邮箱填一下"; return; }
+	if (!email) { msg.className = "msg err"; msg.textContent = "买家标识（邮箱或订单号）填一下"; return; }
 	const btn = document.getElementById("go");
 	btn.disabled = true;
 	msg.className = "msg";
@@ -444,3 +444,4 @@ boot();
 </script>
 </body>
 </html>`;
+

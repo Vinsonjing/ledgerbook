@@ -32,9 +32,9 @@ const major = Number(get("major") || 2);
 const date = get("date") || new Date().toISOString().slice(0, 10);
 const onlyRaw = get("only");
 
-if (!email || !email.includes("@")) {
+if (!email) {
 	console.error(
-		"用法：node tools/issue-license.mjs --email <买家邮箱> [--order <订单号>] [--only budget,goods] [--major 2] [--date 2026-11-30]"
+		"用法：node tools/issue-license.mjs --email <买家邮箱或小红书订单号> [--order <订单号>] [--only budget,goods] [--major 2] [--date 2026-11-30]"
 	);
 	console.error(`模块 id：${PAID.join(" / ")}`);
 	process.exit(1);
@@ -64,7 +64,7 @@ try {
 	const modules = full ? PAID : merge(owned, buying);
 	result = signCode({ email, order, date, major, modules }, keyFile());
 
-	// 这一单该收多少：全包一口价 ¥6.6；同一邮箱重发不收钱
+	// 这一单该收多少：全包一口价 ¥6.6；同一买家标识重发不收钱
 	fresh = full ? PAID.filter((m) => !owned.includes(m)) : buying.filter((m) => !owned.includes(m));
 	charge = fresh.length ? PRICE_ALL : 0;
 
@@ -101,3 +101,4 @@ appendOrder({
 	price: charge,
 	codeTail: result.code.slice(-8)
 });
+

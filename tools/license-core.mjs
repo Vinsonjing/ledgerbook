@@ -67,17 +67,24 @@ export function hasKey(file = keyFile()) {
 	return existsSync(file);
 }
 
-/** 签一枚码。modules 为空 = 全套（不写 u 字段，和最早那批码同形状）；pool 只在码池里用 */
+/**
+ * 签一枚码。modules 为空 = 全套（不写 u 字段，和最早那批码同形状）；pool 只在码池里用。
+ *
+ * email 这个位置现在放宽成「买家标识」：可以填邮箱，也可以直接填小红书的订单号 ——
+ * 卖家在后台看得到订单号，不用再私信问买家要邮箱。标识就是一码一单的凭据，
+ * 拉黑、重发、查台账都靠它，所以不能为空、不能带空格。
+ */
 export function signCode({ email, order, date, major = 2, modules, pool }, file = keyFile()) {
-	if (!email || !String(email).includes("@")) {
-		const err = new Error("买家邮箱不对");
+	const who = String(email || "").trim();
+	if (!who || /\s/.test(who) || who.length > 64) {
+		const err = new Error("买家标识不对：填邮箱或订单号，不能为空、不能带空格");
 		err.code = "BAD_EMAIL";
 		throw err;
 	}
 	const list = normalize(modules);
 	const payload = {
 		v: 1,
-		e: String(email).trim(),
+		e: who,
 		o: String(order || "").trim(),
 		d: date || new Date().toISOString().slice(0, 10),
 		m: Number(major) || 2

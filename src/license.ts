@@ -334,5 +334,7 @@ export function maskEmail(email: string): string {
  * 一人一码的显示打码邮箱。
  */
 export function licenseOwner(payload: LicensePayload): string {
-	return payload.p ? `授权码 ${payload.p}` : maskEmail(payload.e);
+	if (payload.p) return `授权码 ${payload.p}`;
+	// 买家标识可能是邮箱，也可能就是小红书的订单号（不问邮箱也能发码）
+	return payload.e.includes("@") ? maskEmail(payload.e) : `订单 ${payload.e}`;
 }
