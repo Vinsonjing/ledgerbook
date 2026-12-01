@@ -106,7 +106,7 @@ export const MODULES: ModuleDef[] = [
 		id: "service",
 		paid: true,
 		label: "大件摊销",
-		desc: "耐用品折成「每天多少钱」，三种摊法：按天、按打卡天、按使用次数。",
+		desc: "耐用品折成「每天多少钱」，按天或按次数摊，还能设回本线。",
 		group: "pro",
 		views: [VIEW_TYPE_SERVICE]
 	},

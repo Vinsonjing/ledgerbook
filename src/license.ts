@@ -38,6 +38,33 @@ export interface LicensePayload {
 	d: string;
 	/** 授权的大版本号：2 = 2.x 版本内都算数 */
 	m: number;
+	/**
+	 * 这枚码解锁哪几个进阶模块（模块 id，见 PAID_MODULE_IDS）。
+	 *
+	 * **不写这个字段 = 全部解锁** —— 最早那批「一次买断」的码没有它，
+	 * 那些人买的是全套，不能因为改了玩法就把他们的功能收回。
+	 */
+	u?: string[];
+}
+
+/**
+ * 能单独买的进阶模块。
+ *
+ * 和 modules.ts 里 paid: true 的那五个一一对应，这里另写一份是因为 license.ts
+ * 不该依赖界面注册表（它会被 tools/issue-license.mjs 那边的口径照着抄）。
+ * 加新付费模块时两边都得改，tests/modules.test.ts 会盯着这件事。
+ */
+export const PAID_MODULE_IDS = ["budget", "recur", "service", "goods", "trip"] as const;
+
+/** 单个模块的价格（元） */
+export const PRICE_PER_MODULE = 2;
+
+/** 全套封顶价（元）：买满就是全开，再多也不收 */
+export const PRICE_ALL = 10;
+
+/** 买 n 个模块该多少钱：¥2 一个，封顶 ¥10 */
+export function priceFor(count: number): number {
+	return Math.min(PRICE_ALL, count * PRICE_PER_MODULE);
 }
 
 export interface LicenseState {
@@ -133,6 +160,33 @@ export interface AccessState {
 	info: LicensePayload | null;
 	/** 试用还剩几天（最后一天算 1）；已授权或预览模式下是 0 */
 	daysLeft: number;
+	/**
+	 * 哪些进阶模块能用。
+	 *
+	 * "all" = 全部（试用期、预览模式，以及没写 u 字段的老码）；
+	 * 数组 = 只解锁了这几个（单独买的那种）。
+	 */
+	unlocked: "all" | string[];
+}
+
+/**
+ * 某一枚码解锁了哪几个模块。
+ *
+ * 没有 u 字段 = 老码 = 全套；u 里有不认识的 id 直接忽略（作者手滑写错一个，
+ * 不该让整枚码作废）；一个都认不出来才算「什么都没买」。
+ */
+export function unlockedOf(info: LicensePayload | null): "all" | string[] {
+	if (!info) return [];
+	if (!Array.isArray(info.u)) return "all";
+	const valid = PAID_MODULE_IDS.filter((id) => (info.u as string[]).includes(id));
+	return valid.length ? valid : [];
+}
+
+/** 这个模块现在能不能用。免费模块永远 true（本函数只问付费的） */
+export function moduleUnlocked(acc: AccessState, id: string): boolean {
+	if (acc.reason === "preview" || acc.reason === "trial") return true;
+	if (acc.reason !== "licensed") return false;
+	return acc.unlocked === "all" || acc.unlocked.includes(id);
 }
 
 /** 试用剩几天；0 表示到期。trialStart 为空或坏掉时按「还没开始」算满额 */
@@ -157,12 +211,18 @@ export function accessState(
 	now: number = Date.now()
 ): AccessState {
 	const lic = licenseState(code);
-	if (lic.info) return { allowed: true, reason: "licensed", info: lic.info, daysLeft: 0 };
-	if (!LICENSE_ENFORCE) return { allowed: true, reason: "preview", info: null, daysLeft: 0 };
+	if (lic.info) {
+		const unlocked = unlockedOf(lic.info);
+		// 有码但一个模块都没解锁（作者把 u 写空了），等于没用：仍然按没码走，
+		// 但状态留 licensed，免得界面说他「没买过」
+		const any = unlocked === "all" || unlocked.length > 0;
+		return { allowed: any, reason: "licensed", info: lic.info, daysLeft: 0, unlocked };
+	}
+	if (!LICENSE_ENFORCE) return { allowed: true, reason: "preview", info: null, daysLeft: 0, unlocked: "all" };
 
 	const left = trialDaysLeft(trialStart, now);
-	if (left > 0) return { allowed: true, reason: "trial", info: null, daysLeft: left };
-	return { allowed: false, reason: "trial-end", info: null, daysLeft: 0 };
+	if (left > 0) return { allowed: true, reason: "trial", info: null, daysLeft: left, unlocked: "all" };
+	return { allowed: false, reason: "trial-end", info: null, daysLeft: 0, unlocked: [] };
 }
 
 /** 邮箱打码：zjv8324@163.com → zj***4@163.com，截图上不会暴露买家 */export function maskEmail(email: string): string {

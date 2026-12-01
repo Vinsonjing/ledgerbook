@@ -4,6 +4,7 @@ import type FinanceLedgerPlugin from "../main";
 import type { EntryInput } from "../store";
 import type { ActivityKind, Kind } from "../types";
 import { MODULES, moduleOn } from "../modules";
+import { PRICE_PER_MODULE, moduleUnlocked } from "../license";
 import type { ModuleDef, ModuleGroup } from "../modules";
 import { previewImport } from "../csv";
 import { ACTIVITY_KIND_LABEL } from "../defaults";
@@ -166,7 +167,9 @@ export class LedgerSettingTab extends PluginSettingTab {
 	private moduleCard(m: ModuleDef): HTMLElement {
 		// 开关状态看用户自己的偏好；进阶模块没解锁时另外画成「未解锁」
 		const pref = moduleOn(this.plugin.settings.modules, m.id);
-		const entitled = this.plugin.access().allowed;
+		const acc = this.plugin.access();
+		// 逐模块判：单独买一个的码只该点亮那一个
+		const entitled = m.paid === true ? moduleUnlocked(acc, m.id) : true;
 		const lockedPaid = m.paid === true && !entitled;
 		const on = lockedPaid ? false : pref;
 		const card = el("div", { cls: "lg-mod-card" + (on ? " is-on" : "") + (lockedPaid ? " is-locked" : "") });
@@ -177,10 +180,12 @@ export class LedgerSettingTab extends PluginSettingTab {
 		const head = name.nameEl;
 		if (m.locked) head.appendChild(el("span", { cls: "lg-mod-badge is-core", text: t("核心") }));
 		else if (m.paid) {
+			// 徽标写清单价：没解锁就写价格（¥2），解锁了就写「已解锁」——
+			// 用户在这一页就能算清「再买一个多少钱」
 			head.appendChild(
 				el("span", {
 					cls: "lg-mod-badge is-paid" + (entitled ? " is-on" : ""),
-					text: entitled ? t("进阶 · 已解锁") : t("进阶")
+					text: entitled ? t("进阶 · 已解锁") : t("进阶 · ¥{p}", { p: String(PRICE_PER_MODULE) })
 				})
 			);
 		}
@@ -206,7 +211,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		if (lockedPaid) {
 			setting.addButton((btn) =>
 				btn
-					.setButtonText(t("解锁"))
+					.setButtonText(t("¥{p} 解锁", { p: String(PRICE_PER_MODULE) }))
 					.setCta()
 					.onClick(() => {
 						this.activeTab = "general";

@@ -3,7 +3,7 @@ import { createPrivateKey, sign } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { accessState, licenseState, verifyLicense } from "../src/license";
+import { accessState, licenseState, moduleUnlocked, verifyLicense } from "../src/license";
 
 /**
  * 用「真私钥」签一张码，看插件里内联的真公钥认不认。
@@ -35,6 +35,23 @@ describe.skipIf(!HAS_KEY)("真私钥 ↔ 插件公钥 配对", () => {
 		expect(info).toEqual(PAYLOAD);
 	});
 
+	it("真私钥签的「单品码」只点亮买过的那一个模块", () => {
+		const code = issueReal({ ...PAYLOAD, o: "SELFTEST-ONLY", u: ["goods"] });
+		const st = accessState(code, undefined);
+		expect(st.reason).toBe("licensed");
+		expect(st.unlocked).toEqual(["goods"]);
+		expect(moduleUnlocked(st, "goods")).toBe(true);
+		expect(moduleUnlocked(st, "budget")).toBe(false);
+		expect(moduleUnlocked(st, "trip")).toBe(false);
+	});
+
+	it("老码（没有 u 字段）仍然是全套 —— 早买的人不能被改规则收回功能", () => {
+		const st = accessState(issueReal(PAYLOAD), undefined);
+		expect(st.unlocked).toBe("all");
+		for (const id of ["budget", "recur", "service", "goods", "trip"]) {
+			expect(moduleUnlocked(st, id)).toBe(true);
+		}
+	});
 	it("真码能解锁：有码时不管试用有没有过期都放行", () => {
 		const longAgo = new Date(Date.now() - 60 * 86_400_000).toISOString();
 		const st = accessState(issueReal(PAYLOAD), longAgo);

@@ -59,7 +59,7 @@ export class ServiceView extends ItemView {
 
 	render(): void {
 		// 没授权就只画提示卡（LICENSE_ENFORCE 关着时这里永远放行）
-		if (!licenseGate(this.contentEl, this.plugin)) return;
+		if (!licenseGate(this.contentEl, this.plugin, "service")) return;
 		const c = this.contentEl;
 		const restoreScroll = capturePageScroll(c);
 		clear(c);

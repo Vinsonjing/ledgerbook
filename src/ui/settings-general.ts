@@ -10,6 +10,7 @@ import { ConfirmModal, CsvPasteModal } from "./modals";
 import { CategoryManagerModal } from "./category-manager";
 import { accessState, licenseState, maskEmail } from "../license";
 import type { AccessState, LicenseState } from "../license";
+import { MODULE_BY_ID } from "../modules";
 
 /**
  * 「常规」这一页的设置项，用一份表描述一次，两个渲染器共用。
@@ -302,11 +303,17 @@ function renderLicense(setting: Setting, tab: LedgerSettingTab): void {
 
 function licenseDesc(state: LicenseState, access: AccessState, raw: string): string {
 	if (access.reason === "licensed") {
-		return t("已激活：{e} · 签发 {d} · 大版本 {m}", {
+		const base = t("已激活：{e} · 签发 {d} · 大版本 {m}", {
 			e: maskEmail(access.info!.e),
 			d: access.info!.d,
 			m: String(access.info!.m)
 		});
+		// 单独买的码要写清楚「这份买的是哪几个」—— 不然他以为全开了
+		const what =
+			access.unlocked === "all"
+				? t(" · 全部进阶模块")
+				: t(" · 已解锁：{list}", { list: unlockList(access.unlocked) });
+		return base + what;
 	}
 	if (access.reason === "preview") {
 		return raw
@@ -322,7 +329,12 @@ function licenseDesc(state: LicenseState, access: AccessState, raw: string): str
 	if (raw && !state.info) {
 		return t("这个码验不过：可能抄漏了字符，或者不是这个插件的码。");
 	}
-	return t("试用已结束，进阶模块已收起。填上授权码即解锁；记账、月视图、明细、年度、统计、储蓄一直免费。");
+	return t("试用已结束，进阶模块已收起。填上授权码即解锁；单个 ¥2、五个全开 ¥10，记账、月视图、明细、年度、统计、储蓄一直免费。");
+}
+
+/** 把解锁的模块 id 翻成中文名：budget、recur → 预算与年度结转、订阅与储值卡 */
+function unlockList(ids: string[]): string {
+	return ids.map((id) => t(MODULE_BY_ID.get(id)?.label ?? id)).join("、");
 }
 
 
