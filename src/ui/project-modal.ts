@@ -16,8 +16,6 @@ import { ConfirmModal } from "./modals";
 export class ProjectModal extends Modal {
 	private name: string;
 	private note: string;
-	private refund: string;
-	private refundDate: string;
 	private entryIds: string[];
 	private listEl!: HTMLElement;
 	private totalEl!: HTMLElement;
@@ -32,8 +30,6 @@ export class ProjectModal extends Modal {
 		super(app);
 		this.name = project?.name || seed?.note || "";
 		this.note = project?.note || "";
-		this.refund = project?.refund ? String(project.refund) : "";
-		this.refundDate = project?.refundDate || "";
 		this.entryIds = project ? [...project.entryIds] : seed ? [seed.id] : [];
 	}
 
@@ -57,7 +53,7 @@ export class ProjectModal extends Modal {
 		c.appendChild(
 			el("div", {
 				cls: "lg-field-note is-block",
-				text: "一件事分好几次花钱（拍片 → 拔牙 → 复诊），把它们归到一起看总账。报销填在这里，不用再记一笔收入。"
+				text: "一件事分好几次花钱（拍片 → 拔牙 → 复诊），把它们归到一起看总账。支出和回收分开列，回收从账本里的收入挑。"
 			})
 		);
 
@@ -81,60 +77,44 @@ export class ProjectModal extends Modal {
 		noteField.appendChild(noteInput);
 		c.appendChild(noteField);
 
-		/* 回收：账本里记过的收入挑进来就行，不用再填金额和到账日 */
-		c.appendChild(el("div", { cls: "lg-cfg-label", text: "回收" }));
-		const refundRow = el("div", { cls: "lg-project-refund" });
-		const amountField = el("div", { cls: "lg-field" });
-		amountField.appendChild(el("label", { cls: "lg-field-label", text: "账本里没记的回收" }));
-		const refundInput = el("input", {
-			cls: "lg-input",
-			attr: { type: "number", min: "0", step: "0.01", placeholder: "记过就不用填" }
-		});
-		refundInput.value = this.refund;
-		refundInput.addEventListener("input", () => {
-			this.refund = refundInput.value;
-			this.paintTotals(cur, dec);
-		});
-		amountField.appendChild(refundInput);
-		refundRow.appendChild(amountField);
-
-		const pickIncome = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "从账本挑收入" });
-		pickIncome.addEventListener("click", () => {
-			new ProjectIncomePickerModal(this.app, this.plugin, this.entryIds, (id) => {
-				if (!this.entryIds.includes(id)) this.entryIds.push(id);
-				// 收入的金额和日期账本里都有，手填那栏就不要再叠一份
-				this.refund = "";
-				refundInput.value = "";
-				this.paintMembers(cur, dec);
-				this.paintTotals(cur, dec);
-			}).open();
-		});
-		const pickWrap = el("div", { cls: "lg-field" });
-		pickWrap.appendChild(el("label", { cls: "lg-field-label", text: " " }));
-		pickWrap.appendChild(pickIncome);
-		refundRow.appendChild(pickWrap);
-		c.appendChild(refundRow);
-		c.appendChild(
-			el("div", {
-				cls: "lg-field-note is-block",
-				text: "报销、退款这类钱在账本里记过，就挑那条收入进来 —— 日期金额都跟着账本走，不用再填一遍。只有压根没记的才填左边那个数。"
-			})
-		);
-
-		/* 成员 */
-		c.appendChild(el("div", { cls: "lg-cfg-label", text: "这件事花了哪几笔" }));
+		/* 成员：支出和收入分开列，两个「挑」按钮并排放在列表下面。
+		   收入不许手写 —— 报销、退款在账本里本来就记成收入，挑那条就行 */
+		c.appendChild(el("div", { cls: "lg-cfg-label", text: "这件事的账" }));
 		this.listEl = el("div", { cls: "lg-project-list" });
 		c.appendChild(this.listEl);
 		this.paintMembers(cur, dec);
 
-		const add = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "+ 从账本挑一笔" });
-		add.addEventListener("click", () => {
-			new ProjectEntryPickerModal(this.app, this.plugin, this.entryIds, (id) => {
+		const pickRow = el("div", { cls: "lg-project-picks" });
+		const addExpense = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "+ 挑支出" });
+		addExpense.addEventListener("click", () => {
+			new ProjectEntryPickerModal(
+				this.app,
+				this.plugin,
+				this.entryIds,
+				(id) => {
+					if (!this.entryIds.includes(id)) this.entryIds.push(id);
+					this.paintMembers(cur, dec);
+					this.paintTotals(cur, dec);
+				},
+				"expense"
+			).open();
+		});
+		pickRow.appendChild(addExpense);
+
+		const addIncome = el("button", {
+			cls: "lg-btn lg-btn-ghost lg-btn-sm",
+			attr: { type: "button" },
+			text: "+ 挑收入（报销 / 退款）"
+		});
+		addIncome.addEventListener("click", () => {
+			new ProjectIncomePickerModal(this.app, this.plugin, this.entryIds, (id) => {
 				if (!this.entryIds.includes(id)) this.entryIds.push(id);
 				this.paintMembers(cur, dec);
+				this.paintTotals(cur, dec);
 			}).open();
 		});
-		c.appendChild(add);
+		pickRow.appendChild(addIncome);
+		c.appendChild(pickRow);
 
 		this.totalEl = el("div", { cls: "lg-project-total" });
 		c.appendChild(this.totalEl);
@@ -181,10 +161,49 @@ export class ProjectModal extends Modal {
 			.sort((a, b) => (a.date === b.date ? a.createdAt - b.createdAt : a.date < b.date ? -1 : 1));
 
 		if (!entries.length) {
-			list.appendChild(el("div", { cls: "lg-field-note is-block", text: "还没有归进来的记录。下面挑几笔，或者从任意一条记录的右键菜单进来。" }));
+			list.appendChild(el("div", { cls: "lg-field-note is-block", text: "还没有归进来的记录。用下面的按钮从账本里挑，或者从任意一条记录的右键菜单进来。" }));
 			return;
 		}
-		entries.forEach((e) => {
+
+		// 支出和收入分开列：一边是这件事花的钱，一边是收回来的钱，混在一串里看不出净额怎么来的
+		this.paintGroup(
+			list,
+			"支出",
+			entries.filter((e) => e.kind !== "income"),
+			cur,
+			dec,
+			"还没挑支出。"
+		);
+		this.paintGroup(
+			list,
+			"回收",
+			entries.filter((e) => e.kind === "income"),
+			cur,
+			dec,
+			"还没挑收入。报销、退款在账本里记成收入，用下面「挑收入」选那条。"
+		);
+	}
+
+	private paintGroup(host: HTMLElement, title: string, rows: Entry[], cur: string, dec: number, empty: string): void {
+		const box = el("div", { cls: "lg-pgroup" + (title === "回收" ? " is-income" : "") });
+		const head = el("div", { cls: "lg-pgroup-head" });
+		head.appendChild(el("span", { cls: "lg-pgroup-title", text: title }));
+		if (rows.length) {
+			const sum = rows.reduce((s, e) => s + (e.kind === "income" ? e.amount : netOf(e)), 0);
+			head.appendChild(el("span", { cls: "lg-pgroup-count", text: `${rows.length} 笔` }));
+			head.appendChild(
+				el("span", {
+					cls: "lg-pgroup-sum " + (title === "回收" ? "is-income" : "is-expense"),
+					text: (title === "回收" ? "+" : "−") + fmtMoney(sum, cur, dec)
+				})
+			);
+		}
+		box.appendChild(head);
+
+		if (!rows.length) {
+			box.appendChild(el("div", { cls: "lg-pgroup-empty", text: empty }));
+		}
+		rows.forEach((e) => {
 			const row = el("div", { cls: "lg-project-row" });
 			row.appendChild(el("span", { cls: "lg-project-date", text: e.date }));
 			row.appendChild(el("span", { cls: "lg-project-name", text: e.note || "未命名" }));
@@ -201,8 +220,9 @@ export class ProjectModal extends Modal {
 				this.paintTotals(cur, dec);
 			});
 			row.appendChild(rm);
-			list.appendChild(row);
+			box.appendChild(row);
 		});
+		host.appendChild(box);
 	}
 
 	private paintTotals(cur: string, dec: number): void {
@@ -216,8 +236,9 @@ export class ProjectModal extends Modal {
 			if (e.kind === "income") income += e.amount;
 			else expense += netOf(e);
 		}
-		const refund = Math.max(0, Number(this.refund) || 0);
-		const recovered = Math.round((income + refund) * 100) / 100;
+		// 老项目上可能还留着当年手填的报销，只读计入，不再提供填的地方
+		const legacy = Math.max(0, Number(this.project?.refund) || 0);
+		const recovered = Math.round((income + legacy) * 100) / 100;
 		const net = Math.round((expense - recovered) * 100) / 100;
 
 		host.appendChild(el("span", { cls: "lg-project-total-item", text: `支出 ${fmtMoney(expense, cur, dec)}` }));
@@ -233,11 +254,11 @@ export class ProjectModal extends Modal {
 	}
 
 	private save(): void {
-		const refund = Number(this.refund);
+		// 手填回收已经取消：旧值原样留着，新项目不写这两栏
 		const patch = {
 			name: this.name,
-			refund: Number.isFinite(refund) && refund > 0 ? refund : undefined,
-			refundDate: this.refundDate || undefined,
+			refund: this.project?.refund,
+			refundDate: this.project?.refundDate,
 			note: this.note || undefined
 		};
 		const project = this.project
@@ -356,7 +377,9 @@ export class ProjectEntryPickerModal extends Modal {
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal");
 		this.modalEl.addClass("lg-modal-extra");
-		this.titleEl.setText(this.onlyKind === "income" ? "挑一笔收入当回收" : "挑一笔归进这件事");
+		this.titleEl.setText(
+			this.onlyKind === "income" ? "挑一笔收入当回收" : this.onlyKind === "expense" ? "挑一笔支出" : "挑一笔归进这件事"
+		);
 		this.render();
 	}
 
@@ -373,7 +396,9 @@ export class ProjectEntryPickerModal extends Modal {
 				text:
 					this.onlyKind === "income"
 						? "账本里记过的报销、退款都在这儿。归进来就当回收，从净支出里抵掉 —— 日期和金额都按账本那条走。"
-						: "支出算进这件事的成本；收进来的钱算回收，和报销一样从净支出里抵掉。"
+						: this.onlyKind === "expense"
+							? "挑这条事情花过的钱。挑进来只归组，金额和日期仍以账本那条为准。"
+							: "支出算进这件事的成本；收进来的钱算回收，和报销一样从净支出里抵掉。"
 			})
 		);
 

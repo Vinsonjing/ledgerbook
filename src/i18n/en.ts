@@ -740,4 +740,8 @@ export const EN: Record<string, string> = {
 	"从账本挑收入": "Pick income from the ledger",
 	"报销、退款这类钱在账本里记过，就挑那条收入进来 —— 日期金额都跟着账本走，不用再填一遍。只有压根没记的才填左边那个数。": "If the refund is already recorded in the ledger, pick that income entry — date and amount come with it, nothing to retype. Only fill the number on the left when it was never recorded.",
 	"一件事办完就归档，归档的不占明细页。这里能看到全部，随时收回来。": "Archive a project once it is done: archived ones leave the detail page. Everything is listed here, and you can bring any of them back.",
-	"还没有项目。拍片、复诊这种分几次花的钱可以归到一起。": "No projects yet. Money spent across several trips (X-ray, extraction, follow-up) can be grouped into one.",};
+	"还没有项目。拍片、复诊这种分几次花的钱可以归到一起。": "No projects yet. Money spent across several trips (X-ray, extraction, follow-up) can be grouped into one.",	"一件事分好几次花钱（拍片 → 拔牙 → 复诊），把它们归到一起看总账。支出和回收分开列，回收从账本里的收入挑。": "Money spent on one thing across several visits (X-ray → extraction → follow-up), grouped so you see the whole bill. Spending and recovery are listed apart; recovery comes from income already in the ledger.",
+	"这件事的账": "What this thing cost",
+	"+ 挑支出": "+ Pick spending",
+	"+ 挑收入（报销 / 退款）": "+ Pick income (refund)",
+	"还没有归进来的记录。用下面的按钮从账本里挑，或者从任意一条记录的右键菜单进来。": "Nothing added yet. Use the buttons below to pick from the ledger, or right-click any entry.",};

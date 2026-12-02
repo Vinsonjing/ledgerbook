@@ -8189,25 +8189,61 @@ input.lg-sav-amt {
 	width: min(460px, 92vw);
 }
 
-.lg-project-refund {
+/* 挑支出 / 挑收入：两个按钮并排放在列表下面，谁都不许单独换到第二行去 */
+.lg-project-picks {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: flex-end;
-	gap: 8px 10px;
+	gap: 6px;
+	margin: 2px 0 8px;
 }
 
-/* 金额框吃掉剩下的宽度；「挑收入」按内容宽，不跟着拉伸 —— 也别让它把整行顶出弹窗 */
-.lg-project-refund > .lg-field {
-	flex: 1 1 180px;
-	min-width: 0;
+/* 支出一组、回收一组：撤回的钱和花出去的钱混在一串里，看不出净额怎么来的 */
+.lg-pgroup {
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--lg-radius-sm);
+	padding: 6px 8px 3px;
+	margin-bottom: 6px;
 }
 
-.lg-project-refund > .lg-field:last-child {
-	flex: 0 0 auto;
+.lg-pgroup.is-income {
+	border-style: dashed;
+	background: color-mix(in srgb, var(--interactive-accent) 3%, transparent);
 }
 
-.lg-project-refund > .lg-field:last-child .lg-btn {
-	white-space: nowrap;
+.lg-pgroup-head {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	padding-bottom: 2px;
+}
+
+.lg-pgroup-title {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--text-muted);
+	letter-spacing: 0.03em;
+}
+
+.lg-pgroup-count {
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.lg-pgroup-sum {
+	margin-left: auto;
+	font-size: 11.5px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-pgroup-sum.is-income {
+	color: var(--color-green);
+}
+
+.lg-pgroup-empty {
+	font-size: 11.5px;
+	color: var(--text-faint);
+	padding: 1px 0 5px;
+	line-height: 1.5;
 }
 
 .lg-project-list {
@@ -9749,4 +9785,15 @@ input.lg-sav-amt {
 	align-items: center;
 	gap: 2px;
 	flex: 0 0 auto;
+}
+/* 组里已经有框了，行里就别再套一层框：改成细虚线分隔 */
+.lg-pgroup .lg-project-row {
+	border: none;
+	border-radius: 0;
+	padding: 3px 2px;
+	background: transparent;
+}
+
+.lg-pgroup .lg-project-row + .lg-project-row {
+	border-top: 1px dashed var(--background-modifier-border);
 }
