@@ -569,8 +569,8 @@ export const EN: Record<string, string> = {
 	"还没有授权码？¥9.9 一次买断，购买方式见插件说明页（Settings → Community plugins → Ledgerbook）。": "No license key yet? It is a one-time purchase of ¥9.9. How to buy is described on the plugin page (Settings → Community plugins → Ledgerbook).",
 	"只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。带「进阶」标的模块要授权码才能打开。": "Controls whether a module shows up in the UI — no data is touched. Records stay in the ledger and come back when you turn it on again. Modules marked Advanced need a license key.",
 	"进阶 · 已解锁": "Advanced · unlocked",
-	"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。":
-		"All five for ¥{all} — one-time purchase, no subscription, and every feature added in later updates is included; you never re-enter a key. To buy: message me on Xiaohongshu / Bilibili, search “粥记 Cieu”.",
+	"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。购买方式：小红书 / B 站搜「刻漏 Cieu」私信我。":
+		"All five for ¥{all} — one-time purchase, no subscription, and every feature added in later updates is included; you never re-enter a key. To buy: message me on Xiaohongshu / Bilibili, search “刻漏 Cieu”.",
 	"五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅，以后更新都包含。":
 		"Five advanced modules for ¥{p}: budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims — one-time purchase, no subscription, later updates included.",
 	"「{name}」是 {v}.x 新加的": "“{name}” was added in {v}.x",
@@ -584,8 +584,8 @@ export const EN: Record<string, string> = {
 	"这枚码已停用": "This key has been disabled",
 	"记账、月视图、明细、年度、统计、储蓄照旧免费，数据一条没动。":
 		"Recording, month view, the entry list, year, stats and savings stay free, and none of your data was touched.",
-	"五个全开 ¥{all}，一次买断、不订阅，当前大版本内永久可用（跨大版本的新功能另需新码）。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。":
-		"All five for ¥{all} — one-time purchase, no subscription, yours for the current major version (features added across a major version need a new key). To buy: message me on Xiaohongshu / Bilibili, search “粥记 Cieu”.",
+	"五个全开 ¥{all}，一次买断、不订阅，当前大版本内永久可用（跨大版本的新功能另需新码）。购买方式：小红书 / B 站搜「刻漏 Cieu」私信我。":
+		"All five for ¥{all} — one-time purchase, no subscription, yours for the current major version (features added across a major version need a new key). To buy: message me on Xiaohongshu / Bilibili, search “刻漏 Cieu”.",
 	"这枚码签的是 {m}.x，现在是 {cur}.x：{cur}.x 的新功能要换新码。{m}.x 里照旧能用，数据一条没动。":
 		"This key was issued for {m}.x and you are on {cur}.x: features added in {cur}.x need a new key. It still works in {m}.x, and none of your data was touched.",
 	"这枚码已停用。记账、月视图、明细、年度、统计、储蓄照旧免费，数据一条没动。":
@@ -598,8 +598,8 @@ export const EN: Record<string, string> = {
 	"「{name}」这个模块还没解锁": "“{name}” is not unlocked yet",
 	"记账、明细、年度、统计、储蓄一直是免费的，你的记录一条都没动。预算、订阅储值卡、大件摊销、物品比价、出差报销这五个是进阶模块，可以只买你要的那一个。":
 		"Recording, details, yearly, stats and savings are free forever, and none of your records were touched. Budget, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims are the five advanced modules — buy only the ones you need.",
-	"单个 ¥{per}，五个全开 ¥{all}（一次买断，永久可用）。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。":
-		"¥{per} each, ¥{all} for all five (one-time purchase, yours forever). To buy: message me on Xiaohongshu / Bilibili, search “粥记 Cieu”.",
+	"单个 ¥{per}，五个全开 ¥{all}（一次买断，永久可用）。购买方式：小红书 / B 站搜「刻漏 Cieu」私信我。":
+		"¥{per} each, ¥{all} for all five (one-time purchase, yours forever). To buy: message me on Xiaohongshu / Bilibili, search “刻漏 Cieu”.",
 	" · 全部进阶模块": " · all advanced modules",
 	" · 已解锁：{list}": " · unlocked: {list}",
 	"试用已结束，进阶模块已收起。填上授权码即解锁；单个 ¥2、五个全开 ¥10，记账、月视图、明细、年度、统计、储蓄一直免费。":
@@ -610,8 +610,8 @@ export const EN: Record<string, string> = {
 	"五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅，当前大版本内有效。":
 		"Five advanced modules for ¥{p}: budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims — one-time purchase, no subscription, valid for the current major version.",
 	"¥{p} 全包解锁": "Unlock all for ¥{p}",
-	"五个全开 ¥{all}，一次买断、不订阅、永久可用。购买方式：小红书 / B 站搜「粥记 Cieu」私信我。":
-		"All five for ¥{all} — one-time purchase, no subscription, yours forever. To buy: message me on Xiaohongshu / Bilibili，search “粥记 Cieu”.",
+	"五个全开 ¥{all}，一次买断、不订阅、永久可用。购买方式：小红书 / B 站搜「刻漏 Cieu」私信我。":
+		"All five for ¥{all} — one-time purchase, no subscription, yours forever. To buy: message me on Xiaohongshu / Bilibili，search “刻漏 Cieu”.",
 	"记账、明细、年度、统计、储蓄一直是免费的，你的记录一条都没动。预算、订阅储值卡、大件摊销、物品比价、出差报销这五个是进阶模块，一次全开。":
 		"Recording, details, yearly, stats and savings are free forever and none of your records were touched. Budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims are the five advanced modules — one key opens them all.",
 	"试用已结束，进阶模块已收起。填上授权码即解锁；五个全开 ¥6.6 一次买断，记账、月视图、明细、年度、统计、储蓄一直免费。":
