@@ -53,6 +53,9 @@ export class YearView extends ItemView {
 		const prev = yearAgg(data, year - 1, tripOn);
 		const pool = budgetPool(data, year, tripOn);
 		const poolRows = new Map(pool.rows.map((r) => [r.key, r]));
+		// 预算与年度结转是进阶模块：没授权、或用户在设置里关掉了，年页就只管年度汇总，
+		// 预算池、横幅、每月卡上的预算行与刻度一个都不画 —— 不是画出来再藏，是不占地方
+		const budgetOn = this.plugin.moduleOn("budget");
 
 		c.appendChild(
 			buildToolbar(this.plugin, this.leaf, "year", {
@@ -68,7 +71,7 @@ export class YearView extends ItemView {
 		const page = el("div", { cls: "lg-page" });
 
 		/* KPI */
-		const kpis = el("div", { cls: "lg-kpi-row" + (pool.setCount ? " lg-kpi-row-5" : "") });
+		const kpis = el("div", { cls: "lg-kpi-row" + (budgetOn && pool.setCount ? " lg-kpi-row-5" : "") });
 		const monthsWithData = agg.months.filter((m) => m.count > 0).length;
 		kpis.appendChild(
 			kpiCard("年度支出", fmtMoney(agg.expense, cur, dec), this.deltaText(agg.expense, prev.expense, cur, dec), "is-expense")
@@ -77,7 +80,7 @@ export class YearView extends ItemView {
 		kpis.appendChild(kpiCard("年度结余", fmtMoney(agg.net, cur, dec), agg.income ? `储蓄率 ${Math.round((agg.net / agg.income) * 100)}%` : "", agg.net >= 0 ? "is-income" : "is-expense"));
 		kpis.appendChild(kpiCard("月均支出", fmtMoney(monthsWithData ? agg.expense / monthsWithData : 0, cur, dec), `${monthsWithData} 个月有记录`));
 		// 预算池：省下的月抵掉超掉的月之后还剩多少，比单看某个月有用
-		if (pool.setCount) {
+		if (budgetOn && pool.setCount) {
 			kpis.appendChild(
 				kpiCard(
 					"预算池",
@@ -100,8 +103,10 @@ export class YearView extends ItemView {
 		page.appendChild(kpis);
 
 		/* 省下的和超掉的先抵一抵：这张横幅回答的是「今年到底还能不能花」 */
-		const banner = buildPoolBanner(pool, cur, dec, () => new BudgetTableModal(this.app, this.plugin, year).open());
-		if (banner) page.appendChild(banner);
+		if (budgetOn) {
+			const banner = buildPoolBanner(pool, cur, dec, () => new BudgetTableModal(this.app, this.plugin, year).open());
+			if (banner) page.appendChild(banner);
+		}
 
 		/* 12 个月 */
 		const gridCard = el("div", { cls: "lg-card" });
@@ -111,22 +116,27 @@ export class YearView extends ItemView {
 		// 否则标题写 ¥47,000、总额只认 ¥40,000，看着像算错了
 		const pendingCount = pool.rows.filter((r) => r.future && !r.skip && r.budget > 0).length;
 		const budgetBits: string[] = [];
-		if (pool.setCount) budgetBits.push(`已过 ${pool.setCount} 个月 · 预算 ${fmtMoney(pool.budget, cur, dec)}`);
-		if (pendingCount) budgetBits.push(`${pendingCount} 个月未到`);
-		if (pool.skipped) budgetBits.push(`${pool.skipped} 个月不算`);
+		if (budgetOn) {
+			if (pool.setCount) budgetBits.push(`已过 ${pool.setCount} 个月 · 预算 ${fmtMoney(pool.budget, cur, dec)}`);
+			if (pendingCount) budgetBits.push(`${pendingCount} 个月未到`);
+			if (pool.skipped) budgetBits.push(`${pool.skipped} 个月不算`);
+		}
 		const budgetNote = budgetBits.join(" · ");
 		const tools = el("div", { cls: "lg-bgt-tools" });
 		tools.appendChild(el("span", { cls: "lg-card-sub", text: [budgetNote, "点月份进入月历"].filter(Boolean).join(" · ") }));
-		const editBtn = el("button", { cls: "lg-btn lg-btn-ghost lg-bgt-open", attr: { type: "button" }, text: "改预算" });
-		editBtn.addEventListener("click", () => new BudgetTableModal(this.app, this.plugin, year).open());
-		tools.appendChild(editBtn);
+		if (budgetOn) {
+			const editBtn = el("button", { cls: "lg-btn lg-btn-ghost lg-bgt-open", attr: { type: "button" }, text: "改预算" });
+			editBtn.addEventListener("click", () => new BudgetTableModal(this.app, this.plugin, year).open());
+			tools.appendChild(editBtn);
+		}
 		head.appendChild(tools);
 		gridCard.appendChild(head);
 
 		const grid = el("div", { cls: "lg-month-grid" });
 		// 条形要有个统一标尺：支出和预算谁大按谁算，不然「没超预算」的月看起来也顶满
-		const scale = Math.max(1, ...agg.months.map((m) => Math.max(m.expense, m.budget)));
-		agg.months.forEach((m) => grid.appendChild(this.buildMonthCard(m, poolRows.get(m.key), scale, cur, dec)));
+		// 没开预算时只看支出 —— 否则被隐藏的预算会把标尺拉高，条形都短一截
+		const scale = Math.max(1, ...agg.months.map((m) => (budgetOn ? Math.max(m.expense, m.budget) : m.expense)));
+		agg.months.forEach((m) => grid.appendChild(this.buildMonthCard(m, poolRows.get(m.key), scale, cur, dec, budgetOn)));
 		gridCard.appendChild(grid);
 		page.appendChild(gridCard);
 
@@ -150,7 +160,7 @@ export class YearView extends ItemView {
 		return p > 999 ? head : `${head}（${p}%）`;
 	}
 
-	private buildMonthCard(m: MonthAgg, row: BudgetRow | undefined, scale: number, cur: string, dec: number): HTMLElement {
+	private buildMonthCard(m: MonthAgg, row: BudgetRow | undefined, scale: number, cur: string, dec: number, budgetOn: boolean): HTMLElement {
 		const isCurrent = m.key === todayISO().slice(0, 7);
 		const card = el("div", { cls: "lg-month-card" + (isCurrent ? " is-current" : "") + (m.count ? "" : " is-empty") });
 
@@ -158,8 +168,8 @@ export class YearView extends ItemView {
 		top.appendChild(el("span", { cls: "lg-month-name", text: `${m.month + 1}月` }));
 		// 兼职收入只用来解释总额为什么还有钱，不参与「超没超」—— 超支原因该写还是得写
 		const extra = row?.extra || 0;
-		if (row?.skip) top.appendChild(el("span", { cls: "lg-badge is-skip", text: "不算" }));
-		else if (m.budget > 0 && m.expense > m.budget) top.appendChild(el("span", { cls: "lg-badge is-over", text: "超预算" }));
+		if (budgetOn && row?.skip) top.appendChild(el("span", { cls: "lg-badge is-skip", text: "不算" }));
+		else if (budgetOn && m.budget > 0 && m.expense > m.budget) top.appendChild(el("span", { cls: "lg-badge is-over", text: "超预算" }));
 		else if (m.expenseCount) top.appendChild(el("span", { cls: "lg-month-count", text: `${m.expenseCount} 笔` }));
 		card.appendChild(top);
 
@@ -168,40 +178,42 @@ export class YearView extends ItemView {
 		card.appendChild(amount);
 
 		/* 预算：设了就把数字和用掉几成一起写出来，没设也明说一声 —— 空着会被当成「没超」 */
-		const bud = el("div", { cls: "lg-month-budget" });
-		if (m.budget > 0) {
-			const over = m.expense > m.budget;
-			const diff = m.budget - m.expense;
-			bud.appendChild(el("span", { cls: "lg-month-budget-label", text: `预算 ${fmtMoney(m.budget, cur, dec)}` }));
-			// 兼职收入补进来才没超的月份，得把这条线写出来，否则「超 ¥800」看着像总额算错了。
-			// 紧跟预算后面，别被 margin-left:auto 的右侧数字推到一起去
-			if (extra > 0 && !row?.skip) {
-				const tag = el("span", { cls: "lg-month-extra", text: `+兼职 ${fmtMoney(extra, cur, dec)}` });
-				tag.setAttribute(
-					"title",
-					`这个月超了也补得回来：预算 ${fmtMoney(m.budget, cur, dec)} − 支出 ${fmtMoney(m.expense, cur, dec)} ＋ 兼职 ${fmtMoney(extra, cur, dec)}`
-				);
-				bud.appendChild(tag);
-			}
-			const right = el("span", { cls: "lg-month-budget-right" });
-			// 勾了「不算」的月份不评价超没超：这是自己说的「这个月不用管」
-			if (row?.skip) {
-				right.appendChild(el("span", { cls: "lg-month-diff", text: "不计入" }));
-			} else if (row?.future && !m.count) {
-			// 还没到的月份别写「省了 3000」—— 那钱还没花，也还没省
-				right.appendChild(el("span", { cls: "lg-month-diff", text: "未到" }));
+		if (budgetOn) {
+			const bud = el("div", { cls: "lg-month-budget" });
+			if (m.budget > 0) {
+				const over = m.expense > m.budget;
+				const diff = m.budget - m.expense;
+				bud.appendChild(el("span", { cls: "lg-month-budget-label", text: `预算 ${fmtMoney(m.budget, cur, dec)}` }));
+				// 兼职收入补进来才没超的月份，得把这条线写出来，否则「超 ¥800」看着像总额算错了。
+				// 紧跟预算后面，别被 margin-left:auto 的右侧数字推到一起去
+				if (extra > 0 && !row?.skip) {
+					const tag = el("span", { cls: "lg-month-extra", text: `+兼职 ${fmtMoney(extra, cur, dec)}` });
+					tag.setAttribute(
+						"title",
+						`这个月超了也补得回来：预算 ${fmtMoney(m.budget, cur, dec)} − 支出 ${fmtMoney(m.expense, cur, dec)} ＋ 兼职 ${fmtMoney(extra, cur, dec)}`
+					);
+					bud.appendChild(tag);
+				}
+				const right = el("span", { cls: "lg-month-budget-right" });
+				// 勾了「不算」的月份不评价超没超：这是自己说的「这个月不用管」
+				if (row?.skip) {
+					right.appendChild(el("span", { cls: "lg-month-diff", text: "不计入" }));
+				} else if (row?.future && !m.count) {
+					// 还没到的月份别写「省了 3000」—— 那钱还没花，也还没省
+					right.appendChild(el("span", { cls: "lg-month-diff", text: "未到" }));
+				} else {
+					right.appendChild(el("span", { cls: "lg-month-diff " + (over ? "is-over" : "is-saved"), text: over ? `超 ${fmtMoney(-diff, cur, dec)}` : `省 ${fmtMoney(diff, cur, dec)}` }));
+					right.appendChild(el("span", { cls: "lg-month-budget-pct" + (over ? " is-over" : ""), text: `${Math.round((m.expense / m.budget) * 100)}%` }));
+				}
+				bud.appendChild(right);
 			} else {
-				right.appendChild(el("span", { cls: "lg-month-diff " + (over ? "is-over" : "is-saved"), text: over ? `超 ${fmtMoney(-diff, cur, dec)}` : `省 ${fmtMoney(diff, cur, dec)}` }));
-				right.appendChild(el("span", { cls: "lg-month-budget-pct" + (over ? " is-over" : ""), text: `${Math.round((m.expense / m.budget) * 100)}%` }));
+				bud.appendChild(el("span", { cls: "lg-month-budget-label is-none", text: "未设预算" }));
 			}
-			bud.appendChild(right);
-		} else {
-			bud.appendChild(el("span", { cls: "lg-month-budget-label is-none", text: "未设预算" }));
+			card.appendChild(bud);
 		}
-		card.appendChild(bud);
 
 		// 超支原因直接印在卡上：年底回看时，最想知道的就是「这几笔为什么超」
-		if (row?.over && row.note) {
+		if (budgetOn && row?.over && row.note) {
 			card.appendChild(el("div", { cls: "lg-month-why", attr: { title: row.note }, text: row.note }));
 		}
 
@@ -215,7 +227,7 @@ export class YearView extends ItemView {
 		fill.style.width = `${Math.max(m.expense ? 3 : 0, (m.expense / scale) * 100)}%`;
 		bar.appendChild(fill);
 		// 预算刻度：条形到哪儿算「刚好花完」，一眼能对上
-		if (m.budget > 0) {
+		if (budgetOn && m.budget > 0) {
 			const mark = el("span", { cls: "lg-month-mark" });
 			mark.style.left = `${Math.min(100, (m.budget / scale) * 100)}%`;
 			bar.appendChild(mark);
