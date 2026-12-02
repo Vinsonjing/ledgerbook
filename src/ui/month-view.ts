@@ -263,12 +263,16 @@ export class MonthView extends ItemView {
 		});
 		head.appendChild(tabs);
 
-		const add = el("button", { cls: "lg-icon-btn", attr: { type: "button", title: tab === "card" ? "新增一张充值卡" : "记一笔订阅" }, text: "＋" });
-		add.addEventListener("click", () => {
-			if (tab === "card") new CardModal(this.app, this.plugin).open();
-			// 订阅本来就是一笔支出，走正常记账、勾上「每月扣/每年扣」就行
-			else this.plugin.openEntry({ date: this.defaultAddDate(this.plugin.ui.month) });
-		});
+		// 充值那一栏的「加一张卡」用卡片图标，比一个「＋」更像在加东西
+		const add = iconBtn(
+			tab === "card" ? "credit-card" : "plus",
+			tab === "card" ? "新增一张充值卡" : "记一笔订阅",
+			() => {
+				if (tab === "card") new CardModal(this.app, this.plugin).open();
+				// 订阅本来就是一笔支出，走正常记账、勾上「每月扣/每年扣」就行
+				else this.plugin.openEntry({ date: this.defaultAddDate(this.plugin.ui.month) });
+			}
+		);
 		head.appendChild(add);
 		card.appendChild(head);
 
