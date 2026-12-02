@@ -760,7 +760,11 @@ export class MonthView extends ItemView {
 		body.appendChild(big);
 
 		const list = el("div", { cls: "lg-flag-list" });
-		rows.slice(0, 3).forEach((e) => {
+		// 首页只摆得下三条。挑过「上首页」的，就按用户挑的摆（最多三条）；
+		// 一条都没挑过时才回落到最近的几条 —— 不是替他按日期决定
+		const picked = rows.filter((e) => e.home === true);
+		const shown = picked.length ? picked.slice(0, 3) : rows.slice(0, 3);
+		shown.forEach((e) => {
 			const cat = this.plugin.store.category(e.categoryId);
 			const row = el("div", { cls: "lg-flag-row" });
 			row.appendChild(el("span", { cls: "lg-flag-emo", text: e.icon || cat?.icon || def.icon }));

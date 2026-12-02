@@ -4238,6 +4238,25 @@ body.is-mobile .lg-container .view-header {
 	white-space: nowrap;
 }
 
+/* 逐条「上首页」：没挑过是空心图钉，挑上了才实心 */
+.lg-mark-pick {
+	padding: 0 2px;
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	font-size: 12px;
+	line-height: 1;
+	opacity: 0.35;
+	cursor: pointer;
+}
+
+.lg-mark-pick:hover {
+	opacity: 0.8;
+}
+
+.lg-mark-pick.is-on {
+	opacity: 1;
+}
 .lg-mark-amt {
 	font-size: 13px;
 	font-weight: 600;

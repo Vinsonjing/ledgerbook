@@ -1,5 +1,6 @@
-import { App, Modal } from "obsidian";
+import { App, Modal, Notice } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
+import type { Entry } from "../types";
 import { availableYears, markedEntries } from "../selectors";
 import { markById } from "../marks";
 import { fmtMoney } from "../utils";
@@ -90,15 +91,12 @@ export class MarkDetailModal extends Modal {
 		}
 
 		const list = el("div", { cls: "lg-mark-list" });
+		const picked = all.filter((x) => x.home === true).length;
 		for (const e of rows) {
 			const cat = this.plugin.store.category(e.categoryId);
 			const row = el("div", { cls: "lg-mark-row" });
 			const dateCell = el("span", { cls: "lg-mark-date" });
 			dateCell.appendChild(el("span", { text: e.date }));
-			// 置顶的记号在首页有一张卡，这里标一下，免得「明明在首页怎么还有这么多」
-			if (def?.pinned) {
-				dateCell.appendChild(el("span", { cls: "lg-mark-pin", attr: { title: t("这个记号在首页有一张卡") }, text: "📌" }));
-			}
 			row.appendChild(dateCell);
 			row.appendChild(el("span", { cls: "lg-mark-emo", text: e.icon || cat?.icon || def?.icon || "🔖" }));
 			// 和首页卡一样：标题是名称，下一行才是原因；分类不顶到标题位
@@ -114,6 +112,8 @@ export class MarkDetailModal extends Modal {
 					text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, s.currency, s.decimal)
 				})
 			);
+			// 逐条决定上不上首页：首页只摆得下三条，摆哪三条由你挑
+			row.appendChild(this.homeBtn(e, picked));
 			row.setAttribute("title", t("点一下改这条（在这里也能取消记号）"));
 			row.addEventListener("click", () => {
 				this.close();
@@ -142,5 +142,31 @@ export class MarkDetailModal extends Modal {
 		box.appendChild(cb);
 		box.appendChild(el("span", { text: t("放在首页") }));
 		return box;
+	}
+
+	/**
+	 * 每行一个 📌：这一条要不要摆到首页那张卡上。
+	 *
+	 * 首页只放得下三条，所以由用户挑，而不是按日期替他取最近三条。
+	 * 已经挑满三条时再加就提示一句 —— 不悄悄挤掉他之前挑的那条。
+	 */
+	private homeBtn(e: Entry, picked: number): HTMLElement {
+		const on = e.home === true;
+		const btn = el("button", {
+			cls: "lg-mark-pick" + (on ? " is-on" : ""),
+			attr: { type: "button", title: on ? t("从首页撤下这一条") : t("把这一条摆到首页") },
+			text: on ? "📌" : "📍"
+		});
+		btn.addEventListener("click", (ev) => {
+			ev.stopPropagation();
+			if (!on && picked >= 3) {
+				new Notice(t("首页只放得下三条。先撤掉一条，再摆这条。"));
+				return;
+			}
+			this.plugin.store.setHome(e.id, !on);
+			this.plugin.refreshAllViews();
+			this.render();
+		});
+		return btn;
 	}
 }

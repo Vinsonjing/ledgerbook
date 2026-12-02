@@ -712,4 +712,7 @@ export const EN: Record<string, string> = {
 	"先充后用的卡（饭卡、公交卡、会员余额）：盯着余额、到期和每张卡花了多少。": "Cards you load first and spend later (canteen, transit, store credit): watch the balance, the expiry and what each card has paid for.",
 	"买了以后还会卖掉的（相机、押金、卡带）：记账时勾「回收」，记着买价和能卖回多少。": "Things you will sell later (cameras, deposits, cartridges): tick \"Resale\" when you record them, and keep the purchase price and expected recovery.",
 	"勾上之后，月视图顶部会有这个记号的一张卡": "Tick to give this mark a card at the top of the month view",
+	"从首页撤下这一条": "Take this one off the home card",
+	"把这一条摆到首页": "Put this one on the home card",
+	"首页只放得下三条。先撤掉一条，再摆这条。": "The home card holds three. Take one off first.",
 };

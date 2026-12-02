@@ -1261,6 +1261,30 @@ export class LedgerStore {
 	}
 
 	/**
+	 * 标 / 取消「这条上首页」。
+	 *
+	 * 首页顶部的记号卡最多摆三条，摆哪三条由用户自己挑 —— 不是替他取最近的。
+	 * 和 setPendingReimb 一样只动一个字段，避免顺手抹掉备注。
+	 */
+	setHome(id: string, on: boolean): boolean {
+		const e = this.data.entries.find((x) => x.id === id);
+		if (!e) return false;
+		const next = on ? true : undefined;
+		if (e.home === next) return false;
+		e.home = next;
+		e.updatedAt = Date.now();
+		this.touch();
+		return true;
+	}
+
+	/** 已经挑上首页的条目（同一个记号下，按日期倒序） */
+	homeEntries(markId: string): Entry[] {
+		return this.data.entries
+			.filter((e) => e.mark === markId && e.home === true)
+			.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+	}
+
+	/**
 	 * 把一笔记录挪到另一天（日历里拖着走）。
 	 * 只改日期和月份，其它字段一律不动 —— 特别是 icon 和金额，不能被一次拖动弄丢。
 	 *
