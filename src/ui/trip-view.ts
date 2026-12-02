@@ -1,4 +1,4 @@
-import { App, ItemView, Modal, WorkspaceLeaf } from "obsidian";
+import { App, ItemView, Modal, WorkspaceLeaf, setIcon } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import { VIEW_TYPE_MONTH, VIEW_TYPE_TRIP } from "../constants";
 import { tripRows, tripSummary } from "../selectors";
@@ -133,7 +133,9 @@ export class TripView extends ItemView {
 
 	private buildEmpty(): HTMLElement {
 		const box = el("div", { cls: "lg-empty-state" });
-		box.appendChild(el("div", { cls: "lg-empty-emoji", text: "🧳" }));
+		const ico = el("div", { cls: "lg-empty-emoji" });
+		setIcon(ico, "luggage");
+		box.appendChild(ico);
 		box.appendChild(el("h3", { text: "还没有出差报销单" }));
 		box.appendChild(
 			el("p", {

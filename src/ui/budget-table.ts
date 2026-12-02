@@ -65,6 +65,12 @@ export class BudgetTableModal extends Modal {
 		this.year = year;
 	}
 
+	/** 抵进预算的那笔钱叫什么：按用户勾的分类说，没勾到名字就说「外快」 */
+	private extraName(): string {
+		const names = this.plugin.store.data.categories.filter((c) => c.kind === "income" && c.extra).map((c) => c.name);
+		return names.length ? names.join("、") : "外快";
+	}
+
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal", "lg-bgt-modal");
 		this.titleEl.setText(`预算 · ${this.year} 年`);
@@ -341,7 +347,7 @@ export class BudgetTableModal extends Modal {
 			"title",
 			budget > 0
 				? `预算 ${fmtMoney(budget, this.cur(), this.dec())} − 支出 ${fmtMoney(d.expense, this.cur(), this.dec())}${
-						d.extra > 0 ? `；另有兼职收入 ${fmtMoney(d.extra, this.cur(), this.dec())}，会补进年度总额` : ""
+						d.extra > 0 ? `；另有${this.extraName()}收入 ${fmtMoney(d.extra, this.cur(), this.dec())}，会补进年度总额` : ""
 					}`
 				: ""
 		);
@@ -410,7 +416,7 @@ export class BudgetTableModal extends Modal {
 			const right = el("div", { cls: "lg-bgt-sum-side" });
 			right.appendChild(el("span", { cls: "lg-bgt-spent", text: `已花 ${fmtMoney(expense, cur, dec)}` }));
 			// 兼职收入单列一格：它既不是预算也不是支出，混进「已花」会让人以为花多了
-			if (extra > 0) right.appendChild(el("span", { cls: "lg-bgt-spent is-extra", text: `兼职 ${fmtMoney(extra, cur, dec)}` }));
+			if (extra > 0) right.appendChild(el("span", { cls: "lg-bgt-spent is-extra", text: `${this.extraName()} ${fmtMoney(extra, cur, dec)}` }));
 			right.appendChild(
 				el("b", {
 					cls: "lg-bgt-net " + (balance >= 0 ? "is-saved" : "is-over"),
@@ -419,7 +425,7 @@ export class BudgetTableModal extends Modal {
 					// 这个数已经抵过兼职；原始口径放在 title 里，省得又变成「三千多是哪种」
 					attr: extra > 0
 						? {
-								title: `抵消前（不算兼职）${gross >= 0 ? "结余" : "超支"} ${fmtMoney(Math.abs(gross), cur, dec)} · 兼职 ${fmtMoney(extra, cur, dec)} 补进来`
+								title: `抵消前（不算${this.extraName()}）${gross >= 0 ? "结余" : "超支"} ${fmtMoney(Math.abs(gross), cur, dec)} · ${this.extraName()} ${fmtMoney(extra, cur, dec)} 补进来`
 							}
 						: {}
 				})

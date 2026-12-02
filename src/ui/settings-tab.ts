@@ -234,7 +234,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 
 		// 预算卡里挂着的那条「隐形规则」：哪些收入能抵进年度总额。
 		// 放这儿是因为不开预算的人用不到；藏进分类编辑里没人找得到
-		if (m.id === "budget" && !lockedPaid) card.appendChild(this.buildPoolRow());
+		if (m.id === "budget" && !lockedPaid && pref) card.appendChild(this.buildPoolRow());
 
 		return card;
 	}

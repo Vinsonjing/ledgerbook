@@ -155,6 +155,18 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 			desc: "某天支出超过「月预算 ÷ 当月天数」时，把当天合计标红。",
 			control: { type: "toggle", key: "dailyBudgetHint" }
 		},
+		{
+			kind: "control",
+			name: "首页记号卡摆几条",
+			desc: "首页那张记号卡最多列几条记录。手动挑过的优先，没挑就按最近的排。",
+			control: { type: "number", key: "markHomeCount", min: 1, max: 9, step: 1, placeholder: "3" }
+		},
+		{
+			kind: "control",
+			name: "订阅提前几天提醒",
+			desc: "离续费日还剩几天时，那条订阅标成「快到期」，并把「续了」按钮常显。",
+			control: { type: "number", key: "subSoonDays", min: 0, max: 60, step: 1, placeholder: "7" }
+		},
 
 		{ kind: "heading", name: "分类与单位" },
 		{

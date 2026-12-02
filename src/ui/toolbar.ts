@@ -1,4 +1,5 @@
 import type { WorkspaceLeaf } from "obsidian";
+import { setIcon } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import { VIEW_TYPE_GOODS, VIEW_TYPE_LIST, VIEW_TYPE_MONTH, VIEW_TYPE_SAVING, VIEW_TYPE_SERVICE, VIEW_TYPE_STATS, VIEW_TYPE_TRIP, VIEW_TYPE_YEAR } from "../constants";
 import { TAB_MODULE } from "../modules";
@@ -54,9 +55,8 @@ export function buildToolbar(plugin: FinanceLedgerPlugin, leaf: WorkspaceLeaf, a
 	nav.appendChild(el("div", { cls: "lg-title", text: cfg.title }));
 	if (cfg.onNext) nav.appendChild(iconBtn("chevron-right", "下一期", cfg.onNext));
 	if (cfg.onToday) {
-		const today = el("button", { cls: "lg-btn lg-btn-ghost", attr: { type: "button" }, text: "今天" });
-		today.addEventListener("click", cfg.onToday);
-		nav.appendChild(today);
+		// 图标优先：日历形状就是「回到今天」，比一个「今天」的方块按钮省地方，也不会有歧义
+		nav.appendChild(iconBtn("calendar-days", "回到今天", cfg.onToday));
 	}
 	bar.appendChild(nav);
 
@@ -81,7 +81,9 @@ export function buildToolbar(plugin: FinanceLedgerPlugin, leaf: WorkspaceLeaf, a
 	(cfg.extra || []).forEach((node) => actions.appendChild(node));
 	if (cfg.onAdd) {
 		const add = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" } });
-		add.appendChild(el("span", { cls: "lg-plus", text: "＋" }));
+		const plus = el("span", { cls: "lg-plus" });
+		setIcon(plus, "plus");
+		add.appendChild(plus);
 		add.appendChild(el("span", { text: cfg.addLabel || "记一笔" }));
 		add.addEventListener("click", cfg.onAdd);
 		actions.appendChild(add);

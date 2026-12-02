@@ -1681,6 +1681,8 @@ export interface BudgetPool {
 	expense: number;
 	/** 参与结算的兼职收入合计 */
 	extra: number;
+	/** 这些收入来自哪些分类（用户勾了「抵进预算」的那些，用来把话说明白） */
+	extraNames: string[];
 	/** 总额余额 = budget + extra − expense。正 = 还能花，负 = 已经超了 */
 	balance: number;
 	/**
@@ -1725,7 +1727,8 @@ export function budgetPool(data: LedgerData, year: number, tripOn = true): Budge
 	// 兼职收入按月归集：标了「计入总额」的收入分类（默认只有「兼职」）里的钱。
 	// 它不进支出、也不改预算，只在算总额余额时加回去 —— 花冒了的月能靠它拉平。
 	// 收入按月记（precision = month），没有摊分的概念，直接按 month 归堆就行。
-	const poolCats = new Set(data.categories.filter((c) => c.kind === "income" && c.extra === true).map((c) => c.id));
+	const poolCatList = data.categories.filter((c) => c.kind === "income" && c.extra === true);
+	const poolCats = new Set(poolCatList.map((c) => c.id));
 	const extraByMonth = new Map<string, number>();
 	for (const e of data.entries) {
 		if (e.kind !== "income" || !poolCats.has(e.categoryId)) continue;
@@ -1778,6 +1781,7 @@ export function budgetPool(data: LedgerData, year: number, tripOn = true): Budge
 		budget,
 		expense,
 		extra,
+		extraNames: poolCatList.map((c) => c.name),
 		balance: round2(budget - expense + extra),
 		grossBalance: round2(budget - expense),
 		saved,

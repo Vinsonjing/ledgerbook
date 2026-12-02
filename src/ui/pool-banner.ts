@@ -1,3 +1,4 @@
+import { setIcon } from "obsidian";
 import type { BudgetPool } from "../selectors";
 import { fmtMoney } from "../utils";
 import { el } from "./dom";
@@ -21,7 +22,10 @@ export function buildPoolBanner(pool: BudgetPool, cur: string, dec: number, onCl
 
 	const box = el("div", { cls: "lg-pool " + (saved ? "is-saved" : "is-over") });
 
-	box.appendChild(el("span", { cls: "lg-pool-ico", text: saved ? "🎁" : "🫙" }));
+	// 系统级的图标用 lucide，不用 emoji：emoji 的字重和颜色跟着系统走，放在这一排里总像贴纸
+	const ico = el("span", { cls: "lg-pool-ico" });
+	setIcon(ico, saved ? "piggy-bank" : "receipt");
+	box.appendChild(ico);
 
 	const body = el("div", { cls: "lg-pool-main" });
 	// 总额里掺了副业挣的钱就得说清，不然「这个月明明超了，怎么还有钱」说不通。
@@ -61,17 +65,27 @@ export function buildPoolBanner(pool: BudgetPool, cur: string, dec: number, onCl
  * 标题上写的是抵消后的数（那才是「现在到底差多少」），所以这里只补前一半和补贴额：
  * 抵消前多花 ¥3,802.01 · 兼职补了 ¥494.65 → 标题里那个 3,307.36 就对得上了。
  */
+/**
+ * 抵进来的那笔钱叫什么：勾了几个分类就按勾的说（「兼职、稿费」），
+ * 一个都没勾到名字时退回「外快」。以前写死「兼职」，改了分类就对不上。
+ */
+function extraWord(pool: BudgetPool): string {
+	const names = (pool.extraNames || []).filter(Boolean);
+	return names.length ? names.join("、") : "外快";
+}
+
 function offsetText(pool: BudgetPool, money: (n: number) => string): string {
 	const before = pool.grossBalance;
 	const say = (n: number) => (n >= 0 ? `攒下 ${money(n)}` : `多花 ${money(-n)}`);
-	if (before < 0 && pool.balance < 0) return `抵消前多花 ${money(-before)} · 兼职补了 ${money(pool.extra)}`;
+	const w = extraWord(pool);
+	if (before < 0 && pool.balance < 0) return `抵消前多花 ${money(-before)} · ${w}补了 ${money(pool.extra)}`;
 	if (before < 0) {
 		return pool.balance > 0
-			? `抵消前多花 ${money(-before)} · 兼职补了 ${money(pool.extra)}，抵完还${say(pool.balance)}`
-			: `抵消前多花 ${money(-before)} · 兼职补了 ${money(pool.extra)}，正好抵平`;
+			? `抵消前多花 ${money(-before)} · ${w}补了 ${money(pool.extra)}，抵完还${say(pool.balance)}`
+			: `抵消前多花 ${money(-before)} · ${w}补了 ${money(pool.extra)}，正好抵平`;
 	}
-	// 本来就没超，兼职只是让总额更宽 —— 别把「攒下多少」说成「抵了多少」
-	return `抵消前${say(before)} · 兼职 ${money(pool.extra)} 也算了进来`;
+	// 本来就没超，这笔钱只是让总额更宽 —— 别把「攒下多少」说成「抵了多少」
+	return `抵消前${say(before)} · ${w} ${money(pool.extra)} 也算了进来`;
 }
 
 function savedSub(pool: BudgetPool, money: (n: number) => string): string {

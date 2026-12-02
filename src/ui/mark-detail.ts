@@ -1,4 +1,4 @@
-import { App, Modal, Notice } from "obsidian";
+import { App, Modal, Notice, setIcon } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { Entry } from "../types";
 import { availableYears, markedEntries } from "../selectors";
@@ -145,22 +145,25 @@ export class MarkDetailModal extends Modal {
 	}
 
 	/**
-	 * 每行一个 📌：这一条要不要摆到首页那张卡上。
+	 * 每行一个图钉：这一条要不要摆到首页那张卡上。
 	 *
-	 * 首页只放得下三条，所以由用户挑，而不是按日期替他取最近三条。
-	 * 已经挑满三条时再加就提示一句 —— 不悄悄挤掉他之前挑的那条。
+	 * 能摆几条由设置里的「首页记号卡摆几条」定（默认三条），所以由用户挑，
+	 * 而不是按日期替他取最近几条。已经摆满时再加就提示一句 —— 不悄悄挤掉他之前挑的那条。
 	 */
 	private homeBtn(e: Entry, picked: number): HTMLElement {
 		const on = e.home === true;
+		const max = Math.max(1, Math.min(9, this.plugin.store.data.settings.markHomeCount || 3));
 		const btn = el("button", {
 			cls: "lg-mark-pick" + (on ? " is-on" : ""),
-			attr: { type: "button", title: on ? t("从首页撤下这一条") : t("把这一条摆到首页") },
-			text: on ? "📌" : "📍"
+			attr: { type: "button", title: on ? t("从首页撤下这一条") : t("把这一条摆到首页") }
 		});
+		const ico = el("span", { cls: "lg-mark-pick-ico" });
+		setIcon(ico, on ? "pin" : "pin-off");
+		btn.appendChild(ico);
 		btn.addEventListener("click", (ev) => {
 			ev.stopPropagation();
-			if (!on && picked >= 3) {
-				new Notice(t("首页只放得下三条。先撤掉一条，再摆这条。"));
+			if (!on && picked >= max) {
+				new Notice(t("首页只放得下 {n} 条。先撤掉一条，再摆这条。", { n: max }));
 				return;
 			}
 			this.plugin.store.setHome(e.id, !on);

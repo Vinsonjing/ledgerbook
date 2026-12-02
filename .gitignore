@@ -4,3 +4,5 @@ _build-backup/
 *.log
 test/
 *.log
+# 本地调试脚本（会把 LICENSE_ENFORCE 改成 false，绝不能进仓库）
+_lic*.mjs

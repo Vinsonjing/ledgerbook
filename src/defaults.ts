@@ -93,6 +93,8 @@ export const DEFAULT_SETTINGS: LedgerSettings = {
 	decimal: 2,
 	showIncomeInCalendar: true,
 	dailyBudgetHint: true,
+	markHomeCount: 3,
+	subSoonDays: 7,
 	travelPerDay: 180,
 	// 补贴天数默认按自然日数；改成 workday 就只数周一到周五
 	travelDayMode: "natural",

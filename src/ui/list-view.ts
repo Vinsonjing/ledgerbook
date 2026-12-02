@@ -257,8 +257,9 @@ export class ListView extends ItemView {
 				})
 			);
 		}
-		// 兼职：分类上标了「计入总额」的收入，和「好运」分开标 —— 这是辛苦钱，不是天上掉的
-		if (e.kind === "income" && cat?.extra) nameLine.appendChild(el("span", { cls: "lg-lnote-tag is-extra", text: "兼职" }));
+		// 抵进预算的收入：分类上勾了「算进预算池」的，标一个分类名 —— 这是辛苦钱，不是天上掉的。
+		// 写死「兼职」的话，用户改了勾选就对不上
+		if (e.kind === "income" && cat?.extra) nameLine.appendChild(el("span", { cls: "lg-lnote-tag is-extra", text: cat.name }));
 		nameLine.appendChild(activeDocument.createTextNode((e.icon ? e.icon + " " : "") + (e.note || "—")));
 		nameCell.appendChild(nameLine);
 		if (e.memo) nameCell.appendChild(el("span", { cls: "lg-lnote-memo", text: e.memo }));

@@ -363,6 +363,10 @@ export interface LedgerSettings {
 	showIncomeInCalendar: boolean;
 	/** 高亮超出日均预算的日子 */
 	dailyBudgetHint: boolean;
+	/** 首页记号卡里最多摆几条记录（默认 3）。手挑的那几条优先 */
+	markHomeCount?: number;
+	/** 订阅还有几天到期就标成「快到期」、并常显「续了」按钮（默认 7） */
+	subSoonDays?: number;
 	/** 出差补贴的默认标准：每天多少（自然日）。新建报销单时带出来，每段还能单独改 */
 	travelPerDay: number;
 	/**

@@ -486,6 +486,13 @@ export const EN: Record<string, string> = {
 	"小数位": "Decimal places",
 	"日历里显示收入": "Show income in calendar",
 	"高亮超日均的日期": "Highlight days over the daily average",
+	"首页记号卡摆几条": "Entries on the mark card",
+	"首页那张记号卡最多列几条记录。手动挑过的优先，没挑就按最近的排。":
+		"How many entries the mark card lists. Hand-picked ones come first; otherwise the latest ones.",
+	"订阅提前几天提醒": "Remind me before renewal",
+	"离续费日还剩几天时，那条订阅标成「快到期」，并把「续了」按钮常显。":
+		"Days before the renewal date when a subscription is marked due and the renew button stays visible.",
+	"首页只放得下 {n} 条。先撤掉一条，再摆这条。": "The home card only fits {n}. Unpin one first.",
 	"收支分类": "Categories",
 	"从 CSV 导入": "Import CSV",
 	"导出 CSV": "Export CSV",

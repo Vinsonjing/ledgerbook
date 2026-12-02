@@ -16,6 +16,12 @@
 	--lg-border: var(--background-modifier-border);
 	--lg-muted: var(--text-muted);
 	--lg-radius: 10px;
+	--lg-radius-sm: 6px;
+	/* 控件高度收成几档：主控件、次要按钮、工具栏页签。别的地方一律引用这几档，
+	   否则同排的日期框 28、输入框 30，看着就是参差的 */
+	--lg-ctl-h: 30px;
+	--lg-ctl-h-sm: 26px;
+	--lg-ctl-h-xs: 24px;
 }
 
 .theme-dark .lg-view,
@@ -35,6 +41,18 @@
 	padding: 0;
 	overflow: hidden;
 	background: var(--background-primary);
+}
+
+/* 键盘走到哪就亮哪：以前只有 hover，Tab 键摸黑找焦点 */
+.lg-view button:focus-visible,
+.lg-modal button:focus-visible,
+.lg-settings button:focus-visible,
+.lg-view input:focus-visible,
+.lg-modal input:focus-visible,
+.lg-view select:focus-visible,
+.lg-modal select:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 1px;
 }
 
 /* ---------- 工具栏 ---------- */
@@ -107,9 +125,9 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	height: 30px;
+	height: var(--lg-ctl-h);
 	padding: 0 12px;
-	border-radius: 7px;
+	border-radius: var(--lg-radius-sm);
 	border: 1px solid var(--lg-border);
 	background: transparent;
 	color: var(--text-normal);
@@ -1679,7 +1697,7 @@ input.lg-multi-amt {
 
 .lg-input {
 	width: 100%;
-	height: 30px;
+	height: var(--lg-ctl-h);
 	font-size: 12.5px;
 }
 
@@ -2289,6 +2307,14 @@ body.is-mobile .lg-container .view-header {
 .lg-empty-emoji {
 	font-size: 36px;
 	line-height: 1.2;
+	display: flex;
+	justify-content: center;
+}
+
+.lg-empty-emoji svg {
+	width: 34px;
+	height: 34px;
+	color: var(--text-faint);
 }
 
 .lg-empty-state h3 {
@@ -2930,7 +2956,7 @@ body.is-mobile .lg-container .view-header {
 
 .lg-input-date {
 	width: 132px;
-	height: 28px;
+	height: var(--lg-ctl-h);
 	font-size: 11.5px;
 }
 
@@ -3063,7 +3089,7 @@ body.is-mobile .lg-container .view-header {
 }
 
 .lg-btn-sm {
-	height: 26px;
+	height: var(--lg-ctl-h-sm);
 	padding: 0 10px;
 	font-size: 11.5px;
 }
@@ -4319,7 +4345,12 @@ body.is-mobile .lg-container .view-header {
 
 /* 逐条「上首页」：没挑过是空心图钉，挑上了才实心 */
 .lg-mark-pick {
-	padding: 0 2px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	padding: 0;
 	border: 0;
 	background: transparent;
 	box-shadow: none;
@@ -4327,10 +4358,21 @@ body.is-mobile .lg-container .view-header {
 	line-height: 1;
 	opacity: 0.35;
 	cursor: pointer;
+	border-radius: var(--lg-radius-sm);
+}
+
+.lg-mark-pick-ico {
+	display: inline-flex;
+}
+
+.lg-mark-pick-ico svg {
+	width: 14px;
+	height: 14px;
 }
 
 .lg-mark-pick:hover {
 	opacity: 0.8;
+	background: var(--background-modifier-hover);
 }
 
 .lg-mark-pick.is-on {
@@ -6212,6 +6254,16 @@ body.lg-dragging-chip * {
 	font-size: 17px;
 	line-height: 1;
 	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+}
+
+.lg-pool-ico svg {
+	width: 17px;
+	height: 17px;
 }
 
 .lg-pool-main {

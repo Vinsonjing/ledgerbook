@@ -495,6 +495,8 @@ export class MonthView extends ItemView {
 	/** 订阅清单里的一行：名字、价格、续订日。日期才是最要紧的那一栏 */
 	private buildSubRow(it: SubItem, cur: string, dec: number): HTMLElement {
 		const cat = this.plugin.store.category(it.entry.categoryId);
+		// 提前几天算「快到期」由设置决定，默认 7 天
+		const soonDays = Math.max(0, Math.min(60, this.plugin.store.data.settings.subSoonDays ?? 7));
 		const row = el("div", { cls: "lg-sub-item" + (it.stale ? " is-stale" : "") });
 		row.appendChild(el("span", { cls: "lg-sub-emo", text: it.entry.icon || cat?.icon || "🔁" }));
 
@@ -525,7 +527,7 @@ export class MonthView extends ItemView {
 			} else if (it.daysLeft === 0) {
 				tip = "就是今天";
 				tipCls = " is-soon";
-			} else if (it.daysLeft <= 7) {
+			} else if (it.daysLeft <= soonDays) {
 				tip = `${it.daysLeft} 天后`;
 				tipCls = " is-soon";
 			} else {
@@ -536,7 +538,7 @@ export class MonthView extends ItemView {
 		// 平时藏着（窄栏里放不下），到期/过期的时候才常显 —— 那才是要动手的时候。
 		const renew = el("button", { cls: "lg-sub-act", attr: { type: "button" }, text: "续了" });
 		renew.setAttribute("title", `按今天的日期再记一笔 ${fmtMoney(it.amount, cur, dec)}`);
-		if (!it.stale && it.daysLeft <= 7) row.classList.add("is-due");
+		if (!it.stale && it.daysLeft <= soonDays) row.classList.add("is-due");
 		renew.addEventListener("click", (ev) => {
 			ev.stopPropagation();
 			const copy = this.plugin.store.duplicateEntry(it.entry.id, "today");
@@ -760,10 +762,11 @@ export class MonthView extends ItemView {
 		body.appendChild(big);
 
 		const list = el("div", { cls: "lg-flag-list" });
-		// 首页只摆得下三条。挑过「上首页」的，就按用户挑的摆（最多三条）；
-		// 一条都没挑过时才回落到最近的几条 —— 不是替他按日期决定
+		// 首页摆得下几条由设置决定（默认三条）。挑过「上首页」的按用户挑的摆，
+		// 一条都没挑过时才回落到最近的几条 —— 不替用户按日期决定
+		const maxHome = Math.max(1, Math.min(9, this.plugin.store.data.settings.markHomeCount || 3));
 		const picked = rows.filter((e) => e.home === true);
-		const shown = picked.length ? picked.slice(0, 3) : rows.slice(0, 3);
+		const shown = picked.length ? picked.slice(0, maxHome) : rows.slice(0, maxHome);
 		shown.forEach((e) => {
 			const cat = this.plugin.store.category(e.categoryId);
 			const row = el("div", { cls: "lg-flag-row" });
