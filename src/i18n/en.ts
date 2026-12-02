@@ -513,7 +513,7 @@ export const EN: Record<string, string> = {
 	"生活大盘": "Life Dashboard",
 	"Obsidian 一屏总览": "A one-screen overview for Obsidian",
 	"公众号": "WeChat",
-	"今日喝什么粥": "Today's Congee",
+	"粥簿 Cieu": "Zhoubu Cieu",
 	"小红书": "Xiaohongshu",
 	"B站": "Bilibili",
 	"微信": "WeChat",
@@ -524,7 +524,7 @@ export const EN: Record<string, string> = {
 	"支付宝": "Alipay",
 	"{p}收款码": "{p} payment code",
 	"如果这个插件帮到了你，欢迎请我喝杯咖啡。": "If this plugin has been useful, you're welcome to buy me a coffee.",
-	"粥记 · 一个人的工具箱": "Zhouji · a one-person toolbox",
+	"粥簿 · 一个人的工具箱": "Zhoubu · a one-person toolbox",
 
 	// 设置页（声明式那一版的标题与动作）
 	"常规": "General",
@@ -616,12 +616,12 @@ export const EN: Record<string, string> = {
 		"Recording, details, yearly, stats and savings are free forever and none of your records were touched. Budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims are the five advanced modules — one key opens them all.",
 	"试用已结束，进阶模块已收起。填上授权码即解锁；五个全开 ¥6.6 一次买断，记账、月视图、明细、年度、统计、储蓄一直免费。":
 		"Trial over — advanced modules are hidden. A license key unlocks them: ¥6.6 for all five, one-time. Recording, month view, details, yearly, stats and savings stay free.",	"¥9.9 一次买断，永久可用。购买方式见插件说明页（设置 → 第三方插件 → Ledgerbook）。": "One-time purchase of ¥9.9, yours forever. How to buy is described on the plugin page (Settings → Community plugins → Ledgerbook).",
-	"试用已结束，进阶模块已收起。五个全开 ¥6.6 一次买断，记账、月视图、明细、年度、统计、储蓄一直免费。要买就上小红书搜「今日喝什么粥」私信我，把邮箱发我，码回你私信，粘在这里激活。":
-		"Trial over — advanced modules are hidden. All five are a one-time ¥6.6; recording, month view, details, yearly, stats and savings stay free. To buy, message the Xiaohongshu account \"今日喝什么粥\" with your email, and the key comes back in that chat — paste it here to activate.",
-	"还没激活。五个进阶模块（预算、订阅/储值卡、大件摊销、物品比价、出差报销）一次买断 ¥6.6，记账、月视图、明细、年度、统计、储蓄一直免费。要买就上小红书搜「今日喝什么粥」私信我，把邮箱发我，码回你私信，粘在这里激活。":
-		"Not activated yet. The five advanced modules (budgets, subscriptions & prepaid cards, large-purchase amortisation, cost-per-use, trip claims) are a one-time ¥6.6; recording, month view, details, yearly, stats and savings stay free. To buy, message the Xiaohongshu account \"今日喝什么粥\" with your email and paste the key it sends back here.",
-	"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。到小红书搜「今日喝什么粥」私信我下单，买完把邮箱发我，码回你小红书私信。":
-		"All five for ¥{all} — one-time, no subscription, and future features are included without entering a new key. Order by messaging the Xiaohongshu account \"今日喝什么粥\" and send your email there; the key is delivered in that chat.",
+	"试用已结束，进阶模块已收起。五个全开 ¥6.6 一次买断，记账、月视图、明细、年度、统计、储蓄一直免费。要买就上小红书搜「粥簿 Cieu」私信我，把邮箱发我，码回你私信，粘在这里激活。":
+		"Trial over — advanced modules are hidden. All five are a one-time ¥6.6; recording, month view, details, yearly, stats and savings stay free. To buy, message the Xiaohongshu account \"Zhoubu Cieu\" with your email, and the key comes back in that chat — paste it here to activate.",
+	"还没激活。五个进阶模块（预算、订阅/储值卡、大件摊销、物品比价、出差报销）一次买断 ¥6.6，记账、月视图、明细、年度、统计、储蓄一直免费。要买就上小红书搜「粥簿 Cieu」私信我，把邮箱发我，码回你私信，粘在这里激活。":
+		"Not activated yet. The five advanced modules (budgets, subscriptions & prepaid cards, large-purchase amortisation, cost-per-use, trip claims) are a one-time ¥6.6; recording, month view, details, yearly, stats and savings stay free. To buy, message the Xiaohongshu account \"Zhoubu Cieu\" with your email and paste the key it sends back here.",
+	"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。到小红书搜「粥簿 Cieu」私信我下单，买完把邮箱发我，码回你小红书私信。":
+		"All five for ¥{all} — one-time, no subscription, and future features are included without entering a new key. Order by messaging the Xiaohongshu account \"Zhoubu Cieu\" and send your email there; the key is delivered in that chat.",
 	"试用中：还剩 {n} 天，五个进阶模块都能用；到期后它们会收起，免费部分不受影响。": "Trial: {n} day(s) left, all five advanced modules are available. After that they are hidden; the free part keeps working.",
 	"试用已结束，进阶模块已收起。填上授权码即解锁；记账、月视图、明细、年度、统计、储蓄一直免费。": "Trial over — advanced modules are hidden. Add a license key to unlock them; recording, month view, the entry list, year, stats and savings stay free.",
 	"「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 常规 最下面可以填。": "\"{name}\" is an advanced module — add a license key to use it. You can paste one at the bottom of Settings → Ledgerbook → General.",
@@ -668,11 +668,12 @@ export const EN: Record<string, string> = {
 		"Not activated yet. Recording, month view, details, yearly, stats and savings stay free; the five advanced modules need a license key.",
 	"¥{p} 一次买断，五个进阶模块全开": "¥{p} once — all five advanced modules unlocked.",
 	"小红书号": "Xiaohongshu ID",
+	"小红书「粥簿 Cieu」": "Xiaohongshu “Zhoubu Cieu”",
 	"复制号": "Copy ID",
 	"号已复制，贴到小红书搜索框就行": "ID copied — paste it into Xiaohongshu search.",
 	"打开小红书": "Open Xiaohongshu",
-	"搜这个号或「今日喝什么粥」，私信我：要一个码 + 你的邮箱。码回你私信，粘在上面点「激活」。":
-		"Search this ID or \"今日喝什么粥\", then message me: ask for a key and leave your email. The key comes back in that chat — paste it above and press Activate.",
+	"搜这个号或「粥簿 Cieu」，私信我：要一个码 + 你的邮箱。码回你私信，粘在上面点「激活」。":
+		"Search this ID or \"Zhoubu Cieu\", then message me: ask for a key and leave your email. The key comes back in that chat — paste it above and press Activate.",
 	"复制不了，手动记一下：{id}": "Couldn't copy — note it down manually: {id}",
 
 	"去购买": "Buy now",

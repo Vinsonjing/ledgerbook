@@ -20,16 +20,16 @@ import { renderGeneral, renderLicenseBlock } from "./settings-general";
  */
 const MAKER = {
 	name: "Cieu",
-	brand: "粥记",
+	brand: "粥簿",
 	alias: "CieuDziengx",
-	role: "粥记 · 一个人的工具箱",
+	role: "粥簿 · 一个人的工具箱",
 	works: [
 		{ name: "Ledgerbook", desc: "Obsidian 记账插件" },
 		{ name: "生活大盘", desc: "Obsidian 一屏总览" }
 	],
-	follow: [{ name: "今日喝什么粥", channels: ["公众号", "小红书", "B站"] }],
+	follow: [{ name: "粥簿 Cieu", channels: ["公众号", "小红书", "B站"] }],
 	contacts: [
-		{ label: "小红书", value: "今日喝什么粥", copy: true, url: "" },
+		{ label: "小红书", value: "粥簿 Cieu", copy: true, url: "" },
 		{ label: "微信", value: "CieuDziengx", copy: true, url: "" },
 		{ label: "GitHub", value: "Vinsonjing", copy: false, url: "https://github.com/Vinsonjing" },
 		{ label: "邮箱", value: "zjv8324@163.com", copy: true, url: "" }
