@@ -23,12 +23,31 @@ export interface Spread {
 }
 
 /**
- * 手动打的两种记号：
- * - bad：这一笔花得不值（糟糕的支出）
- * - lucky：这一笔是意外之喜（好运多多）
- * 只是记号，不影响任何统计口径，别把它当分类用。
+ * 手动打的一个记号（mark）。
+ *
+ * 以前只有两种，写死在代码里：bad（花得不值）、lucky（意外之喜）。
+ * 现在记号由用户在设置里自己定义（见 MarkDef），这里只留 id ——
+ * 老的 "bad" / "lucky" 仍然有效，是两条内置记号的 id，所以老账本不用迁移。
+ * 记号只用来「回头看」，不影响任何统计口径，别把它当分类用。
  */
-export type Mark = "bad" | "lucky";
+export type Mark = string;
+
+/** 一个可自定义的记号：支出和收入各管各的 */
+export interface MarkDef {
+	id: string;
+	/** 显示名，用户可改 */
+	name: string;
+	/** 一个 emoji */
+	icon: string;
+	/** 只对支出用，还是只对收入用 */
+	kind: "expense" | "income";
+	/** 置顶：月视图最上方会为它留一张卡 */
+	pinned: boolean;
+	/** 内置的两条（bad / lucky）不能删，只能改名、改图标、取消置顶 */
+	builtin?: boolean;
+	/** 勾上这个记号时，是否追问一句「为什么」（糟糕的支出用得上） */
+	askReason?: boolean;
+}
 
 /**
  * 订阅的扣费周期。
@@ -353,8 +372,15 @@ export interface LedgerSettings {
 	 *
 	 * 「大件」「糟糕的支出」这些名字是我起的，别人不一定想这么叫 ——
 	 * 存在设置里，实心值是用户自己改过的，取的时候「改过的」优先，没改的用默认。
+	 * （记号卡片已改由 marks 里的 name / icon 决定，这里只剩 goal / service 在用）
 	 */
 	cards?: Partial<Record<CardKey, CardLabel>>;
+	/**
+	 * 自定义记号：支出记号、收入记号都在这张表里。
+	 * 老的账本没有这一格，读进来时补上内置的 bad / lucky（见 defaults.ts 的 DEFAULT_MARKS），
+	 * 历史记录上的 mark 字段原样保留，不迁移、不丢。
+	 */
+	marks?: MarkDef[];
 }
 
 export type CardKey = "goal" | "service" | "bad" | "lucky";
@@ -685,6 +711,8 @@ export interface ListFilter {
 	kind: Kind | "all";
 	/** 选中的分类 id，空 = 不限 */
 	cats: string[];
+	/** 选中的记号 id，空 = 不限；只挑它们，不是排除 */
+	marks?: string[];
 	/** all / year / month / custom */
 	preset: "all" | "year" | "month" | "custom";
 	from: string;

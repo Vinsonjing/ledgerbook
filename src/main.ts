@@ -62,6 +62,8 @@ const ALL_VIEWS = [
 export default class FinanceLedgerPlugin extends Plugin {
 	store!: LedgerStore;
 	settings: PluginSettings = { ...DEFAULT_PLUGIN_SETTINGS };
+	/** 设置面板实例：卡片上的铅笔要能直接跳过去 */
+	settingTab?: LedgerSettingTab;
 	ui = {
 		month: todayISO().slice(0, 7),
 		year: new Date().getFullYear(),
@@ -158,7 +160,8 @@ export default class FinanceLedgerPlugin extends Plugin {
 			}
 		});
 
-		this.addSettingTab(new LedgerSettingTab(this.app, this));
+		this.settingTab = new LedgerSettingTab(this.app, this);
+		this.addSettingTab(this.settingTab);
 
 		this.registerEvent(
 			this.app.vault.on("modify", (file) => {
@@ -325,6 +328,25 @@ export default class FinanceLedgerPlugin extends Plugin {
 		const leaf = workspace.getLeaf("tab");
 		await leaf.setViewState({ type, active: true });
 		await workspace.revealLeaf(leaf);
+	}
+
+	/**
+	 * 打开设置面板并停在某一页。
+	 *
+	 * 卡片上的铅笔走这里：改名字、改图标、要不要置顶，都收在「标记」页里，
+	 * 不再为每张卡单独做一个弹窗。
+	 * `app.setting` 不是 Obsidian 的公开 API，取不到就退化成普通打开 —— 不能因为跳转失败就打不开设置。
+	 */
+	openSettings(tab: "general" | "marks" | "modules" | "about" = "general"): void {
+		const setting = (
+			this.app as unknown as {
+				setting?: { open?: () => void; openTabById?: (id: string) => void };
+			}
+		).setting;
+		setting?.open?.();
+		setting?.openTabById?.(this.manifest.id);
+		// 面板刚打开时 containerEl 还没画完，等一拍再切页
+		window.setTimeout(() => this.settingTab?.openTab(tab), 40);
 	}
 
 	openEntry(opts: EntryModalOptions): void {

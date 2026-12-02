@@ -3,6 +3,7 @@ import type FinanceLedgerPlugin from "./main";
 import { allWorkouts } from "./workout-bridge";
 import { PERSONAL } from "./personal";
 import { DATA_VERSION, DEFAULT_ACCOUNTS, DEFAULT_ACTIVITIES, DEFAULT_HABITS, DEFAULT_SETTINGS, createDefaultData } from "./defaults";
+import { markById, markList, newMarkId, normalizeMarks } from "./marks";
 import type {
 	Account,
 	Activity,
@@ -23,6 +24,7 @@ import type {
 	Kind,
 	LedgerData,
 	Mark,
+	MarkDef,
 	PrepaidCard,
 	Project,
 	SavingLine,
@@ -467,6 +469,9 @@ export class LedgerStore {
 
 		// 补齐缺失字段，保证聚合稳定
 		if (!data.settings.goals || typeof data.settings.goals !== "object") data.settings.goals = {};
+		// 自定义记号：老账本没有这一格，补上内置的「糟糕 / 好运」；
+		// 记录上的 mark 原样留着，不迁移
+		normalizeMarks(data.settings);
 		// 早期的「食物开销联动」已经下线了，老账本里可能还留着这段配置和记录上的 foodMealId。
 		// 记录上的会在下面逐字段重建时自然丢掉，设置这段得主动清掉，不然会一直跟着账本文件走。
 		delete (data.settings as unknown as Record<string, unknown>).foodSync;
@@ -533,9 +538,10 @@ export class LedgerStore {
 				let categoryId = e.categoryId;
 				const cat = catById.get(categoryId);
 				if (!cat || cat.kind !== kind) categoryId = fallback[kind];
-				// 记号跟类型绑死：支出只认 bad，收入只认 lucky。写串了就丢掉，不让它污染卡片
-				const mark: Mark | undefined =
-					e.mark === "bad" && kind === "expense" ? "bad" : e.mark === "lucky" && kind === "income" ? "lucky" : undefined;
+				// 记号：以前只认写死的 bad / lucky，现在记号是用户自己定义的，
+				// 读盘时原样保留 id —— 认不认得出交给后面的 marks 表，
+				// 删掉某个记号也不清记录上的字段，数据不丢
+				const mark: Mark | undefined = typeof e.mark === "string" && e.mark.trim() ? e.mark.trim() : undefined;
 				const date = precision === "month" ? e.date.slice(0, 7) : e.date.slice(0, 10);
 				// 关联的储值卡先原样留着，等 cards 读出来之后再清掉指向已删卡的
 				const cardId = kind === "expense" && typeof e.cardId === "string" ? e.cardId : undefined;
@@ -572,7 +578,7 @@ export class LedgerStore {
 					memo: e.memo || undefined,
 					icon: e.icon || undefined,
 					mark,
-					badReason: mark === "bad" ? e.badReason || undefined : undefined,
+					badReason: mark && markById(data.settings, mark)?.askReason ? e.badReason || undefined : undefined,
 					spread,
 					// 订阅标记：漏了这一行，每次重载 Obsidian 都会把「按月/按年」抹掉
 					// 临时支出和订阅互斥，手改账本写串了就以「会出掉」为准
@@ -1043,11 +1049,13 @@ export class LedgerStore {
 		// 备注是「一行」纯文本，换行一律压成空格
 		const memo = (input.memo || "").replace(/[\r\n]+/g, " ").trim();
 		const markInput = input.mark;
-		// 记号只允许挂在对应的方向上：支出 bad、收入 lucky
+		// 记号：必须是设置里真有、且方向对得上的那个 id。
+		// 以前的写死校验（支出只认 bad）挡不住用户自己加的记号，改查表；
+		// 表里没有的 id 一律当没填，别让界面认不出的字符串混进账本
 		const markOf = (): Mark | undefined => {
-			if (markInput === "bad") return input.kind === "expense" ? "bad" : undefined;
-			if (markInput === "lucky") return input.kind === "income" ? "lucky" : undefined;
-			return undefined;
+			const def = markById(this.data.settings, markInput);
+			if (!def || def.kind !== input.kind) return undefined;
+			return def.id;
 		};
 		const existing = input.id ? this.data.entries.find((e) => e.id === input.id) : undefined;
 		/**
@@ -1062,7 +1070,8 @@ export class LedgerStore {
 		 * 否则以后重新勾上会冒出一句跟这次无关的旧理由。
 		 */
 		const reasonOf = (prev?: string): string | undefined => {
-			if (markOf() !== "bad") return undefined;
+			// 只有开了「追问原因」的记号才留得住这句
+			if (!markById(this.data.settings, markOf())?.askReason) return undefined;
 			if (input.badReason === undefined) return prev;
 			return (input.badReason || "").replace(/[\r\n]+/g, " ").trim() || undefined;
 		};
@@ -2767,6 +2776,47 @@ export class LedgerStore {
 		if (next.title || next.icon) this.data.settings.cards[key] = next;
 		else delete this.data.settings.cards[key];
 		this.touch();
+	}
+
+	/* ---------------- 记号（支出 / 收入自定义标记） ---------------- */
+
+	/** 新增一个记号。新加的不置顶 —— 别让加个记号就把首屏撑开 */
+	addMark(kind: Kind, name: string, icon: string): MarkDef {
+		const def: MarkDef = {
+			id: newMarkId(),
+			name: name.trim() || (kind === "income" ? "收入记号" : "支出记号"),
+			icon: (icon || "").trim() || "🔖",
+			kind,
+			pinned: false
+		};
+		markList(this.data.settings).push(def);
+		this.touch();
+		return def;
+	}
+
+	/** 改名 / 换图标 / 置顶 / 要不要追问原因。内置的也能改，只是删不掉 */
+	updateMark(id: string, patch: Partial<MarkDef>): void {
+		const def = markList(this.data.settings).find((m) => m.id === id);
+		if (!def) return;
+		if (patch.name !== undefined) def.name = patch.name.trim() || def.name;
+		if (patch.icon !== undefined) def.icon = patch.icon.trim() || def.icon;
+		if (patch.pinned !== undefined) def.pinned = patch.pinned;
+		if (patch.askReason !== undefined) def.askReason = patch.askReason;
+		this.touch();
+	}
+
+	/**
+	 * 删一个自定义记号。记录上的 mark 字段留着 ——
+	 * 手一抖删错了，把 id 加回来，历史还是那批记录；
+	 * 真不要了，界面上认不出这个记号，等于不存在。
+	 */
+	deleteMark(id: string): boolean {
+		const list = markList(this.data.settings);
+		const idx = list.findIndex((m) => m.id === id);
+		if (idx < 0 || list[idx].builtin) return false;
+		list.splice(idx, 1);
+		this.touch();
+		return true;
 	}
 
 	setGoal(year: number, text: string): void {

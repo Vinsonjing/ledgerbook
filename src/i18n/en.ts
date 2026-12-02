@@ -569,8 +569,6 @@ export const EN: Record<string, string> = {
 	"还没有授权码？¥9.9 一次买断，购买方式见插件说明页（Settings → Community plugins → Ledgerbook）。": "No license key yet? It is a one-time purchase of ¥9.9. How to buy is described on the plugin page (Settings → Community plugins → Ledgerbook).",
 	"只控制「界面里出不出现」，不动任何数据。关掉的模块，记录仍然留在账本里，重新打开就回来。带「进阶」标的模块要授权码才能打开。": "Controls whether a module shows up in the UI — no data is touched. Records stay in the ledger and come back when you turn it on again. Modules marked Advanced need a license key.",
 	"进阶 · 已解锁": "Advanced · unlocked",
-	"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。购买方式：小红书 / B 站搜「刻漏 Cieu」私信我。":
-		"All five for ¥{all} — one-time purchase, no subscription, and every feature added in later updates is included; you never re-enter a key. To buy: message me on Xiaohongshu / Bilibili, search “刻漏 Cieu”.",
 	"五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅，以后更新都包含。":
 		"Five advanced modules for ¥{p}: budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims — one-time purchase, no subscription, later updates included.",
 	"「{name}」是 {v}.x 新加的": "“{name}” was added in {v}.x",
@@ -584,8 +582,6 @@ export const EN: Record<string, string> = {
 	"这枚码已停用": "This key has been disabled",
 	"记账、月视图、明细、年度、统计、储蓄照旧免费，数据一条没动。":
 		"Recording, month view, the entry list, year, stats and savings stay free, and none of your data was touched.",
-	"五个全开 ¥{all}，一次买断、不订阅，当前大版本内永久可用（跨大版本的新功能另需新码）。购买方式：小红书 / B 站搜「刻漏 Cieu」私信我。":
-		"All five for ¥{all} — one-time purchase, no subscription, yours for the current major version (features added across a major version need a new key). To buy: message me on Xiaohongshu / Bilibili, search “刻漏 Cieu”.",
 	"这枚码签的是 {m}.x，现在是 {cur}.x：{cur}.x 的新功能要换新码。{m}.x 里照旧能用，数据一条没动。":
 		"This key was issued for {m}.x and you are on {cur}.x: features added in {cur}.x need a new key. It still works in {m}.x, and none of your data was touched.",
 	"这枚码已停用。记账、月视图、明细、年度、统计、储蓄照旧免费，数据一条没动。":
@@ -598,8 +594,6 @@ export const EN: Record<string, string> = {
 	"「{name}」这个模块还没解锁": "“{name}” is not unlocked yet",
 	"记账、明细、年度、统计、储蓄一直是免费的，你的记录一条都没动。预算、订阅储值卡、大件摊销、物品比价、出差报销这五个是进阶模块，可以只买你要的那一个。":
 		"Recording, details, yearly, stats and savings are free forever, and none of your records were touched. Budget, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims are the five advanced modules — buy only the ones you need.",
-	"单个 ¥{per}，五个全开 ¥{all}（一次买断，永久可用）。购买方式：小红书 / B 站搜「刻漏 Cieu」私信我。":
-		"¥{per} each, ¥{all} for all five (one-time purchase, yours forever). To buy: message me on Xiaohongshu / Bilibili, search “刻漏 Cieu”.",
 	" · 全部进阶模块": " · all advanced modules",
 	" · 已解锁：{list}": " · unlocked: {list}",
 	"试用已结束，进阶模块已收起。填上授权码即解锁；单个 ¥2、五个全开 ¥10，记账、月视图、明细、年度、统计、储蓄一直免费。":
@@ -610,18 +604,10 @@ export const EN: Record<string, string> = {
 	"五个进阶模块 ¥{p}：预算、订阅/储值卡、大件摊销、物品比价、出差报销 —— 一次买断，不订阅，当前大版本内有效。":
 		"Five advanced modules for ¥{p}: budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims — one-time purchase, no subscription, valid for the current major version.",
 	"¥{p} 全包解锁": "Unlock all for ¥{p}",
-	"五个全开 ¥{all}，一次买断、不订阅、永久可用。购买方式：小红书 / B 站搜「刻漏 Cieu」私信我。":
-		"All five for ¥{all} — one-time purchase, no subscription, yours forever. To buy: message me on Xiaohongshu / Bilibili，search “刻漏 Cieu”.",
 	"记账、明细、年度、统计、储蓄一直是免费的，你的记录一条都没动。预算、订阅储值卡、大件摊销、物品比价、出差报销这五个是进阶模块，一次全开。":
 		"Recording, details, yearly, stats and savings are free forever and none of your records were touched. Budgets, subscriptions & prepaid cards, cost-per-use, price comparison and trip claims are the five advanced modules — one key opens them all.",
 	"试用已结束，进阶模块已收起。填上授权码即解锁；五个全开 ¥6.6 一次买断，记账、月视图、明细、年度、统计、储蓄一直免费。":
 		"Trial over — advanced modules are hidden. A license key unlocks them: ¥6.6 for all five, one-time. Recording, month view, details, yearly, stats and savings stay free.",	"¥9.9 一次买断，永久可用。购买方式见插件说明页（设置 → 第三方插件 → Ledgerbook）。": "One-time purchase of ¥9.9, yours forever. How to buy is described on the plugin page (Settings → Community plugins → Ledgerbook).",
-	"试用已结束，进阶模块已收起。五个全开 ¥6.6 一次买断，记账、月视图、明细、年度、统计、储蓄一直免费。要买就上小红书搜「刻漏 Cieu」私信我，把邮箱发我，码回你私信，粘在这里激活。":
-		"Trial over — advanced modules are hidden. All five are a one-time ¥6.6; recording, month view, details, yearly, stats and savings stay free. To buy, message the Xiaohongshu account \"Kelou Cieu\" with your email, and the key comes back in that chat — paste it here to activate.",
-	"还没激活。五个进阶模块（预算、订阅/储值卡、大件摊销、物品比价、出差报销）一次买断 ¥6.6，记账、月视图、明细、年度、统计、储蓄一直免费。要买就上小红书搜「刻漏 Cieu」私信我，把邮箱发我，码回你私信，粘在这里激活。":
-		"Not activated yet. The five advanced modules (budgets, subscriptions & prepaid cards, large-purchase amortisation, cost-per-use, trip claims) are a one-time ¥6.6; recording, month view, details, yearly, stats and savings stay free. To buy, message the Xiaohongshu account \"Kelou Cieu\" with your email and paste the key it sends back here.",
-	"五个全开 ¥{all}，一次买断、不订阅，以后更新加的新功能都包含，不用重新填码。到小红书搜「刻漏 Cieu」私信我下单，买完把邮箱发我，码回你小红书私信。":
-		"All five for ¥{all} — one-time, no subscription, and future features are included without entering a new key. Order by messaging the Xiaohongshu account \"Kelou Cieu\" and send your email there; the key is delivered in that chat.",
 	"试用中：还剩 {n} 天，五个进阶模块都能用；到期后它们会收起，免费部分不受影响。": "Trial: {n} day(s) left, all five advanced modules are available. After that they are hidden; the free part keeps working.",
 	"试用已结束，进阶模块已收起。填上授权码即解锁；记账、月视图、明细、年度、统计、储蓄一直免费。": "Trial over — advanced modules are hidden. Add a license key to unlock them; recording, month view, the entry list, year, stats and savings stay free.",
 	"「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 常规 最下面可以填。": "\"{name}\" is an advanced module — add a license key to use it. You can paste one at the bottom of Settings → Ledgerbook → General.",
@@ -672,19 +658,39 @@ export const EN: Record<string, string> = {
 	"复制号": "Copy ID",
 	"号已复制，贴到小红书搜索框就行": "ID copied — paste it into Xiaohongshu search.",
 	"打开小红书": "Open Xiaohongshu",
-	"搜这个号或「刻漏 Cieu」，私信我：要一个码 + 你的邮箱。码回你私信，粘在上面点「激活」。":
-		"Search this ID or \"Kelou Cieu\", then message me: ask for a key and leave your email. The key comes back in that chat — paste it above and press Activate.",
 	"复制不了，手动记一下：{id}": "Couldn't copy — note it down manually: {id}",
 
 	"去购买": "Buy now",
-	"走上面的购买链接下单，付款后我把授权码发到你小红书私信 —— 真人发码，可能要等一会儿。拿到码粘到上面，点「激活」。":
-		"Buy through the link above. After payment I send the license key to your Xiaohongshu messages — a real person sends it, so it may take a while. Paste the key above and press Activate.",
 
 	"链接已复制，去浏览器粘贴打开": "Link copied — paste it into your browser to open.",
-	"点「去购买」会把购买链接复制到剪贴板，到浏览器打开就能下单。付款后我把授权码发到你小红书私信 —— 真人发码，可能要等一会儿；拿到码粘到上面点「激活」。":
-		"Press Buy now to copy the purchase link, then open it in your browser to order. After payment I send the license key to your Xiaohongshu messages — a real person sends it, so it may take a while. Paste the key above and press Activate.",
 
 	"点「去购买」会把购买链接复制到剪贴板，到浏览器打开就能下单。下单后商家会把授权码发给你 —— 真人发码，可能要等一会儿；拿到码粘到上面点「激活」。":
 		"Press Buy now to copy the purchase link, then open it in your browser to order. After you order, the shop sends you a license key — a real person sends it, so it may take a while. Paste the key above and press Activate.",
+
+	"记号": "Mark",
+	"全部": "All",
+	"还没有打过这个记号的记录。": "No records with this mark yet.",
+	"这一年还没有。": "Nothing this year.",
+	"点一下改这条（在这里也能取消记号）": "Click to edit — you can remove the mark here too",
+	"支出记号": "Expense marks",
+	"收入记号": "Income marks",
+	"+ 新增记号": "+ New mark",
+	"新支出记号": "New expense mark",
+	"新收入记号": "New income mark",
+	"还没有记号。": "No marks yet.",
+	"记号名字": "Mark name",
+	"放在首页": "Pin to top",
+	"追问原因": "Ask why",
+	"内置": "Built-in",
+	"删除这个记号": "Delete this mark",
+	"已删除。历史记录上的这个记号还在，只是认不出来了。": "Deleted. Past records keep the mark id, it just no longer has a name.",
+
+	"清除记号": "Clear marks",
+	"还没有记号 —— 设置 → 标记 里可以加一个。": "No marks yet — add one in Settings → Marks.",
+	"写一句为什么": "Write down why",
+	"累计": "Total",
+	"记号是记账时顺手打的一个标签：这笔花得不值、这笔是意外之喜、这笔是给猫花的……": "Marks are tags you drop on a record as you go: this one was a waste, this one was a nice surprise, this one was for the cat…",
+
+	"记号是记账时顺手打的一个标签：这笔花得不值、这笔是意外之喜、这笔是给猫花的……不影响任何统计口径，只用来回头看。放在首页的会占一张卡，不放的也能在明细里按它筛。": "Marks are tags you drop on a record as you go: this one was a waste, this one was a nice surprise, this one was for the cat… They don't change any totals — they're for looking back. Pinned marks get a card on the home view; the rest can still be filtered in the list view.",
 
 };

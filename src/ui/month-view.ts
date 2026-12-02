@@ -7,7 +7,8 @@ import { BudgetTableModal } from "./budget-table";
 import { CardModal } from "./card-modal";
 import { CardDetailModal } from "./card-detail";
 import { CardTitleModal, cardLabel } from "./card-title-modal";
-import type { Entry, Mark, MonthAgg } from "../types";
+import { MarkDetailModal } from "./mark-detail";
+import type { Entry, MarkDef, MonthAgg } from "../types";
 import {
 	daysInMonth,
 	fmtMoney,
@@ -27,6 +28,7 @@ import { ServicePickerModal } from "./service-picker";
 import { buildPoolBanner } from "./pool-banner";
 import { buildToolbar } from "./toolbar";
 import { clearDemo, hasDemo } from "../demo";
+import { pinnedMarks } from "../marks";
 
 export class MonthView extends ItemView {
 	private unsub?: () => void;
@@ -52,8 +54,6 @@ export class MonthView extends ItemView {
 	private swallowClick = false;
 	/** 右侧「订阅 / 充值」看哪一栏。切了会整页重画，所以存在视图上而不是 DOM 上 */
 	private recurTab: "sub" | "card" = "sub";
-	/** 「糟糕 / 好运」卡片展开了没。重画会丢 DOM 状态，所以记在实例上 */
-	private flagExpanded = new Set<Mark>();
 
 	constructor(leaf: WorkspaceLeaf, private plugin: FinanceLedgerPlugin) {
 		super(leaf);
@@ -198,12 +198,17 @@ export class MonthView extends ItemView {
 	private buildTopCards(year: number): HTMLElement {
 		const wrap = el("div", { cls: "lg-topcards" });
 		wrap.appendChild(this.buildGoalCard(year));
-		// 「大件」是能关的模块：关掉就少一张卡，栅格跟着从四列变三列，不留空位
+		// 「大件」是能关的模块：关掉就少一张卡，栅格跟着变，不留空位
 		const withService = this.plugin.moduleOn("service");
 		if (withService) wrap.appendChild(this.buildWuCard());
-		else wrap.addClass("is-three");
-		wrap.appendChild(this.buildFlagCard("bad"));
-		wrap.appendChild(this.buildFlagCard("lucky"));
+
+		// 记号卡片不再写死两张：设置里哪些记号「置顶」，这里就有几张
+		const marks = pinnedMarks(this.plugin.store.data.settings);
+		for (const m of marks) wrap.appendChild(this.buildMarkCard(m));
+
+		// 列数按卡片总数走，最多 4 列；多了换行，不会挤成一条缝
+		const total = (withService ? 2 : 1) + marks.length;
+		wrap.style.setProperty("--lg-cols", String(Math.max(1, Math.min(total, 4))));
 		return wrap;
 	}
 
@@ -662,31 +667,26 @@ export class MonthView extends ItemView {
 	}
 
 	/**
-	 * 「糟糕的支出 / 好运多多」：记完账顺手打的一个记号。
-	 * 不分月份，全部历史一起看 —— 这两个卡片是用来「回头看」的，
-	 * 攒了多少坑、碰了多少运气，跨月才看得清。
+	 * 一张记号卡片：设置里置顶了哪个记号，就长哪一张。
+	 *
+	 * 卡里只摆最近 3 笔 —— 顶部是并排的，全铺开会把日历挤下去。
+	 * 想看全就点「查看全部」，弹窗里按年翻，列表自己滚。
 	 */
-	private buildFlagCard(mark: Mark): HTMLElement {
+	private buildMarkCard(def: MarkDef): HTMLElement {
 		const data = this.plugin.store.data;
 		const cur = data.settings.currency;
 		const dec = data.settings.decimal;
-		const bad = mark === "bad";
-		const rows = markedEntries(data, mark);
+		const expense = def.kind === "expense";
+		const rows = markedEntries(data, def.id);
 		const total = rows.reduce((s, e) => s + e.amount, 0);
 
-		const card = el("div", { cls: "lg-flag-card" + (bad ? " is-bad" : " is-lucky") });
+		const card = el("div", { cls: "lg-flag-card" + (expense ? " is-bad" : " is-lucky") });
 		const head = el("div", { cls: "lg-flag-head" });
 		const title = el("div", { cls: "lg-flag-title" });
-		const label = cardLabel(this.plugin, bad ? "bad" : "lucky");
-		title.appendChild(el("span", { cls: "lg-flag-ico", text: label.icon }));
-		title.appendChild(el("span", { text: label.title }));
+		title.appendChild(el("span", { cls: "lg-flag-ico", text: def.icon }));
+		title.appendChild(el("span", { text: def.name }));
 		title.appendChild(
-			iconBtn(
-				"pencil",
-				"改这张卡片的标题和图标",
-				() => new CardTitleModal(this.app, this.plugin, bad ? "bad" : "lucky", () => this.render()).open(),
-				"lg-title-pencil"
-			)
+			iconBtn("pencil", "改这个记号的名字、图标、要不要置顶", () => this.plugin.openSettings("marks"), "lg-title-pencil")
 		);
 		head.appendChild(title);
 		head.appendChild(el("span", { cls: "lg-flag-count", text: rows.length ? `${rows.length} 笔` : "还没有" }));
@@ -696,7 +696,7 @@ export class MonthView extends ItemView {
 			card.appendChild(
 				el("div", {
 					cls: "lg-flag-empty",
-					text: bad ? "记账时勾一下，踩过的坑都记在这儿" : "记账时勾一下，运气都攒在这儿"
+					text: expense ? "记账时勾一下，这类支出都记在这儿" : "记账时勾一下，这类收入都记在这儿"
 				})
 			);
 			return card;
@@ -705,43 +705,38 @@ export class MonthView extends ItemView {
 		const body = el("div", { cls: "lg-flag-body" });
 		const big = el("div", { cls: "lg-flag-big" });
 		big.appendChild(el("div", { cls: "lg-flag-num", text: fmtMoney(total, cur, dec) }));
-		big.appendChild(el("div", { cls: "lg-flag-unit", text: bad ? "累计踩坑" : "累计运气" }));
+		big.appendChild(el("div", { cls: "lg-flag-unit", text: "累计" }));
 		body.appendChild(big);
 
-		// 只露出最近 3 笔，剩下的折在下面 —— 卡片在顶部并排，全铺开会把日历挤下去
-		const expanded = this.flagExpanded.has(mark);
-		const shown = expanded ? rows : rows.slice(0, 3);
-		const list = el("div", { cls: "lg-flag-list" + (expanded ? " is-expanded" : "") });
-		shown.forEach((e) => {
+		const list = el("div", { cls: "lg-flag-list" });
+		rows.slice(0, 3).forEach((e) => {
 			const cat = this.plugin.store.category(e.categoryId);
 			const row = el("div", { cls: "lg-flag-row" });
-			row.appendChild(el("span", { cls: "lg-flag-emo", text: e.icon || cat?.icon || (bad ? "💸" : "🍀") }));
+			row.appendChild(el("span", { cls: "lg-flag-emo", text: e.icon || cat?.icon || def.icon }));
 			const name = el("span", { cls: "lg-flag-name" });
 			name.appendChild(el("span", { cls: "lg-flag-note", text: e.note || cat?.name || "记录" }));
-			// 原因只对「糟糕」有意义，写过的才多占一行
+			// 原因只有开了「追问一句」的记号才有，写过的才多占一行
 			if (e.badReason) name.appendChild(el("span", { cls: "lg-flag-reason", text: e.badReason }));
 			row.appendChild(name);
 			row.appendChild(el("span", { cls: "lg-flag-amt", text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, cur, dec) }));
-			row.setAttribute("title", [`最近的一笔：${e.date}`, e.badReason ? `原因：${e.badReason}` : "", "点一下改这条（可在这里取消记号）"].filter(Boolean).join("\n"));
+			row.setAttribute("title", [`${e.date}`, e.badReason ? `原因：${e.badReason}` : "", "点一下改这条（可在这里取消记号）"].filter(Boolean).join("\n"));
 			row.addEventListener("click", () => this.plugin.openEntry({ entry: e }));
 			list.appendChild(row);
 		});
 		body.appendChild(list);
-		// 超过 3 笔才给这个开关；点完就地展开，列表内部滚动，卡片高度不失控
-		if (rows.length > 3) {
-			const more = el("button", {
-				cls: "lg-flag-more",
-				attr: { type: "button" },
-				text: expanded ? "收起" : `还有 ${rows.length - 3} 笔 · 展开`
-			});
-			more.addEventListener("click", (ev) => {
-				ev.stopPropagation();
-				if (expanded) this.flagExpanded.delete(mark);
-				else this.flagExpanded.add(mark);
-				this.render();
-			});
-			body.appendChild(more);
-		}
+
+		// 一律给入口：3 笔以内也让它能翻年份看，不只是「还有几笔」时才出现
+		const more = el("button", {
+			cls: "lg-flag-more",
+			attr: { type: "button" },
+			text: rows.length > 3 ? `查看全部 ${rows.length} 笔` : "按年查看"
+		});
+		more.addEventListener("click", (ev) => {
+			ev.stopPropagation();
+			new MarkDetailModal(this.app, this.plugin, def.id).open();
+		});
+		body.appendChild(more);
+
 		card.appendChild(body);
 
 		return card;

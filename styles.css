@@ -3276,7 +3276,8 @@ body.is-mobile .lg-container .view-header {
 
 .lg-topcards {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	/* 列数由 JS 按「目标 + 大件 + 置顶记号」的张数写进 --lg-cols，最多 4 列 */
+	grid-template-columns: repeat(var(--lg-cols, 4), minmax(0, 1fr));
 	gap: 10px;
 	padding: 10px 12px 0;
 	flex-shrink: 0;
@@ -4075,15 +4076,6 @@ body.is-mobile .lg-container .view-header {
 	border-top: 1px solid var(--lg-border);
 }
 
-/* 展开后列表自己滚，卡片不至于越长越高 */
-.lg-flag-list.is-expanded {
-	flex: 0 0 auto;
-	max-height: 216px;
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	padding-right: 2px;
-}
-
 .lg-flag-more {
 	align-self: flex-start;
 	margin-top: 5px;
@@ -4100,6 +4092,170 @@ body.is-mobile .lg-container .view-header {
 .lg-flag-more:hover {
 	background: var(--background-modifier-hover);
 	color: var(--text-muted);
+}
+
+/* --- 记号：全部记录弹窗 / 设置页里的标记管理 --- */
+
+.lg-mark-modal {
+	width: min(720px, 92vw);
+}
+
+.lg-mark-years {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-bottom: 10px;
+}
+
+.lg-mark-stat {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	padding: 6px 2px 10px;
+	border-bottom: 1px solid var(--lg-border);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-mark-count {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.lg-mark-sep {
+	color: var(--text-faint);
+}
+
+.lg-mark-total {
+	font-size: 15px;
+	font-weight: 700;
+}
+
+.lg-mark-list {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	max-height: 46vh;
+	overflow-y: auto;
+	margin-top: 6px;
+	padding-right: 2px;
+}
+
+.lg-mark-row {
+	display: grid;
+	grid-template-columns: 92px 18px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 6px;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.lg-mark-row:hover {
+	background: var(--background-modifier-hover);
+}
+
+.lg-mark-date {
+	font-size: 11px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-mark-emo {
+	text-align: center;
+}
+
+.lg-mark-name {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.lg-mark-note {
+	font-size: 13px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-mark-reason {
+	font-size: 11px;
+	color: var(--text-faint);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-mark-amt {
+	font-size: 13px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}
+
+.lg-mark-set-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin: 18px 0 8px;
+}
+
+.lg-mark-set-title {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.lg-mark-set-list {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.lg-mark-set-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 8px 10px;
+	border: 1px solid var(--lg-border);
+	border-radius: 8px;
+	background: var(--background-secondary);
+}
+
+.lg-mark-set-name {
+	flex: 1 1 160px;
+	min-width: 120px;
+}
+
+.lg-mark-set-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.lg-mark-set-toggle .lg-checkbox {
+	margin: 0;
+}
+
+.lg-mark-set-builtin {
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.lg-mark-set-del {
+	color: var(--text-faint);
+}
+
+.lg-mark-set-del:hover {
+	color: var(--lg-danger);
+}
+
+.lg-mark-set-empty {
+	font-size: 12px;
+	color: var(--text-faint);
 }
 
 .lg-flag-row {

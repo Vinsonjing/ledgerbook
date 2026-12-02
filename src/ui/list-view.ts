@@ -3,6 +3,7 @@ import type FinanceLedgerPlugin from "../main";
 import { VIEW_TYPE_LIST } from "../constants";
 import type { Entry, ListFilter } from "../types";
 import { netOf, projectRows, tripRows } from "../selectors";
+import { allMarks, markById } from "../marks";
 import type { ProjectRow, TripRow } from "../selectors";
 import { fmtMoney, saneDate, todayISO } from "../utils";
 import {capturePageScroll, clear, dot, el, iconBtn } from "./dom";
@@ -84,8 +85,9 @@ export class ListView extends ItemView {
 
 	private get filter(): ListFilter {
 		if (!this.plugin.ui.list) {
-			this.plugin.ui.list = { kind: "all", cats: [], preset: "all", from: "", to: "", q: "" };
+			this.plugin.ui.list = { kind: "all", cats: [], marks: [], preset: "all", from: "", to: "", q: "" };
 		}
+		if (!Array.isArray(this.plugin.ui.list.marks)) this.plugin.ui.list.marks = [];
 		return this.plugin.ui.list;
 	}
 
@@ -241,10 +243,16 @@ export class ListView extends ItemView {
 
 		const nameCell = el("span", { cls: "lg-lnote" });
 		const nameLine = el("span", { cls: "lg-lnote-name" });
-		// 记号放在名字最前面，名字太长被截断时也还能看见
-		if (e.mark) {
+		// 记号放在名字最前面，名字太长被截断时也还能看见。
+		// 名字和颜色都从设置里的记号表取 —— 用户把「糟糕的支出」改成别的叫法，这里跟着变
+		const def = markById(this.plugin.store.data.settings, e.mark);
+		if (e.mark && def) {
 			nameLine.appendChild(
-				el("span", { cls: "lg-lnote-tag " + (e.mark === "bad" ? "is-bad" : "is-lucky"), text: e.mark === "bad" ? "糟糕" : "好运" })
+				el("span", {
+					cls: "lg-lnote-tag " + (def.kind === "expense" ? "is-bad" : "is-lucky"),
+					attr: { title: def.name },
+					text: def.name.length > 4 ? def.name.slice(0, 4) : def.name
+				})
 			);
 		}
 		// 兼职：分类上标了「计入总额」的收入，和「好运」分开标 —— 这是辛苦钱，不是天上掉的
@@ -305,8 +313,9 @@ export class ListView extends ItemView {
 				})
 			);
 		}
-		// 糟糕的原因：单独一行，用淡红写出「为什么亏」
-		if (e.mark === "bad" && e.badReason) nameCell.appendChild(el("span", { cls: "lg-lnote-reason", text: e.badReason }));
+		// 原因那句：单独一行，用淡红写出「为什么」。是不是糟糕的支出已经不重要，
+		// 只要这条记录带着原因就摆出来
+		if (e.badReason) nameCell.appendChild(el("span", { cls: "lg-lnote-reason", text: e.badReason }));
 		if (e.spread) {
 			const each = e.amount / e.spread.count;
 			nameCell.appendChild(
@@ -661,6 +670,44 @@ export class ListView extends ItemView {
 				r2.appendChild(reset);
 			}
 			bar.appendChild(r2);
+		}
+
+		/* 记号 chips：连没置顶的也一起列出来 —— 「不摆在首屏」不等于「查不到」 */
+		const markCounts = new Map<string, number>();
+		pool.forEach((e) => {
+			if (e.mark) markCounts.set(e.mark, (markCounts.get(e.mark) || 0) + 1);
+		});
+		const markDefs = allMarks(this.plugin.store.data.settings).filter(
+			(m) => (f.kind === "all" || m.kind === f.kind) && markCounts.get(m.id)
+		);
+		if (markDefs.length) {
+			const r3 = el("div", { cls: "lg-filter-row lg-filter-marks" });
+			markDefs.forEach((m) => {
+				const on = (f.marks ?? []).includes(m.id);
+				const chip = el("button", { cls: "lg-fchip" + (on ? " is-on" : ""), attr: { type: "button", title: m.name } });
+				chip.appendChild(el("span", { text: m.icon }));
+				chip.appendChild(el("span", { text: m.name }));
+				chip.appendChild(el("span", { cls: "lg-fchip-n", text: String(markCounts.get(m.id) || 0) }));
+				chip.addEventListener("click", () => {
+					const list = f.marks ?? (f.marks = []);
+					const i = list.indexOf(m.id);
+					if (i >= 0) list.splice(i, 1);
+					else list.push(m.id);
+					this.resetSelection();
+					this.render();
+				});
+				r3.appendChild(chip);
+			});
+			if ((f.marks ?? []).length) {
+				const reset = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: "清除记号" });
+				reset.addEventListener("click", () => {
+					f.marks = [];
+					this.resetSelection();
+					this.render();
+				});
+				r3.appendChild(reset);
+			}
+			bar.appendChild(r3);
 		}
 
 		return bar;
@@ -1039,9 +1086,12 @@ export class ListView extends ItemView {
 		}
 		const q = f.q.trim().toLowerCase();
 		const cats = new Set(f.cats);
+		const marks = new Set(f.marks ?? []);
 		const out = this.plugin.store.data.entries.filter((e) => {
 			if (f.kind !== "all" && e.kind !== f.kind) return false;
 			if (cats.size && !cats.has(e.categoryId)) return false;
+			// 记号筛选：只挑选中的那几个。没打记号的一律不进（和分类一样是「只看这些」）
+			if (marks.size && !(e.mark && marks.has(e.mark))) return false;
 			const d = e.date.length === 7 ? `${e.date}-01` : e.date;
 			if (from && d < from) return false;
 			if (to && d > to) return false;

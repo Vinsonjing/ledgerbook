@@ -1,5 +1,5 @@
 import { resolveUiLang } from "./i18n";
-import type { Account, Activity, Category, Habit, LedgerData, LedgerSettings } from "./types";
+import type { Account, Activity, Category, Habit, LedgerData, LedgerSettings, MarkDef } from "./types";
 
 export const EXPENSE_CATEGORIES: Omit<Category, "kind">[] = [
 	{ id: "c-food", name: "餐饮", color: "#E8836B", icon: "🍜" },
@@ -96,8 +96,39 @@ export const DEFAULT_SETTINGS: LedgerSettings = {
 	travelPerDay: 180,
 	// 补贴天数默认按自然日数；改成 workday 就只数周一到周五
 	travelDayMode: "natural",
-	goals: {}
+	goals: {},
+	marks: defaultMarks()
 };
+
+/**
+ * 内置的两个记号。id 必须保持 "bad" / "lucky" ——
+ * 老账本里的 entry.mark 存的就是这两个字符串，换了 id 历史记录就对不上了。
+ *
+ * 每次调用都给一份新的：设置对象里存的是会被就地改写的数组，
+ * 共用同一份会让「新增一个记号」悄悄改到默认值上。
+ */
+export function defaultMarks(lang?: "zh" | "en"): MarkDef[] {
+	const en = (lang ?? resolveUiLang()) === "en";
+	return [
+		{
+			id: "bad",
+			name: en ? "Bad spending" : "糟糕的支出",
+			icon: "💸",
+			kind: "expense",
+			pinned: true,
+			builtin: true,
+			askReason: true
+		},
+		{
+			id: "lucky",
+			name: en ? "Lucky money" : "好运多多",
+			icon: "🍀",
+			kind: "income",
+			pinned: true,
+			builtin: true
+		}
+	];
+}
 
 /**
  * 4 = 存储格式改成「一条记录一行」的紧凑 JSON。
@@ -216,6 +247,7 @@ export function createDefaultData(): LedgerData {
 		habitLogs: [],
 		daily: [],
 		customFields: [],
-		settings: { ...DEFAULT_SETTINGS }
+		// 记号是会被就地改写的数组，必须单独给一份，不能和 DEFAULT_SETTINGS 共用
+		settings: { ...DEFAULT_SETTINGS, marks: defaultMarks() }
 	};
 }

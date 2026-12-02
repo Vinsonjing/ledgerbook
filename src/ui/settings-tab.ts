@@ -13,6 +13,7 @@ import { ConfirmModal } from "./modals";
 import { SkippedRowsModal } from "./skipped-modal";
 import { QR_ALIPAY, QR_WECHAT } from "./maker-assets";
 import { renderGeneral, renderLicenseBlock } from "./settings-general";
+import { renderMarks } from "./settings-marks";
 
 /**
  * 作者页上所有对外身份信息集中在这里 —— 换名字、换账号、换码都不用翻界面代码。
@@ -47,7 +48,7 @@ const MAP_LABEL: Record<string, string> = {
 export class LedgerSettingTab extends PluginSettingTab {
 	private timer: number | null = null;
 	/** 当前在哪个 tab 上：常规 / 模块 / 关于。切 tab 就整页重画，逻辑简单不易错 */
-	private activeTab: "general" | "modules" | "about" | null = null;
+	private activeTab: "general" | "marks" | "modules" | "about" | null = null;
 
 	constructor(app: App, public readonly plugin: FinanceLedgerPlugin) {
 		super(app, plugin);
@@ -84,6 +85,10 @@ export class LedgerSettingTab extends PluginSettingTab {
 			this.renderModules(body);
 			return;
 		}
+		if (this.activeTab === "marks") {
+			renderMarks(this.plugin, body);
+			return;
+		}
 		if (this.activeTab === "about") {
 			this.renderAbout(body);
 			return;
@@ -108,6 +113,12 @@ export class LedgerSettingTab extends PluginSettingTab {
 		else this.display();
 	}
 
+	/** 外部（卡片上的铅笔）直接切到某一页 */
+	openTab(tab: "general" | "marks" | "modules" | "about"): void {
+		this.activeTab = tab;
+		this.display();
+	}
+
 
 	/** 顶上三个胶囊 tab：常规 / 模块 / 关于。只重画 body，不重开设置页 */
 	private renderTabs(containerEl: HTMLElement): void {
@@ -115,6 +126,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		(
 			[
 				["general", "常规", "sliders-horizontal"],
+				["marks", "标记", "tags"],
 				["modules", "模块", "layout-grid"],
 				["about", "关于", "info"]
 			] as const
