@@ -99,9 +99,10 @@ export class MarkDetailModal extends Modal {
 			dateCell.appendChild(el("span", { text: e.date }));
 			row.appendChild(dateCell);
 			row.appendChild(el("span", { cls: "lg-mark-emo", text: e.icon || cat?.icon || def?.icon || "🔖" }));
-			// 和首页卡一样：标题是名称，下一行才是原因；分类不顶到标题位
+			// 和首页卡一样：标题是名称（note），下一行才是备注里写的原因（memo）；
+			// 分类不顶到标题位。老账本把原因用「 · 」拼在名称里，这里兜一下
 			const [head, ...tail] = (e.note || "").split("·").map((x) => x.trim());
-			const sub = tail.join(" · ");
+			const sub = (e.memo || "").trim() || tail.join(" · ");
 			const name = el("div", { cls: "lg-mark-name" });
 			name.appendChild(el("span", { cls: "lg-mark-note", text: head || cat?.name || t("记录") }));
 			if (sub) name.appendChild(el("span", { cls: "lg-mark-reason", text: sub }));

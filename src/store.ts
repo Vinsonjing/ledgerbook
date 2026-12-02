@@ -562,6 +562,21 @@ export class LedgerStore {
 							// 负数留着：那是「赢了的那几行」，抹掉之后净额账就只剩输的场次
 							.filter((it) => Number.isFinite(it.amount) && Math.abs(it.amount) >= ZERO)
 					: undefined;
+				// 名称只放「这一笔叫什么」。上一版把「糟糕的原因」拼进了名称（用「 · 」隔开），
+				// 编辑框里的标题就成了「空气净化器 · 用了几次就吃灰」—— 这里拆回备注。
+				// 幂等：拆过一次 memo 就有值，条件不再成立，重载不会重复拆
+				const rawNote = String(e.note || "").trim();
+				const sepAt = rawNote.indexOf(" · ");
+				const splitBad = mark === "bad" && sepAt > 0 && !String(e.memo || "").trim();
+				const noteText = splitBad ? rawNote.slice(0, sepAt).trim() : rawNote;
+				// 老账本里「糟糕的原因」是单独一栏（badReason），一并并进备注
+				const memoText = [
+					String(e.memo || "").trim(),
+					splitBad ? rawNote.slice(sepAt + 3).trim() : "",
+					String(e.badReason || "").trim()
+				]
+					.filter(Boolean)
+					.join(" · ");
 				return {
 					id: e.id || uid("e"),
 					kind,
@@ -570,12 +585,10 @@ export class LedgerStore {
 					month: monthKeyOf(e.date),
 					precision,
 					categoryId,
-					// 老账本里「糟糕的原因」是单独一栏，这一版把它并进备注：
-					// 一个记号不该额外逼人写第二句备注。并完就把字段丢掉，只做一次
-					note: [String(e.note || "").trim(), String(e.badReason || "").trim()].filter(Boolean).join(" · "),
+					note: noteText,
 					// 这里是一个字段一个字段重建的，漏一个就等于读盘时把它抹掉
 					items: items && items.length ? items : undefined,
-					memo: e.memo || undefined,
+					memo: memoText || undefined,
 					icon: e.icon || undefined,
 					mark,
 					spread,

@@ -162,7 +162,7 @@ export function defaultMarks(lang?: "zh" | "en"): MarkDef[] {
  * 14 = 收入分类里补一个「出差」（补贴、报销差额都往这儿记）。老账本升级时补上，
  * 已经有同名 / 同 id 的不重复加；删过的人下次也不会被硬塞回来。
  */
-export const DATA_VERSION = 14;
+export const DATA_VERSION = 15;
 
 /**
  * 新装用户看到的默认名字。英文界面下给英文，中文界面原样 ——

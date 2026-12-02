@@ -771,12 +771,13 @@ export class MonthView extends ItemView {
 			const cat = this.plugin.store.category(e.categoryId);
 			const row = el("div", { cls: "lg-flag-row" });
 			row.appendChild(el("span", { cls: "lg-flag-emo", text: e.icon || cat?.icon || def.icon }));
-			// 标题是这笔东西叫什么（备注里「·」之前那截），下面一行才是当时写的原因。
+			// 标题是这笔东西叫什么（note），下面一行才是备注里写的原因（memo）。
 			// 分类只用来选图标 —— 分类名是账本的分类法，不是这笔东西的名字，
-			// 拿它当标题，卡片上就只剩「电子设备 / 运动 / 住房」这种看不出买了什么的东西
+			// 拿它当标题，卡片上就只剩「电子设备 / 运动 / 住房」这种看不出买了什么的东西。
+			// 老账本曾把原因用「 · 」拼进名称，这里会拆开兜一下
 			const [head, ...tail] = (e.note || "").split("·").map((x) => x.trim());
 			const title = head || cat?.name || "记录";
-			const sub = tail.join(" · ");
+			const sub = (e.memo || "").trim() || tail.join(" · ");
 			const main = el("div", { cls: "lg-flag-main" });
 			main.appendChild(el("div", { cls: "lg-flag-name", text: title }));
 			if (sub) main.appendChild(el("div", { cls: "lg-flag-reason", text: sub }));

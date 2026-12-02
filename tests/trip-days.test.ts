@@ -124,3 +124,70 @@ describe("v14 —— 收入分类补「出差」", () => {
 		expect(out.categories.some((c) => c.id === "i-trip")).toBe(false);
 	});
 });
+
+describe("老账本的 badReason 并进备注（memo），不并进名称（note）", () => {
+	const raw = (): LedgerData => {
+		const d = data();
+		d.entries = [
+			{
+				id: "e1",
+				kind: "expense",
+				amount: 405,
+				date: "2026-01-20",
+				month: "2026-01",
+				precision: "day",
+				categoryId: d.categories.find((c) => c.kind === "expense")!.id,
+				note: "空气净化器",
+				memo: undefined,
+				badReason: "用了几次就吃灰，没有可用的场景",
+				mark: "bad",
+				createdAt: 1,
+				updatedAt: 1
+			}
+		];
+		return d;
+	};
+
+	it("名称保持干净，原因落到备注里", () => {
+		const out = migrate(raw());
+		const e = out.entries[0];
+		expect(e.note).toBe("空气净化器");
+		expect(e.memo).toBe("用了几次就吃灰，没有可用的场景");
+	});
+
+	it("本来就有备注的两段都留着，用「 · 」隔开", () => {
+		const d = raw();
+		d.entries[0].memo = "家里那台旧的滤芯也该换了";
+		const e = migrate(d).entries[0];
+		expect(e.note).toBe("空气净化器");
+		expect(e.memo).toBe("家里那台旧的滤芯也该换了 · 用了几次就吃灰，没有可用的场景");
+	});
+
+	it("没有 badReason 的老记录一个字段都不动", () => {
+		const d = raw();
+		d.entries[0].badReason = undefined;
+		d.entries[0].memo = "原来的备注";
+		const e = migrate(d).entries[0];
+		expect(e.note).toBe("空气净化器");
+		expect(e.memo).toBe("原来的备注");
+	});
+
+	it("上一版已经拼进名称的，读盘时拆回「名称 + 备注」", () => {
+		const d = raw();
+		d.entries[0].badReason = undefined;
+		d.entries[0].note = "空气净化器 · 用了几次就吃灰，没有可用的场景";
+		const e = migrate(d).entries[0];
+		expect(e.note).toBe("空气净化器");
+		expect(e.memo).toBe("用了几次就吃灰，没有可用的场景");
+	});
+
+	it("拆过一次之后重载不会再拆（幂等）", () => {
+		const d = raw();
+		d.entries[0].badReason = undefined;
+		d.entries[0].note = "空气净化器 · 用了几次就吃灰，没有可用的场景";
+		const once = migrate(d);
+		const twice = migrate(once);
+		expect(twice.entries[0].note).toBe("空气净化器");
+		expect(twice.entries[0].memo).toBe("用了几次就吃灰，没有可用的场景");
+	});
+});
