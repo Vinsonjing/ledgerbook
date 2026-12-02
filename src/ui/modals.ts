@@ -346,7 +346,14 @@ export class EntryModal extends Modal {
 		if (this.kind === "expense") {
 			if (svcOn) {
 				checkRow.appendChild(
-					this.buildCheckChip("🧰", "大件", this.wantService, "收编为耐用品，按天/按次摊本钱", (v) => (this.wantService = v))
+					this.buildCheckChip("🧰", "大件", this.wantService, "收编为耐用品，按天/按次摊本钱", (v) => {
+						this.wantService = v;
+						// 大件按天摊、会出掉按净额算，两条路只能走一条 —— 反过来勾也得把对面摘掉
+						if (v && this.temp) {
+							this.temp = false;
+							this.renderForm();
+						}
+					})
 				);
 			}
 			// 出差模块关掉的人：没有报销单，这个标记也没处核销，整块不出现
@@ -367,9 +374,9 @@ export class EntryModal extends Modal {
 		/* 记号：设置里为这一类定义的全部摆出来，单选 —— 一条记录只挂一个记号 */
 		c.appendChild(this.buildMarkRow());
 
-		/* 订阅：按月/按年扣的固定开销（88VIP 是按年，视频会员是按月）；
-		   同一栏里还有「会出掉」—— 买来会二手卖掉，净支出 = 买价 − 回收价。
-		   这两栏（连同储值卡）都归进阶模块，关着的时候一个字都不露 */
+		/* 订阅 / 会出掉 / 储值卡三块各管各的：
+		   订阅 = 多久扣一次；会出掉 = 以后能收回多少；储值卡 = 这笔从哪张卡里出。
+		   它们都归进阶模块，关着的时候一个字都不露 */
 		if (this.kind === "expense") {
 			if (svcOn) {
 				c.appendChild(this.buildSubBlock());
@@ -1474,11 +1481,12 @@ export class EntryModal extends Modal {
 	}
 
 	/**
-	 * 「订阅」这一栏：不是 / 每月扣 / 每年扣 / 会出掉。
+	 * 订阅 / 会出掉：分成两栏。
 	 *
-	 * 前三项是「到点扣一笔，会反复发生」；会出掉是另一类 —— 钱先垫出去，
-	 * 之后二手卖掉抵回来一部分，真正花掉的是差价。两类放一栏，因为
-	 * 想记的时候都在想同一件事：「这笔钱不是白花的，后面还有下文」。
+	 * 订阅回答的是「多久扣一次」，一辈子可能都不卖；
+	 * 会出掉回答的是「这笔钱以后能收回多少」，跟周期没关系。
+	 * 以前四个按钮挤一排，等于暗示「会出掉」是第四种扣费周期 ——
+	 * 第一次用的人会以为选了它就变成订阅，逻辑说不清。
 	 */
 	private buildSubBlock(): HTMLElement {
 		const wrap = el("div", { cls: "lg-sub-pick" });
@@ -1487,9 +1495,9 @@ export class EntryModal extends Modal {
 
 		const seg = el("div", { cls: "lg-seg lg-seg-sm" });
 		const noteEl = el("div", { cls: "lg-field-note is-block" });
-		const btns: { v: SubMode; btn: HTMLElement }[] = [];
+		const btns: { v: "" | SubCycle; btn: HTMLElement }[] = [];
 
-		/* 回收价：选了「会出掉」才出现。空着 = 还没卖，先按买价算 */
+		/* 回收价：勾了「会出掉」才出现。空着 = 还没卖，先按买价算 */
 		const resaleRow = el("div", { cls: "lg-field lg-resale is-hidden" });
 		resaleRow.appendChild(el("label", { cls: "lg-field-label", text: "回收价" }));
 		const cur0 = this.plugin.store.data.settings.currency;
@@ -1506,20 +1514,41 @@ export class EntryModal extends Modal {
 		});
 		resaleRow.appendChild(resaleInput);
 
+		/* 会出掉：独立一栏、独立开关。勾上就不该还挂着扣费周期，反之亦然 */
+		const tempRow = el("div", { cls: "lg-field" });
+		tempRow.appendChild(el("label", { cls: "lg-field-label", text: "会出掉" }));
+		const tempChip = this.buildCheckChip(
+			"♻️",
+			"以后会卖掉，能收回一部分",
+			this.temp,
+			"钱先垫出去，二手卖掉抵回来一部分，实际只花差价",
+			(v) => {
+				this.amountRaw = this.amountInput?.value ?? this.amountRaw;
+				this.resaleRaw = resaleInput.value;
+				this.temp = v;
+				// 两件事互斥：勾了会出掉，订阅周期就该清掉
+				if (v) this.sub = "";
+				// 会出掉要顺手把「大件」摘掉，勾选框状态也得跟着变 —— 直接重绘最省事
+				if (v && this.wantService) this.renderForm();
+				else paint();
+			}
+		);
+		tempRow.appendChild(tempChip);
+
 		const paint = () => {
 			const mode = this.mode();
 			btns.forEach(({ v, btn }) => btn.toggleClass("is-active", mode === v));
-			resaleRow.toggleClass("is-hidden", mode !== "temp");
+			tempChip.toggleClass("is-on", this.temp);
+			resaleRow.toggleClass("is-hidden", !this.temp);
 			noteEl.setText(this.subNoteText());
 			noteEl.toggleClass("is-hidden", !mode);
 		};
 		this.subRepaint = paint;
 
-		const opts: { v: SubMode; label: string; tip: string }[] = [
+		const opts: { v: "" | SubCycle; label: string; tip: string }[] = [
 			{ v: "", label: "不是", tip: "普通的一笔，不进订阅卡片" },
 			{ v: "month", label: "每月扣", tip: "视频会员、音乐会员这种月付" },
-			{ v: "year", label: "每年扣", tip: "88VIP、域名、各类年费" },
-			{ v: "temp", label: "会出掉", tip: "买了还会二手卖掉（卡带、相机、票）。实际支出 = 买价 − 回收价" }
+			{ v: "year", label: "每年扣", tip: "88VIP、域名、各类年费" }
 		];
 		opts.forEach((o) => {
 			const btn = el("button", {
@@ -1532,17 +1561,10 @@ export class EntryModal extends Modal {
 				if (this.mode() === o.v) return;
 				this.amountRaw = this.amountInput?.value ?? this.amountRaw;
 				this.resaleRaw = resaleInput.value;
-				// 两个状态分开存：sub 只认周期，temp 是个开关。互斥在这儿一次摆平
-				if (o.v === "temp") {
-					this.temp = true;
-					this.sub = "";
-				} else {
-					this.temp = false;
-					this.sub = o.v;
-				}
-				// 会出掉要顺手把「大件」摘掉，勾选框状态也得跟着变 —— 直接重绘最省事
-				if (o.v === "temp" && this.wantService) this.renderForm();
-				else paint();
+				// 选周期就等于不再「会出掉」
+				this.temp = false;
+				this.sub = o.v;
+				paint();
 			});
 			btns.push({ v: o.v, btn });
 			seg.appendChild(btn);
@@ -1550,7 +1572,8 @@ export class EntryModal extends Modal {
 
 		row.appendChild(seg);
 		wrap.appendChild(row);
-		// 回收价排在「订阅」下面：先选身份，再填这一笔的回收价
+		// 订阅 → 会出掉 → 回收价：先问周期，再问能不能收回钱，最后填收回多少
+		wrap.appendChild(tempRow);
 		wrap.appendChild(resaleRow);
 		wrap.appendChild(noteEl);
 		paint();

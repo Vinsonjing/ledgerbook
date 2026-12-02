@@ -696,4 +696,7 @@ export const EN: Record<string, string> = {
 	"这个记号在首页有一张卡": "This mark has a card on the home view",
 	"还没有记号 —— 设置 → 常规 里可以加一个。": "No marks yet — add one in Settings → General.",
 
+	"会出掉": "Will resell",
+	"以后会卖掉，能收回一部分": "Resell later to get part of it back",
+
 };
