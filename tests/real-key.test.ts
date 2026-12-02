@@ -27,7 +27,7 @@ function issueReal(payload: Record<string, unknown>, keyFile = KEY_FILE): string
 	return `LB1.${b64url(msg)}.${b64url(sign(null, msg, key))}`;
 }
 
-const PAYLOAD = { v: 1, e: "real-key-test@example.com", o: "SELFTEST-0001", d: "2026-12-01", m: 2 };
+const PAYLOAD = { v: 1, e: "real-key-test@example.com", o: "SELFTEST-0001", d: "2030-12-31", m: 2 };
 
 describe.skipIf(!HAS_KEY)("真私钥 ↔ 插件公钥 配对", () => {
 	it("真私钥签出来的码，插件默认公钥能验过", () => {

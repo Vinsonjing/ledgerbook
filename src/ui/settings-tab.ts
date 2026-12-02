@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, Setting, TFile, normalizePath, setIcon } from "obsidian";
+import { App, Modal, Notice, PluginSettingTab, Setting, TFile, normalizePath, setIcon } from "obsidian";
 import type { SettingDefinitionItem } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { EntryInput } from "../store";
@@ -232,7 +232,27 @@ export class LedgerSettingTab extends PluginSettingTab {
 			);
 		}
 
+		// 预算卡里挂着的那条「隐形规则」：哪些收入能抵进年度总额。
+		// 放这儿是因为不开预算的人用不到；藏进分类编辑里没人找得到
+		if (m.id === "budget" && !lockedPaid) card.appendChild(this.buildPoolRow());
+
 		return card;
+	}
+
+	/** 预算卡下面那一行：哪些收入算进年度预算池（默认只有「兼职」） */
+	private buildPoolRow(): HTMLElement {
+		const cats = this.plugin.store.data.categories.filter((c) => c.kind === "income" && !c.archived);
+		const picked = cats.filter((c) => c.extra).map((c) => c.name);
+		const row = el("div", { cls: "lg-mod-extra" });
+		row.appendChild(el("span", { cls: "lg-mod-extra-label", text: t("抵进预算的收入") }));
+		const b = el("button", {
+			cls: "lg-mod-extra-btn",
+			attr: { type: "button", title: t("勾上的收入会补进年度总额，把超支的月份抵回来") },
+			text: picked.length ? picked.join("、") : t("没选")
+		});
+		b.addEventListener("click", () => new PoolCatsModal(this.app, this.plugin, () => this.refresh()).open());
+		row.appendChild(b);
+		return row;
 	}
 
 	/** 「关于」页：只讲这个插件背后的人。版本、数据路径这些归 Obsidian 的插件列表和「常规」页管 */
@@ -558,3 +578,75 @@ export class LedgerSettingTab extends PluginSettingTab {
 
 
 
+
+/**
+ * 「哪些收入抵进预算」：把分类上的 extra 勾成一份清单。
+ *
+ * 以前这条规则是隐形的 —— 默认只有「兼职」抵，界面里没地方改。
+ * 这里只是同一份数据的另一个入口，不改分类仍然照旧工作。
+ */
+class PoolCatsModal extends Modal {
+	private picked = new Set<string>();
+
+	constructor(app: App, private plugin: FinanceLedgerPlugin, private onSaved: () => void) {
+		super(app);
+	}
+
+	onOpen(): void {
+		this.modalEl.addClass("lg-modal", "lg-modal-pool-cats");
+		this.titleEl.setText(t("哪些收入抵进预算"));
+		const cats = this.plugin.store.data.categories.filter((c) => c.kind === "income" && !c.archived);
+		for (const c of cats) if (c.extra) this.picked.add(c.id);
+
+		const body = this.contentEl;
+		body.appendChild(
+			el("div", {
+				cls: "lg-field-note",
+				text: t("勾上的收入会补进年度总额，把超支的月份抵回来。工资别勾 —— 那份钱本来就算在收入里。")
+			})
+		);
+
+		const list = el("div", { cls: "lg-pool-cats" });
+		if (!cats.length) {
+			list.appendChild(el("div", { cls: "lg-field-note", text: t("还没有收入分类。") }));
+		}
+		for (const c of cats) {
+			const row = el("label", { cls: "lg-pool-cat" });
+			const cb = el("input", { cls: "lg-pool-cat-check", attr: { type: "checkbox" } }) as HTMLInputElement;
+			cb.checked = this.picked.has(c.id);
+			cb.addEventListener("change", () => {
+				if (cb.checked) this.picked.add(c.id);
+				else this.picked.delete(c.id);
+			});
+			row.appendChild(cb);
+			row.appendChild(el("span", { cls: "lg-pool-cat-name", text: `${c.icon ? c.icon + " " : ""}${c.name}` }));
+			list.appendChild(row);
+		}
+		body.appendChild(list);
+
+		const foot = el("div", { cls: "lg-modal-footer" });
+		const cancel = el("button", { cls: "lg-btn", attr: { type: "button" }, text: t("取消") });
+		cancel.addEventListener("click", () => this.close());
+		const ok = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: t("保存") });
+		ok.addEventListener("click", () => {
+			let dirty = false;
+			for (const c of cats) {
+				const on = this.picked.has(c.id);
+				if (!!c.extra !== on) {
+					c.extra = on;
+					dirty = true;
+				}
+			}
+			if (dirty) this.plugin.store.markChanged();
+			this.onSaved();
+			this.close();
+		});
+		foot.appendChild(cancel);
+		foot.appendChild(ok);
+		body.appendChild(foot);
+	}
+
+	onClose(): void {
+		clear(this.contentEl);
+	}
+}

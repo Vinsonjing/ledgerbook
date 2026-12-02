@@ -8,9 +8,9 @@ import { describe, expect, it } from "vitest";
 import { accessState, moduleUnlocked } from "../src/license";
 import { uiCanUse, viewCanUse, actionCanUse } from "../src/paid-lock";
 
-/** 真码（测试私钥签的，和 tests/license.test.ts 里那枚同一把） */
+/** 真码（测试私钥签的）。到期日写远期 2030-12-31，免得测试自己随时间烂掉 */
 const GOOD =
-	"LB1.eyJ2IjoxLCJlIjoidGVzdEBjaWV1LmRldiIsIm8iOiJTRUxGVEVTVC0xMjAxIiwiZCI6IjIwMjYtMTItMDEiLCJtIjoyfQ.yeH4-A9c_y6h5njeyM2tgn0PyBZLlFSlEbiu2wmxFYz7M6e-FbtefbtCwbiWh1KsYcHjXWpl9Vu9jL302863DA";
+	"LB1.eyJ2IjoxLCJlIjoidGVzdEBjaWV1LmRldiIsIm8iOiJTRUxGVEVTVC0xMjAxIiwiZCI6IjIwMzAtMTItMzEiLCJtIjoyfQ.-x5VE5eULIt1v9epErZ8AVQVxe_8Xg6e4cquEJXxlZ5sp46lGBq4GDXa6ZGEsimNtUee46CtcKgV8ptQ2nUjCw";
 
 function fake(code?: string) {
 	return { settings: { licenseKey: code } };

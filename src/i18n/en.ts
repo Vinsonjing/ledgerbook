@@ -466,6 +466,13 @@ export const EN: Record<string, string> = {
 	"每周从哪天开始": "Week starts on",
 	"默认月预算": "Default monthly budget",
 	"出差补贴 / 天": "Trip allowance / day",
+	"抵进预算的收入": "Income counted in budget",
+	"勾上的收入会补进年度总额，把超支的月份抵回来": "Checked income tops up the yearly total and covers months that went over",
+	"没选": "None",
+	"哪些收入抵进预算": "Which income counts toward the budget",
+	"勾上的收入会补进年度总额，把超支的月份抵回来。工资别勾 —— 那份钱本来就算在收入里。":
+		"Checked income tops up the yearly total and covers months that went over. Leave salary unchecked — it is already counted as income.",
+	"还没有收入分类。": "No income categories yet.",
 	"补贴天数怎么数": "How trip days are counted",
 	"新建报销单时带出来的值。某一单想不一样，在单子里改就行 —— 不会回头改已经建好的单。":
 		"Prefilled when you create a trip claim. Change it inside a claim if that one differs — existing claims stay as they are.",
