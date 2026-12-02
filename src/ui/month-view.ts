@@ -52,8 +52,8 @@ export class MonthView extends ItemView {
 	private dropCell: HTMLElement | null = null;
 	/** 刚拖完的那一下 click 要吞掉，否则会顺带弹出编辑框 */
 	private swallowClick = false;
-	/** 右侧「订阅 / 充值」看哪一栏。切了会整页重画，所以存在视图上而不是 DOM 上 */
-	private recurTab: "sub" | "card" = "sub";
+	/** 右侧「订阅 / 充值 / 回收」看哪一栏。切了会整页重画，所以存在视图上而不是 DOM 上 */
+	private recurTab: "sub" | "card" | "temp" = "sub";
 
 	constructor(leaf: WorkspaceLeaf, private plugin: FinanceLedgerPlugin) {
 		super(leaf);
@@ -224,12 +224,15 @@ export class MonthView extends ItemView {
 	}
 
 	/**
-	 * 「订阅 / 充值」面板：挂在日历右边栏的最上头。
+	 * 「订阅 / 充值 / 回收」面板：挂在日历右边栏的最上头。
 	 *
-	 * 两块东西放一起，因为它们是同一类事 —— 钱先出去、之后慢慢用掉：
-	 * - 订阅：到点扣一笔，会反复发生，怕忘了续费
-	 * - 充值卡：一次充进去，之后刷卡慢慢花，怕过期、怕忘了还有余额
-	 * 两块的共同点是「不盯着就吃亏」，所以放最上面，用两个小标签切换。
+	 * 三件事都满足「钱先出去了，之后还有下文」，所以放一处；但它们是三件事，
+	 * 各占一栏、互相不叠加：
+	 * - 订阅：到点还会再扣，怕忘了续费
+	 * - 充值卡：一次充进去慢慢刷，怕过期、怕忘了余额
+	 * - 回收：买了还会卖掉，怕忘了买价、怕算不清实际花了多少
+	 * 以前把回收接在订阅列表底下，看着像「订阅的下一段」，第一次用的人会以为
+	 * 它们是一条账上的两截 —— 所以拆成三个并列的栏。
 	 */
 	private buildRecurBoard(): HTMLElement {
 		const data = this.plugin.store.data;
@@ -239,19 +242,24 @@ export class MonthView extends ItemView {
 		const cards = cardRows(data);
 		const temps = tempRows(data);
 
-		// 一边空着就自动落到另一边，省得点进来看到「还没有」。
-		// 只有「会出掉」也算订阅栏有东西，别被踢到充值那栏去
-		if (!board.items.length && !temps.length && cards.length) this.recurTab = "card";
+		const counts = { sub: board.items.length, card: cards.length, temp: temps.length };
+		// 当前这栏空了就落到有东西的那栏，省得点进来只看到一句「还没有」
+		if (!counts[this.recurTab]) {
+			this.recurTab = counts.temp ? "temp" : counts.card ? "card" : "sub";
+		}
 		const tab = this.recurTab;
 
 		const card = el("div", { cls: "lg-card lg-sub-board" });
 		const head = el("div", { cls: "lg-card-head" });
-		head.appendChild(el("h3", { text: "🔁 订阅/充值" }));
+		head.appendChild(
+			el("h3", { text: "🔁", attr: { title: "订阅、充值卡、回收 —— 都是钱先出去、之后还得回头看的东西" } })
+		);
 
 		const tabs = el("div", { cls: "lg-recur-tabs" });
 		([
-			["sub", `订阅 ${board.items.length + temps.length}`],
-			["card", `充值 ${cards.length}`]
+			["sub", `订阅 ${counts.sub}`],
+			["card", `充值 ${counts.card}`],
+			["temp", `回收 ${counts.temp}`]
 		] as const).forEach(([key, label]) => {
 			const btn = el("button", { cls: "lg-recur-tab" + (tab === key ? " is-on" : ""), attr: { type: "button" }, text: label });
 			btn.addEventListener("click", () => {
@@ -266,10 +274,10 @@ export class MonthView extends ItemView {
 		// 充值那一栏的「加一张卡」用卡片图标，比一个「＋」更像在加东西
 		const add = iconBtn(
 			tab === "card" ? "credit-card" : "plus",
-			tab === "card" ? "新增一张充值卡" : "记一笔订阅",
+			tab === "card" ? "新增一张充值卡" : tab === "temp" ? "记一笔以后会卖掉的支出" : "记一笔订阅",
 			() => {
 				if (tab === "card") new CardModal(this.app, this.plugin).open();
-				// 订阅本来就是一笔支出，走正常记账、勾上「每月扣/每年扣」就行
+				// 订阅、回收本来就是普通支出，走正常记账、分别勾「每月扣/每年扣」「回收」就行
 				else this.plugin.openEntry({ date: this.defaultAddDate(this.plugin.ui.month) });
 			}
 		);
@@ -277,25 +285,20 @@ export class MonthView extends ItemView {
 		card.appendChild(head);
 
 		if (tab === "card") this.renderCardBody(card, cards, cur, dec);
+		else if (tab === "temp") this.renderTempBody(card, temps, cur, dec, true);
 		else this.renderSubBody(card, board, cur, dec);
 		return card;
 	}
 
-	/** 订阅那一半：上月/本月 + 清单 + 折算合计；下面再接一段「会出掉」的临时支出 */
+	/** 订阅那一栏：上月/本月 + 清单 + 折算合计。回收不接在这儿了，它自己一栏 */
 	private renderSubBody(card: HTMLElement, board: SubBoard, cur: string, dec: number): void {
-		const temps = tempRows(this.plugin.store.data);
-		if (!board.items.length && !temps.length) {
+		if (!board.items.length) {
 			card.appendChild(
 				el("div", {
 					cls: "lg-empty-desc",
-					text: "记账时把「订阅」选成每月/每年，这儿会替你盯着续费日；买了还会二手卖掉的（卡带、相机）勾「回收」"
+					text: "记账时把「订阅」选成每月/每年，这儿会替你盯着续费日"
 				})
 			);
-			return;
-		}
-		if (!board.items.length) {
-			// 一笔订阅都没有，但买了会出掉的东西 —— 别在这儿写一句「还没有订阅」把人劝走
-			this.renderTempBody(card, temps, cur, dec);
 			return;
 		}
 
@@ -325,26 +328,37 @@ export class MonthView extends ItemView {
 				? `在续 ${alive} 项 · 折合每年 ${fmtMoney(board.yearlyTotal, cur, dec)}`
 				: `折合每年 ${fmtMoney(board.yearlyTotal, cur, dec)}`;
 		card.appendChild(el("div", { cls: "lg-sub-foot", text: foot }));
-
-		if (temps.length) this.renderTempBody(card, temps, cur, dec);
 	}
 
 	/**
-	 * 「会出掉」：买了还会二手卖的临时支出（卡带、相机、票）。
+	 * 「回收」一栏：买了还会二手卖的支出（卡带、相机、押金）。
 	 *
-	 * 和订阅放同一栏，因为它们是同一类事 —— 钱先出去、之后有下文。
-	 * 订阅的下文是「还会再扣」，这里的下文是「卖掉能抵回来一笔」，
+	 * 和订阅是两件事：订阅的下文是「还会再扣」，这里的下文是「卖掉能抵回来一笔」。
 	 * 所以每行给的是净额，不是买价：买 300 卖 250，这笔开销就是 50。
+	 *
+	 * standalone=true 时它自己占一栏（栏名和笔数在卡头的标签上），不加分隔标题。
 	 */
-	private renderTempBody(card: HTMLElement, rows: TempRow[], cur: string, dec: number): void {
+	private renderTempBody(card: HTMLElement, rows: TempRow[], cur: string, dec: number, standalone = false): void {
+		if (!rows.length) {
+			card.appendChild(
+				el("div", {
+					cls: "lg-empty-desc",
+					text: "买了以后还会卖掉的（卡带、相机、押金），记账时勾「回收」—— 这儿替你记住买价，和卖掉能回多少"
+				})
+			);
+			return;
+		}
+
 		const buys = rows.reduce((s, r) => s + r.amount, 0);
 		const backs = rows.reduce((s, r) => s + r.resale, 0);
 		const net = Math.round((buys - backs) * 100) / 100;
 
-		const head = el("div", { cls: "lg-sub-sep" });
-		head.appendChild(el("span", { text: "🧾 回收" }));
-		head.appendChild(el("span", { cls: "lg-sub-sep-n", text: `${rows.length} 笔` }));
-		card.appendChild(head);
+		if (!standalone) {
+			const head = el("div", { cls: "lg-sub-sep" });
+			head.appendChild(el("span", { text: "🧾 回收" }));
+			head.appendChild(el("span", { cls: "lg-sub-sep-n", text: `${rows.length} 笔` }));
+			card.appendChild(head);
+		}
 
 		const list = el("div", { cls: "lg-sub-items lg-temp-items" });
 		rows.forEach((r) => list.appendChild(this.buildTempRow(r, cur, dec)));

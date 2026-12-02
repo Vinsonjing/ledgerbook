@@ -704,4 +704,7 @@ export const EN: Record<string, string> = {
 	"🧾 回收": "🧾 Resale",
 	"记账时把「订阅」选成每月/每年，这儿会替你盯着续费日；买了还会二手卖掉的（卡带、相机）勾「回收」": "Mark a subscription as monthly/yearly and renewal dates are tracked here; for things you resell later (cartridges, cameras) tick “Resale”",
 
+	"记账时把「订阅」选成每月/每年，这儿会替你盯着续费日": "Pick Monthly or Yearly as the billing cycle when you record it, and this watches the renewal date for you",
+	"买了以后还会卖掉的（卡带、相机、押金），记账时勾「回收」—— 这儿替你记住买价，和卖掉能回多少": "Things you will sell later (cartridges, cameras, deposits): tick \"Resale\" when you record them, and this keeps the purchase price and what you expect back",
+	"订阅、充值卡、回收 —— 都是钱先出去、之后还得回头看的东西": "Subscriptions, top-up cards and resale — money goes out first, and you have to look back at all three",
 };
