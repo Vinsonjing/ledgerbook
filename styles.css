@@ -4280,7 +4280,9 @@ body.is-mobile .lg-container .view-header {
 
 .lg-mark-row {
 	display: grid;
-	grid-template-columns: 92px 18px minmax(0, 1fr) auto;
+	/* 五列：日期 / 图标 / 名称 / 金额 / 图钉。图钉那列以前没留，多 append 一个按钮
+	   就被挤到第二行左边，每行下面挂着一个孤零零的小图标 */
+	grid-template-columns: 92px 18px minmax(0, 1fr) auto 22px;
 	align-items: center;
 	gap: 8px;
 	padding: 5px 6px;
@@ -8663,7 +8665,7 @@ input.lg-sav-amt {
 /* ---- 报销单弹窗 ---- */
 
 .lg-modal-trip {
-	width: min(680px, 96vw);
+	width: min(720px, 96vw);
 }
 
 .lg-trip-sec-head {
@@ -8720,7 +8722,7 @@ input.lg-sav-amt {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px;
+	gap: 4px 6px;
 }
 
 .lg-trip-leg-dates,
@@ -8738,7 +8740,7 @@ input.lg-sav-amt {
 }
 
 .lg-trip-leg .lg-input-date {
-	width: 132px;
+	width: 120px;
 }
 
 /* 「从哪 → 去哪」两个小格子，中间一个箭头，算一组 */
@@ -8751,7 +8753,7 @@ input.lg-sav-amt {
 
 .lg-trip-from,
 .lg-trip-place {
-	width: 84px;
+	width: 72px;
 }
 
 @media (max-width: 720px) {
@@ -8768,11 +8770,11 @@ input.lg-sav-amt {
 }
 
 .lg-trip-perday {
-	width: 70px;
+	width: 62px;
 }
 
 .lg-trip-days {
-	width: 58px;
+	width: 50px;
 }
 
 .lg-trip-arrow,
