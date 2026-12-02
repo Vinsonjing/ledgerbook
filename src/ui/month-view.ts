@@ -704,7 +704,24 @@ export class MonthView extends ItemView {
 			iconBtn("pencil", "改这个记号的名字、图标、要不要置顶", () => this.plugin.openSettings("marks"), "lg-title-pencil")
 		);
 		head.appendChild(title);
-		head.appendChild(el("span", { cls: "lg-flag-count", text: rows.length ? `${rows.length} 笔` : "还没有" }));
+
+		// 「全部」和笔数同一行，摆在卡头右端：卡片底下就不用再留一个孤零零的按钮，
+		// 一张卡少一整行，两张卡并排也不会一边高一边矮
+		const right = el("div", { cls: "lg-flag-head-right" });
+		right.appendChild(el("span", { cls: "lg-flag-count", text: rows.length ? `${rows.length} 笔` : "还没有" }));
+		if (rows.length) {
+			const more = el("button", {
+				cls: "lg-flag-more",
+				attr: { type: "button", title: `这个记号一共 ${rows.length} 笔，点开按年看` },
+				text: "全部"
+			});
+			more.addEventListener("click", (ev) => {
+				ev.stopPropagation();
+				new MarkDetailModal(this.app, this.plugin, def.id).open();
+			});
+			right.appendChild(more);
+		}
+		head.appendChild(right);
 		card.appendChild(head);
 
 		if (!rows.length) {
@@ -728,28 +745,18 @@ export class MonthView extends ItemView {
 			const cat = this.plugin.store.category(e.categoryId);
 			const row = el("div", { cls: "lg-flag-row" });
 			row.appendChild(el("span", { cls: "lg-flag-emo", text: e.icon || cat?.icon || def.icon }));
-			const name = el("span", { cls: "lg-flag-name" });
-			name.appendChild(el("span", { cls: "lg-flag-note", text: e.note || cat?.name || "记录" }));
-			row.appendChild(name);
+			// 两行：上面是花在什么上（分类名），下面是当时写的那句备注 ——
+			// 挤在同一行只能截断成「教的太简单，进度太慢，人太多不能针对性…」
+			const main = el("div", { cls: "lg-flag-main" });
+			main.appendChild(el("div", { cls: "lg-flag-name", text: cat?.name || "记录" }));
+			if (e.note) main.appendChild(el("div", { cls: "lg-flag-reason", text: e.note }));
+			row.appendChild(main);
 			row.appendChild(el("span", { cls: "lg-flag-amt", text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, cur, dec) }));
 			row.setAttribute("title", [`${e.date}`, "点一下改这条（可在这里取消记号）"].join("\n"));
 			row.addEventListener("click", () => this.plugin.openEntry({ entry: e }));
 			list.appendChild(row);
 		});
 		body.appendChild(list);
-
-		// 一律给入口：3 笔以内也让它能翻年份看，不只是「还有几笔」时才出现
-		// 两张卡上的按钮必须长得一样：都是「全部」，点开都是同一个按年翻的弹窗
-		const more = el("button", {
-			cls: "lg-flag-more",
-			attr: { type: "button", title: `这个记号一共 ${rows.length} 笔，点开按年看` },
-			text: "全部"
-		});
-		more.addEventListener("click", (ev) => {
-			ev.stopPropagation();
-			new MarkDetailModal(this.app, this.plugin, def.id).open();
-		});
-		body.appendChild(more);
 
 		card.appendChild(body);
 
