@@ -467,6 +467,13 @@ export const EN: Record<string, string> = {
 	"默认月预算": "Default monthly budget",
 	"出差补贴 / 天": "Trip allowance / day",
 	"补贴天数怎么数": "How trip days are counted",
+	"新建报销单时带出来的值。某一单想不一样，在单子里改就行 —— 不会回头改已经建好的单。":
+		"Prefilled when you create a trip claim. Change it inside a claim if that one differs — existing claims stay as they are.",
+	"新建报销单时带出来的默认标准，点开可改": "Defaults used when you create a trip claim. Click to change.",
+	"天数怎么数": "Days counted by",
+	"自然日：从走到回一天不落；工作日：只数周一到周五（不算法定节假日）。":
+		"Calendar days: every day from departure to return. Weekdays: Monday to Friday only (public holidays still count).",
+	"/ 天": "/ day",
 	"按自然日": "Calendar days",
 	"按工作日": "Weekdays",
 	"小数位": "Decimal places",

@@ -1142,6 +1142,16 @@
 	width: min(520px, 94vw);
 }
 
+.lg-modal-trip-defaults {
+	width: min(400px, 94vw);
+}
+
+.lg-trip-defaults-per {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
 .lg-modal .modal-content {
 	padding-top: 4px;
 }

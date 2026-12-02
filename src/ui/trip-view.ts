@@ -1,8 +1,9 @@
-import { ItemView, WorkspaceLeaf } from "obsidian";
+import { App, ItemView, Modal, WorkspaceLeaf } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import { VIEW_TYPE_MONTH, VIEW_TYPE_TRIP } from "../constants";
 import { tripRows, tripSummary } from "../selectors";
 import type { TripRow } from "../selectors";
+import type { TripDayMode } from "../types";
 import { fmtMoney } from "../utils";
 import {capturePageScroll, clear, el } from "./dom";
 import { TripModal } from "./trip-modal";
@@ -85,7 +86,7 @@ export class TripView extends ItemView {
 		c.appendChild(
 			buildToolbar(this.plugin, this.leaf, "trip", {
 				title: rows.length ? `${rows.length} 张报销单` : "出差报销",
-				extra: [seg],
+				extra: [seg, this.buildDefaultsBtn()],
 				onAdd: () => this.openTrip(),
 				addLabel: "新建报销单",
 				onSearch: () => this.plugin.openSearch()
@@ -114,6 +115,20 @@ export class TripView extends ItemView {
 
 	private openTrip(trip?: TripRow["trip"]): void {
 		new TripModal(this.app, this.plugin, trip).open();
+	}
+
+	/** 默认补贴标准：从设置页搬到报销单这一页来，新建单子时才用得上 */
+	private buildDefaultsBtn(): HTMLElement {
+		const s = this.plugin.store.data.settings;
+		const perDay = s.travelPerDay || 180;
+		const mode = s.travelDayMode === "workday" ? "按工作日" : "按自然日";
+		const b = el("button", {
+			cls: "lg-btn lg-btn-ghost lg-btn-sm",
+			attr: { type: "button", title: "新建报销单时带出来的默认标准，点开可改" },
+			text: `默认 ${perDay} / 天 · ${mode}`
+		});
+		b.addEventListener("click", () => new TripDefaultsModal(this.app, this.plugin).open());
+		return b;
 	}
 
 	private buildEmpty(): HTMLElement {
@@ -308,6 +323,89 @@ function kpi(label: string, value: string, cls: string, sub: string): HTMLElemen
 	card.appendChild(el("div", { cls: `lg-kpi-value ${cls}`, text: value }));
 	if (sub) card.appendChild(el("div", { cls: "lg-kpi-sub", text: sub }));
 	return card;
+}
+
+/** 报销单的默认标准（每天补贴、天数怎么数）：留在报销单这一页，不再占插件设置 */
+class TripDefaultsModal extends Modal {
+	constructor(app: App, private plugin: FinanceLedgerPlugin) {
+		super(app);
+	}
+
+	onOpen(): void {
+		this.modalEl.addClass("lg-modal", "lg-modal-trip-defaults");
+		this.titleEl.setText("报销单默认标准");
+		const s = this.plugin.store.data.settings;
+		const c = this.contentEl;
+
+		c.appendChild(
+			el("div", {
+				cls: "lg-field-note",
+				text: "新建报销单时带出来的值。某一单想不一样，在单子里改就行 —— 不会回头改已经建好的单。"
+			})
+		);
+
+		let mode: TripDayMode = s.travelDayMode === "workday" ? "workday" : "natural";
+
+		const perRow = el("div", { cls: "lg-field" });
+		perRow.appendChild(el("div", { cls: "lg-field-label", text: "每天补贴" }));
+		const perBox = el("div", { cls: "lg-trip-defaults-per" });
+		const input = el("input", { cls: "lg-input lg-input-num", attr: { type: "number", min: "0", step: "any", placeholder: "180" } });
+		input.value = String(s.travelPerDay || 180);
+		perBox.appendChild(input);
+		perBox.appendChild(el("span", { cls: "lg-field-suffix", text: "/ 天" }));
+		perRow.appendChild(perBox);
+		c.appendChild(perRow);
+
+		const modeRow = el("div", { cls: "lg-field" });
+		modeRow.appendChild(el("div", { cls: "lg-field-label", text: "天数怎么数" }));
+		const seg = el("div", { cls: "lg-seg lg-seg-sm" });
+		const btns: [TripDayMode, HTMLButtonElement][] = [];
+		(
+			[
+				["natural", "按自然日"],
+				["workday", "按工作日"]
+			] as [TripDayMode, string][]
+		).forEach(([k, label]) => {
+			const b = el("button", { cls: "lg-seg-btn" + (mode === k ? " is-active" : ""), attr: { type: "button" }, text: label });
+			b.addEventListener("click", () => {
+				mode = k;
+				btns.forEach(([mk, mb]) => mb.toggleClass("is-active", mk === k));
+			});
+			btns.push([k, b]);
+			seg.appendChild(b);
+		});
+		modeRow.appendChild(seg);
+		c.appendChild(modeRow);
+
+		c.appendChild(
+			el("div", { cls: "lg-field-note", text: "自然日：从走到回一天不落；工作日：只数周一到周五（不算法定节假日）。" })
+		);
+
+		const foot = el("div", { cls: "lg-modal-footer" });
+		const cancel = el("button", { cls: "lg-btn", attr: { type: "button" }, text: "取消" });
+		cancel.addEventListener("click", () => this.close());
+		const ok = el("button", { cls: "lg-btn lg-btn-primary", attr: { type: "button" }, text: "保存" });
+		ok.addEventListener("click", () => {
+			const n = Number(input.value);
+			const perDay = Number.isFinite(n) && n > 0 ? n : 180;
+			const st = this.plugin.store.data.settings;
+			const changed = st.travelPerDay !== perDay || (st.travelDayMode || "natural") !== mode;
+			if (changed) {
+				st.travelPerDay = perDay;
+				st.travelDayMode = mode;
+				this.plugin.store.markChanged();
+			}
+			void this.plugin.savePluginSettings();
+			this.close();
+		});
+		foot.appendChild(cancel);
+		foot.appendChild(ok);
+		c.appendChild(foot);
+	}
+
+	onClose(): void {
+		clear(this.contentEl);
+	}
 }
 
 

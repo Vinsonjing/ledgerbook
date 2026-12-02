@@ -137,28 +137,6 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 			desc: "0 表示不设预算。某个月想单独设，在月视图点「预算」按钮。",
 			control: { type: "number", key: "defaultBudget", min: 0, step: "any", placeholder: "0" }
 		},
-		// 出差模块关掉的人不该看见这一行：没有报销单，补贴标准就没地方用
-		...(plugin.moduleOn("trip")
-			? [
-					{
-						kind: "control" as const,
-						name: "出差补贴 / 天",
-						desc: "新建报销单时带出来的默认标准。某一段想单独改，在单子里改就行 —— 只影响那一张。",
-						control: { type: "number" as const, key: "travelPerDay", min: 0, step: "any" as const, placeholder: "180" }
-					},
-					{
-						kind: "control" as const,
-						name: "补贴天数怎么数",
-						desc: "自然日：从走到回一天不落；工作日：只数周一到周五（不算法定节假日）。同样只影响以后新建的单子。",
-						control: {
-							type: "dropdown" as const,
-							key: "travelDayMode",
-							defaultValue: "natural",
-							options: { natural: "按自然日", workday: "按工作日" }
-						}
-					}
-				]
-			: []),
 		{
 			kind: "control",
 			name: "小数位",
