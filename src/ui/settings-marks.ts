@@ -1,4 +1,4 @@
-import { Notice } from "obsidian";
+import { Notice, Setting } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { MarkDef } from "../types";
 import { allMarks } from "../marks";
@@ -20,6 +20,9 @@ import { t } from "../i18n";
  * 老账本里的记录还挂着这两个 id，删了名字容易让人以为数据丢了。
  */
 export function renderMarks(plugin: FinanceLedgerPlugin, host: HTMLElement): void {
+	// 和大标题同样的样式：「记号」。没有这行的话，说明文字像是从上一条设置里溢出来的
+	new Setting(host).setName(t("记号")).setHeading();
+
 	const wrapEl = el("div", { cls: "lg-marks-set", attr: { id: "lg-marks" } });
 	host.appendChild(wrapEl);
 

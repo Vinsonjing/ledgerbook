@@ -38,6 +38,7 @@ export type CtrlSpec =
 
 export type ItemSpec =
 	| { kind: "heading"; name: string }
+	| { kind: "marks" }
 	| { kind: "control"; name: string; desc?: string; control: CtrlSpec }
 	| { kind: "render"; name: string; desc?: string; render: (setting: Setting, tab: LedgerSettingTab) => void }
 	| { kind: "action"; name: string; desc?: string; button?: string; danger?: boolean; action: (tab: LedgerSettingTab) => void };
@@ -199,6 +200,10 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 			button: "管理",
 			action: () => new CategoryManagerModal(tab.app, plugin, { goods: true }).open()
 		},
+
+		// 记号排在导入导出之前：它是「记账时怎么打标签」，属于天天用的设置；
+		// 导入导出、清空账本是一年碰一回的工具，往后放
+		{ kind: "marks" },
 
 		{ kind: "heading", name: "导入与导出" },
 		{
@@ -438,6 +443,10 @@ export function renderGeneral(tab: LedgerSettingTab, container: HTMLElement): vo
 			new Setting(container).setName(t(item.name)).setHeading();
 			continue;
 		}
+		if (item.kind === "marks") {
+			renderMarks(tab.plugin, container);
+			continue;
+		}
 		if (item.kind === "render") {
 			const row = new Setting(container).setName(t(item.name));
 			if (item.desc) row.setDesc(t(item.desc));
@@ -492,8 +501,4 @@ export function renderGeneral(tab: LedgerSettingTab, container: HTMLElement): vo
 			});
 		}
 	}
-
-	// 记号只是个小功能，接在常规最底下就行，不值得单开一页
-	renderMarks(tab.plugin, container);
 }
-
