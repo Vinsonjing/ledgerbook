@@ -8197,24 +8197,17 @@ input.lg-sav-amt {
 	margin: 2px 0 8px;
 }
 
-/* 支出一组、回收一组：撤回的钱和花出去的钱混在一串里，看不出净额怎么来的 */
+/* 支出 / 回收两组：只靠一行标题和一条细线分开，不套大框 */
 .lg-pgroup {
-	border: 1px solid var(--background-modifier-border);
-	border-radius: var(--lg-radius-sm);
-	padding: 6px 8px 3px;
-	margin-bottom: 6px;
-}
-
-.lg-pgroup.is-income {
-	border-style: dashed;
-	background: color-mix(in srgb, var(--interactive-accent) 3%, transparent);
+	margin-bottom: 10px;
 }
 
 .lg-pgroup-head {
 	display: flex;
 	align-items: baseline;
 	gap: 6px;
-	padding-bottom: 2px;
+	padding-bottom: 3px;
+	border-bottom: 1px solid var(--background-modifier-border);
 }
 
 .lg-pgroup-title {
@@ -8236,14 +8229,13 @@ input.lg-sav-amt {
 }
 
 .lg-pgroup-sum.is-income {
-	color: var(--color-green);
+	color: var(--lg-income);
 }
 
 .lg-pgroup-empty {
 	font-size: 11.5px;
 	color: var(--text-faint);
-	padding: 1px 0 5px;
-	line-height: 1.5;
+	padding: 4px 0 0;
 }
 
 .lg-project-list {
@@ -9786,11 +9778,11 @@ input.lg-sav-amt {
 	gap: 2px;
 	flex: 0 0 auto;
 }
-/* 组里已经有框了，行里就别再套一层框：改成细虚线分隔 */
+/* 组里不再套框，行也就不用再去掉边框了：只留行与行之间那条虚线 */
 .lg-pgroup .lg-project-row {
 	border: none;
 	border-radius: 0;
-	padding: 3px 2px;
+	padding: 4px 0;
 	background: transparent;
 }
 

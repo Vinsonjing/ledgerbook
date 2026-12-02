@@ -65,10 +65,20 @@ describe("项目可以归档", () => {
 
 	it("归档只改出不出现，净支出照旧算", () => {
 		const raw = createDefaultData();
-		raw.entries = [entry("e1", "2026-12-01", 2400)];
-		raw.projects = [project("拔智齿", { entryIds: ["e1"], refund: 1300, archived: true })];
+		raw.entries = [entry("e1", "2026-12-01", 2400), { ...entry("e2", "2026-12-20", 1300), kind: "income" }];
+		raw.projects = [project("拔智齿", { entryIds: ["e1", "e2"], archived: true })];
 		const row = projectRows(raw)[0];
 		expect(row.expenseTotal).toBe(2400);
+		expect(row.recovered).toBe(1300);
 		expect(row.net).toBe(1100);
+	});
+
+	it("项目上残留的手填回收不再算钱 —— 回收只认账本里的收入", () => {
+		const raw = createDefaultData();
+		raw.entries = [entry("e1", "2026-12-01", 2400)];
+		raw.projects = [project("拔智齿", { entryIds: ["e1"], refund: 1300 })];
+		const row = projectRows(raw)[0];
+		expect(row.recovered).toBe(0);
+		expect(row.net).toBe(2400);
 	});
 });

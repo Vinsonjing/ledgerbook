@@ -50,13 +50,6 @@ export class ProjectModal extends Modal {
 		const cur = this.plugin.store.data.settings.currency;
 		const dec = this.plugin.store.data.settings.decimal;
 
-		c.appendChild(
-			el("div", {
-				cls: "lg-field-note is-block",
-				text: "一件事分好几次花钱（拍片 → 拔牙 → 复诊），把它们归到一起看总账。支出和回收分开列，回收从账本里的收入挑。"
-			})
-		);
-
 		/* 名称 */
 		const nameField = el("div", { cls: "lg-field" });
 		nameField.appendChild(el("label", { cls: "lg-field-label", text: "这件事叫什么" }));
@@ -79,7 +72,6 @@ export class ProjectModal extends Modal {
 
 		/* 成员：支出和收入分开列，两个「挑」按钮并排放在列表下面。
 		   收入不许手写 —— 报销、退款在账本里本来就记成收入，挑那条就行 */
-		c.appendChild(el("div", { cls: "lg-cfg-label", text: "这件事的账" }));
 		this.listEl = el("div", { cls: "lg-project-list" });
 		c.appendChild(this.listEl);
 		this.paintMembers(cur, dec);
@@ -166,25 +158,12 @@ export class ProjectModal extends Modal {
 		}
 
 		// 支出和收入分开列：一边是这件事花的钱，一边是收回来的钱，混在一串里看不出净额怎么来的
-		this.paintGroup(
-			list,
-			"支出",
-			entries.filter((e) => e.kind !== "income"),
-			cur,
-			dec,
-			"还没挑支出。"
-		);
-		this.paintGroup(
-			list,
-			"回收",
-			entries.filter((e) => e.kind === "income"),
-			cur,
-			dec,
-			"还没挑收入。报销、退款在账本里记成收入，用下面「挑收入」选那条。"
-		);
+		this.paintGroup(list, "支出", entries.filter((e) => e.kind !== "income"), cur, dec, "还没挑");
+		this.paintGroup(list, "回收", entries.filter((e) => e.kind === "income"), cur, dec, "还没挑");
 	}
 
 	private paintGroup(host: HTMLElement, title: string, rows: Entry[], cur: string, dec: number, empty: string): void {
+		// 分组只用标题行和一条细线隔开，不套大框：外面一个框、里面每行再一个框，全是噪声
 		const box = el("div", { cls: "lg-pgroup" + (title === "回收" ? " is-income" : "") });
 		const head = el("div", { cls: "lg-pgroup-head" });
 		head.appendChild(el("span", { cls: "lg-pgroup-title", text: title }));
@@ -236,9 +215,8 @@ export class ProjectModal extends Modal {
 			if (e.kind === "income") income += e.amount;
 			else expense += netOf(e);
 		}
-		// 老项目上可能还留着当年手填的报销，只读计入，不再提供填的地方
-		const legacy = Math.max(0, Number(this.project?.refund) || 0);
-		const recovered = Math.round((income + legacy) * 100) / 100;
+		// 回收只认账本里的收入；项目上那个手填的数已经废掉，不再参与
+		const recovered = Math.round(income * 100) / 100;
 		const net = Math.round((expense - recovered) * 100) / 100;
 
 		host.appendChild(el("span", { cls: "lg-project-total-item", text: `支出 ${fmtMoney(expense, cur, dec)}` }));
@@ -390,17 +368,6 @@ export class ProjectEntryPickerModal extends Modal {
 	private render(): void {
 		const c = this.contentEl;
 		clear(c);
-		c.appendChild(
-			el("div", {
-				cls: "lg-field-note is-block",
-				text:
-					this.onlyKind === "income"
-						? "账本里记过的报销、退款都在这儿。归进来就当回收，从净支出里抵掉 —— 日期和金额都按账本那条走。"
-						: this.onlyKind === "expense"
-							? "挑这条事情花过的钱。挑进来只归组，金额和日期仍以账本那条为准。"
-							: "支出算进这件事的成本；收进来的钱算回收，和报销一样从净支出里抵掉。"
-			})
-		);
 
 		const search = el("input", { cls: "lg-input", attr: { type: "text", placeholder: "搜名称 / 备注…" } });
 		search.value = this.query;

@@ -2153,14 +2153,16 @@ export function projectRows(data: LedgerData): ProjectRow[] {
 		}
 		expenseTotal = round2(expenseTotal);
 		incomeTotal = round2(incomeTotal);
-		const refund = project.refund || 0;
-		const recovered = round2(incomeTotal + refund);
+		// 回收只能来自账本里的收入记录。项目上那个手填的 refund 已经废掉，
+		// 老数据里的值不再参与计算 —— 不然会凭空多出一笔没收到的钱
+		const recovered = round2(incomeTotal);
 		return {
 			project,
 			entries,
 			expenseTotal,
 			incomeTotal,
-			refund,
+			// 手填回收已经取消，这个字段固定 0，只为了让老调用点不改签名
+			refund: 0,
 			recovered,
 			net: round2(expenseTotal - recovered),
 			from: entries[0]?.date,

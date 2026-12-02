@@ -530,13 +530,6 @@ export class ListView extends ItemView {
 			row.addEventListener("click", () => this.plugin.openEntry({ entry: e }));
 			body.appendChild(row);
 		});
-		if (r.refund > 0) {
-			const row = el("div", { cls: "lg-project-entry is-refund" });
-			row.appendChild(el("span", { cls: "lg-project-entry-date", text: r.project.refundDate || "报销" }));
-			row.appendChild(el("span", { cls: "lg-project-entry-name", text: "报销 / 退回来的钱" }));
-			row.appendChild(el("span", { cls: "lg-project-entry-amt is-income", text: "−" + fmtMoney(r.refund, cur, dec) }));
-			body.appendChild(row);
-		}
 		card.appendChild(body);
 		return card;
 	}
