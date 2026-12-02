@@ -1481,11 +1481,11 @@ export class EntryModal extends Modal {
 	}
 
 	/**
-	 * 订阅 / 会出掉：分成两栏。
+	 * 订阅 / 回收：分成两栏。
 	 *
 	 * 订阅回答的是「多久扣一次」，一辈子可能都不卖；
-	 * 会出掉回答的是「这笔钱以后能收回多少」，跟周期没关系。
-	 * 以前四个按钮挤一排，等于暗示「会出掉」是第四种扣费周期 ——
+	 * 回收回答的是「这笔钱以后能收回多少」，跟周期没关系。
+	 * 以前四个按钮挤一排，等于暗示「回收」是第四种扣费周期 ——
 	 * 第一次用的人会以为选了它就变成订阅，逻辑说不清。
 	 */
 	private buildSubBlock(): HTMLElement {
@@ -1494,17 +1494,19 @@ export class EntryModal extends Modal {
 		row.appendChild(el("label", { cls: "lg-field-label", text: "订阅" }));
 
 		const seg = el("div", { cls: "lg-seg lg-seg-sm" });
-		const noteEl = el("div", { cls: "lg-field-note is-block" });
+		// 两栏各有各的说明：订阅的折算不能跑到回收下面去
+		const subNoteEl = el("div", { cls: "lg-field-note is-block" });
+		const resaleNoteEl = el("div", { cls: "lg-field-note is-block is-hidden" });
 		const btns: { v: "" | SubCycle; btn: HTMLElement }[] = [];
 
-		/* 回收价：勾了「会出掉」才出现。空着 = 还没卖，先按买价算 */
+		/* 回收价：勾了「回收」才出现。空着 = 还没卖，先按买价算 */
 		const resaleRow = el("div", { cls: "lg-field lg-resale is-hidden" });
 		resaleRow.appendChild(el("label", { cls: "lg-field-label", text: "回收价" }));
 		const cur0 = this.plugin.store.data.settings.currency;
 		resaleRow.appendChild(el("span", { cls: "lg-resale-cur", text: cur0 }));
 		const resaleInput = el("input", {
 			cls: "lg-input lg-resale-input",
-			attr: { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "算出掉能收回多少，可先空着" }
+			attr: { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "能收回多少，可先空着" }
 		});
 		resaleInput.value = this.resaleRaw;
 		this.resaleInput = resaleInput;
@@ -1514,9 +1516,9 @@ export class EntryModal extends Modal {
 		});
 		resaleRow.appendChild(resaleInput);
 
-		/* 会出掉：独立一栏、独立开关。勾上就不该还挂着扣费周期，反之亦然 */
+		/* 回收：独立一栏、独立开关。勾上就不该还挂着扣费周期，反之亦然 */
 		const tempRow = el("div", { cls: "lg-field" });
-		tempRow.appendChild(el("label", { cls: "lg-field-label", text: "会出掉" }));
+		tempRow.appendChild(el("label", { cls: "lg-field-label", text: "回收" }));
 		const tempChip = this.buildCheckChip(
 			"♻️",
 			"以后会卖掉，能收回一部分",
@@ -1526,9 +1528,9 @@ export class EntryModal extends Modal {
 				this.amountRaw = this.amountInput?.value ?? this.amountRaw;
 				this.resaleRaw = resaleInput.value;
 				this.temp = v;
-				// 两件事互斥：勾了会出掉，订阅周期就该清掉
+				// 两件事互斥：勾了回收，订阅周期就该清掉
 				if (v) this.sub = "";
-				// 会出掉要顺手把「大件」摘掉，勾选框状态也得跟着变 —— 直接重绘最省事
+				// 回收要顺手把「大件」摘掉，勾选框状态也得跟着变 —— 直接重绘最省事
 				if (v && this.wantService) this.renderForm();
 				else paint();
 			}
@@ -1540,8 +1542,10 @@ export class EntryModal extends Modal {
 			btns.forEach(({ v, btn }) => btn.toggleClass("is-active", mode === v));
 			tempChip.toggleClass("is-on", this.temp);
 			resaleRow.toggleClass("is-hidden", !this.temp);
-			noteEl.setText(this.subNoteText());
-			noteEl.toggleClass("is-hidden", !mode);
+			resaleNoteEl.toggleClass("is-hidden", !this.temp);
+			subNoteEl.setText(this.subNoteText());
+			subNoteEl.toggleClass("is-hidden", !this.sub);
+			resaleNoteEl.setText(this.resaleNoteText());
 		};
 		this.subRepaint = paint;
 
@@ -1561,7 +1565,7 @@ export class EntryModal extends Modal {
 				if (this.mode() === o.v) return;
 				this.amountRaw = this.amountInput?.value ?? this.amountRaw;
 				this.resaleRaw = resaleInput.value;
-				// 选周期就等于不再「会出掉」
+				// 选周期就等于不再「回收」
 				this.temp = false;
 				this.sub = o.v;
 				paint();
@@ -1572,10 +1576,11 @@ export class EntryModal extends Modal {
 
 		row.appendChild(seg);
 		wrap.appendChild(row);
-		// 订阅 → 会出掉 → 回收价：先问周期，再问能不能收回钱，最后填收回多少
+		wrap.appendChild(subNoteEl);
+		// 订阅 → 回收 → 回收价：先问周期，再问能不能收回钱，最后填收回多少
 		wrap.appendChild(tempRow);
 		wrap.appendChild(resaleRow);
-		wrap.appendChild(noteEl);
+		wrap.appendChild(resaleNoteEl);
 		paint();
 		return wrap;
 	}
@@ -1590,29 +1595,18 @@ export class EntryModal extends Modal {
 		const bits: string[] = [];
 		// 编辑一条以前标过订阅/刷卡/会出掉的记录：得说一句，不然金额对不上像是算错了
 		if (this.sub || this.temp || this.cardId) {
-			bits.push("这条以前记过订阅 / 刷卡 / 会出掉，标签先收起来了，数字照旧按当时算的走");
+			bits.push("这条以前记过订阅 / 充值 / 回收，标签先收起来了，数字照旧按当时算的走");
 		}
 		bits.push("订阅 / 充值、大件属于进阶模块，激活后这些格子会回到这里");
 		note.setText(bits.join("；") + "。");
 		return note;
 	}
 
-	/** 订阅 / 会出掉 那句折算提示。金额改了要跟着变，所以在 updateHint 里也会调 */
+	/** 订阅那句折算。金额改了要跟着变，所以在 updateHint 里也会调 */
 	private subNoteText(): string {
 		const amount = evalAmount(this.amountRaw);
 		const cur = this.plugin.store.data.settings.currency;
 		const dec = this.plugin.store.data.settings.decimal;
-		if (this.temp) {
-			if (amount === null || amount <= 0) return "填上买价，这儿会算出实际花了多少。";
-			const back = evalAmount(this.resaleInput?.value ?? "");
-			if (back === null || back <= 0) {
-				return `还没填回收价，先按买价 ${fmtMoney(amount, cur, dec)} 算。卖掉了回来把回收价补上就行。`;
-			}
-			const net = Math.round((amount - back) * 100) / 100;
-			// 净额为负不是错：卡带、显卡这种东西行情好真能卖回原价甚至更多
-			if (net < 0) return `买 ${fmtMoney(amount, cur, dec)}、回收 ${fmtMoney(back, cur, dec)} —— 卖得比买价高，等于倒赚 ${fmtMoney(-net, cur, dec)}。`;
-			return `买 ${fmtMoney(amount, cur, dec)} − 回收 ${fmtMoney(back, cur, dec)} ＝ 实际花了 ${fmtMoney(net, cur, dec)}。会列进「订阅/充值」的「会出掉」。`;
-		}
 		if (!this.sub) return "";
 		if (amount === null || amount <= 0) return "填上金额，就能看到折合每月多少。";
 		const perMonth = this.sub === "month" ? amount : amount / 12;
@@ -1620,6 +1614,22 @@ export class EntryModal extends Modal {
 		return this.sub === "year"
 			? `一年扣一次，折合每月 ${fmtMoney(perMonth, cur, dec)}、每年 ${fmtMoney(perYear, cur, dec)}。会进顶部「订阅」卡片。`
 			: `一个月扣一次，折合每年 ${fmtMoney(perYear, cur, dec)}。会进顶部「订阅」卡片。`;
+	}
+
+	/** 回收那句折算：和订阅分开，免得「折合每年多少」跑到回收价下面去 */
+	private resaleNoteText(): string {
+		const amount = evalAmount(this.amountRaw);
+		const cur = this.plugin.store.data.settings.currency;
+		const dec = this.plugin.store.data.settings.decimal;
+		if (amount === null || amount <= 0) return "填上买价，这儿会算出实际花了多少。";
+		const back = evalAmount(this.resaleInput?.value ?? "");
+		if (back === null || back <= 0) {
+			return `还没填回收价，先按买价 ${fmtMoney(amount, cur, dec)} 算。卖掉了回来把回收价补上就行。`;
+		}
+		const net = Math.round((amount - back) * 100) / 100;
+		// 净额为负不是错：卡带、显卡这种东西行情好真能卖回原价甚至更多
+		if (net < 0) return `买 ${fmtMoney(amount, cur, dec)}、回收 ${fmtMoney(back, cur, dec)} —— 卖得比买价高，等于倒赚 ${fmtMoney(-net, cur, dec)}。`;
+		return `买 ${fmtMoney(amount, cur, dec)} − 回收 ${fmtMoney(back, cur, dec)} ＝ 实际花了 ${fmtMoney(net, cur, dec)}。会列进「订阅/充值」的「回收」。`;
 	}
 
 	/**
@@ -1640,7 +1650,7 @@ export class EntryModal extends Modal {
 		const dec = data.settings.decimal;
 
 		const row = el("div", { cls: "lg-field" });
-		row.appendChild(el("label", { cls: "lg-field-label", text: "从卡里扣" }));
+		row.appendChild(el("label", { cls: "lg-field-label", text: "充值" }));
 		const sel = el("select", { cls: "lg-input lg-select lg-card-select" });
 		const none = el("option", { attr: { value: "" }, text: "不关联（现金 / 其他）" });
 		sel.appendChild(none);

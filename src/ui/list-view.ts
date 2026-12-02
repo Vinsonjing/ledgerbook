@@ -356,8 +356,8 @@ export class ListView extends ItemView {
 				el("span", {
 					cls: "lg-lnote-spread is-temp",
 					text: back
-						? `🧾 会出掉 · 买 ${fmtMoney(e.amount, cur, dec)} − 回收 ${fmtMoney(back, cur, dec)} · 实际 ${fmtMoney(netOf(e), cur, dec)}`
-						: `🧾 会出掉 · 回收价还没填，先按买价算`
+						? `🧾 回收 · 买 ${fmtMoney(e.amount, cur, dec)} − 回收 ${fmtMoney(back, cur, dec)} · 实际 ${fmtMoney(netOf(e), cur, dec)}`
+						: `🧾 回收 · 回收价还没填，先按买价算`
 				})
 			);
 		}

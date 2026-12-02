@@ -699,4 +699,9 @@ export const EN: Record<string, string> = {
 	"会出掉": "Will resell",
 	"以后会卖掉，能收回一部分": "Resell later to get part of it back",
 
+	"回收": "Resale",
+	"充值": "Top-up",
+	"🧾 回收": "🧾 Resale",
+	"记账时把「订阅」选成每月/每年，这儿会替你盯着续费日；买了还会二手卖掉的（卡带、相机）勾「回收」": "Mark a subscription as monthly/yearly and renewal dates are tracked here; for things you resell later (cartridges, cameras) tick “Resale”",
+
 };

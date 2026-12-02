@@ -177,7 +177,7 @@ export class CardDetailModal extends Modal {
 		if (e.sub) tags.push(e.sub === "year" ? "年订阅" : "月订阅");
 		// 会出掉：这里写的是从卡里扣掉的买价（余额要跟它对得上），
 		// 所以「实际只花了多少」得单独标一句，不然会以为这个月真花了这么多
-		if (e.temp) tags.push(e.resale && e.resale > 0 ? `会出掉 · 回收 ${fmtMoney(e.resale, cur, dec)}` : "会出掉 · 回收价待填");
+		if (e.temp) tags.push(e.resale && e.resale > 0 ? `回收 · ${fmtMoney(e.resale, cur, dec)}` : "回收 · 回收价待填");
 		// 金额那栏写的是本金，赠金抵掉多少得单独说一句，否则这一行的钱加起来对不上余额
 		if (e.cardBonus) tags.push(`赠金抵 ${fmtMoney(e.cardBonus, cur, dec)}`);
 		if (tags.length) what.appendChild(el("span", { cls: "lg-cd-what-sub", text: tags.join(" · ") }));

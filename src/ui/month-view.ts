@@ -288,7 +288,7 @@ export class MonthView extends ItemView {
 			card.appendChild(
 				el("div", {
 					cls: "lg-empty-desc",
-					text: "记账时把「订阅」选成每月/每年，这儿会替你盯着续费日；买了还会二手卖掉的（卡带、相机）选「会出掉」"
+					text: "记账时把「订阅」选成每月/每年，这儿会替你盯着续费日；买了还会二手卖掉的（卡带、相机）勾「回收」"
 				})
 			);
 			return;
@@ -342,7 +342,7 @@ export class MonthView extends ItemView {
 		const net = Math.round((buys - backs) * 100) / 100;
 
 		const head = el("div", { cls: "lg-sub-sep" });
-		head.appendChild(el("span", { text: "🧾 会出掉" }));
+		head.appendChild(el("span", { text: "🧾 回收" }));
 		head.appendChild(el("span", { cls: "lg-sub-sep-n", text: `${rows.length} 笔` }));
 		card.appendChild(head);
 
@@ -905,7 +905,7 @@ export class MonthView extends ItemView {
 		}
 		if (e.temp) {
 			titleLines.push(
-				`🧾 会出掉：买 ${fmtMoney(e.amount, cur, dec)} − 回收 ${fmtMoney(e.resale || 0, cur, dec)} ＝ 实际 ${fmtMoney(item.amount, cur, dec)}`
+				`🧾 回收：买 ${fmtMoney(e.amount, cur, dec)} − 回收 ${fmtMoney(e.resale || 0, cur, dec)} ＝ 实际 ${fmtMoney(item.amount, cur, dec)}`
 			);
 		}
 		if (item.advanced) {
