@@ -119,6 +119,10 @@ export class BudgetTableModal extends Modal {
 			for (const d of this.drafts) {
 				if (d.skip || d.had > 0 || (d.budget || "").trim()) continue;
 				d.budget = String(v);
+				// 预算列必须当场显示这个数：只改 d.budget 的话输入框还是空的，
+				// 而差额已经按新预算算出来 —— 看起来就像「填到了差额里」
+				const refs = this.refs.get(d.key);
+				if (refs) refs.budget.value = String(v);
 				n++;
 			}
 			this.dirty = n > 0 || this.dirty;
@@ -354,6 +358,11 @@ export class BudgetTableModal extends Modal {
 		refs.note.toggleClass("is-off", d.skip || !over);
 		// 预算输入框在空着的时候标一下，提示这格走的是默认预算
 		refs.budget.placeholder = d.fallback ? String(d.fallback) : "不限";
+		// 别处改过 d.budget（填到空月份、还原、换年）时，把值同步回输入框；
+		// 正在这一格里打字的不要动，否则光标会被拽走
+		if (activeDocument.activeElement !== refs.budget && refs.budget.value !== d.budget) {
+			refs.budget.value = d.budget;
+		}
 	}
 
 	private paintSum(): void {
