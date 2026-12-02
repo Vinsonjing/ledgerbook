@@ -4079,12 +4079,12 @@ body.is-mobile .lg-container .view-header {
 .lg-flag-more {
 	align-self: flex-start;
 	margin-top: 5px;
-	padding: 2px 5px;
+	padding: 3px 10px;
 	border: 0;
-	border-radius: 4px;
+	border-radius: 5px;
 	background: transparent;
 	box-shadow: none;
-	font-size: 10.5px;
+	font-size: 11px;
 	color: var(--text-faint);
 	cursor: pointer;
 }

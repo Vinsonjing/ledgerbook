@@ -735,10 +735,11 @@ export class MonthView extends ItemView {
 		body.appendChild(list);
 
 		// 一律给入口：3 笔以内也让它能翻年份看，不只是「还有几笔」时才出现
+		// 两张卡上的按钮必须长得一样：都是「全部」，点开都是同一个按年翻的弹窗
 		const more = el("button", {
 			cls: "lg-flag-more",
-			attr: { type: "button" },
-			text: rows.length > 3 ? `查看全部 ${rows.length} 笔` : "按年查看"
+			attr: { type: "button", title: `这个记号一共 ${rows.length} 笔，点开按年看` },
+			text: "全部"
 		});
 		more.addEventListener("click", (ev) => {
 			ev.stopPropagation();
