@@ -4132,6 +4132,25 @@ body.is-mobile .lg-container .view-header {
 	margin-bottom: 10px;
 }
 
+/* 年份胶囊 + 「放在首页」同一行：左边翻年、右边决定要不要在首页留一张卡 */
+.lg-mark-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 10px;
+}
+
+.lg-mark-top .lg-mark-years {
+	margin-bottom: 0;
+	flex: 1 1 auto;
+}
+
+.lg-mark-top .lg-mark-set-toggle {
+	flex: 0 0 auto;
+	white-space: nowrap;
+}
+
 .lg-mark-stat {
 	display: flex;
 	align-items: baseline;

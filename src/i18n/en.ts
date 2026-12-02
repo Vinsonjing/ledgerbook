@@ -711,4 +711,5 @@ export const EN: Record<string, string> = {
 	"每月 / 每年自动扣的会员：在月历右侧盯着续费日，折合每年多少钱。": "Memberships billed monthly or yearly: the side panel watches the renewal date and the cost per year.",
 	"先充后用的卡（饭卡、公交卡、会员余额）：盯着余额、到期和每张卡花了多少。": "Cards you load first and spend later (canteen, transit, store credit): watch the balance, the expiry and what each card has paid for.",
 	"买了以后还会卖掉的（相机、押金、卡带）：记账时勾「回收」，记着买价和能卖回多少。": "Things you will sell later (cameras, deposits, cartridges): tick \"Resale\" when you record them, and keep the purchase price and expected recovery.",
+	"勾上之后，月视图顶部会有这个记号的一张卡": "Tick to give this mark a card at the top of the month view",
 };

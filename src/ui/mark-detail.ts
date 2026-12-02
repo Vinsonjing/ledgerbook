@@ -60,7 +60,13 @@ export class MarkDetailModal extends Modal {
 			});
 			seg.appendChild(btn);
 		}
-		contentEl.appendChild(seg);
+
+		// 年份和「放在首页」同一行：置顶与否本来就该在这里改，
+		// 让人为了挪一张卡跑一趟设置页，是最没必要的一段路
+		const top = el("div", { cls: "lg-mark-top" });
+		top.appendChild(seg);
+		if (def) top.appendChild(this.pinToggle(def));
+		contentEl.appendChild(top);
 
 		const rows = this.year === null ? all : all.filter((e) => e.date.slice(0, 4) === String(this.year));
 		const total = rows.reduce((sum, e) => sum + e.amount, 0);
@@ -116,5 +122,21 @@ export class MarkDetailModal extends Modal {
 
 	onClose(): void {
 		clear(this.contentEl);
+	}
+
+	/** 「放在首页」：勾上，月视图顶部就多一张这个记号的卡；取消就收回去 */
+	private pinToggle(def: { id: string; pinned?: boolean }): HTMLElement {
+		const box = el("label", { cls: "lg-mark-set-toggle" + (def.pinned ? " is-on" : ""), attr: { title: t("勾上之后，月视图顶部会有这个记号的一张卡") } });
+		const cb = el("input", { cls: "lg-checkbox", attr: { type: "checkbox" } });
+		cb.checked = Boolean(def.pinned);
+		cb.addEventListener("change", () => {
+			this.plugin.store.updateMark(def.id, { pinned: cb.checked });
+			// 首页那几张卡要立刻长出来 / 收回去，不然关掉弹窗还以为没生效
+			this.plugin.refreshAllViews();
+			this.render();
+		});
+		box.appendChild(cb);
+		box.appendChild(el("span", { text: t("放在首页") }));
+		return box;
 	}
 }
