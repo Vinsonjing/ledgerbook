@@ -764,11 +764,15 @@ export class MonthView extends ItemView {
 			const cat = this.plugin.store.category(e.categoryId);
 			const row = el("div", { cls: "lg-flag-row" });
 			row.appendChild(el("span", { cls: "lg-flag-emo", text: e.icon || cat?.icon || def.icon }));
-			// 两行：上面是花在什么上（分类名），下面是当时写的那句备注 ——
-			// 挤在同一行只能截断成「教的太简单，进度太慢，人太多不能针对性…」
+			// 标题是这笔东西叫什么（备注里「·」之前那截），下面一行才是当时写的原因。
+			// 分类只用来选图标 —— 分类名是账本的分类法，不是这笔东西的名字，
+			// 拿它当标题，卡片上就只剩「电子设备 / 运动 / 住房」这种看不出买了什么的东西
+			const [head, ...tail] = (e.note || "").split("·").map((x) => x.trim());
+			const title = head || cat?.name || "记录";
+			const sub = tail.join(" · ");
 			const main = el("div", { cls: "lg-flag-main" });
-			main.appendChild(el("div", { cls: "lg-flag-name", text: cat?.name || "记录" }));
-			if (e.note) main.appendChild(el("div", { cls: "lg-flag-reason", text: e.note }));
+			main.appendChild(el("div", { cls: "lg-flag-name", text: title }));
+			if (sub) main.appendChild(el("div", { cls: "lg-flag-reason", text: sub }));
 			row.appendChild(main);
 			row.appendChild(el("span", { cls: "lg-flag-amt", text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, cur, dec) }));
 			row.setAttribute("title", [`${e.date}`, "点一下改这条（可在这里取消记号）"].join("\n"));
