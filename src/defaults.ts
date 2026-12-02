@@ -116,8 +116,7 @@ export function defaultMarks(lang?: "zh" | "en"): MarkDef[] {
 			icon: "💸",
 			kind: "expense",
 			pinned: true,
-			builtin: true,
-			askReason: true
+			builtin: true
 		},
 		{
 			id: "lucky",

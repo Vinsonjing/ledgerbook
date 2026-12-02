@@ -68,8 +68,6 @@ export function searchEntries(data: LedgerData, query: string, limit = 40): Sear
 		for (const it of entry.items || []) consider(scoreText(it.note || "", q) - 4, "note");
 		// 备注也能搜，但同样的匹配度下排在名称后面
 		consider(scoreText(entry.memo || "", q) - 6, "memo");
-		// 糟糕的原因也进搜索：想找「哪几笔是凑单买的」时，原因就是唯一线索
-		consider(scoreText(entry.badReason || "", q) - 6, "memo");
 		consider(scoreText(catName.get(entry.categoryId) || "", q), "category");
 
 		if (isAmountQuery) {

@@ -160,8 +160,6 @@ export interface EntryInput {
 	icon?: string;
 	/** 记号：不传 = 保持原样，传空串 = 清掉 */
 	mark?: Mark | "";
-	/** 糟糕的原因：只对 bad 有效。不传 = 保持原样，传空串 = 清掉 */
-	badReason?: string;
 	/** 分次：不传 = 保持原样，传 "" = 变回普通一笔 */
 	spread?: Spread | "";
 	/** 订阅周期：不传 = 保持原样，传 "" = 取消订阅标记 */
@@ -572,13 +570,14 @@ export class LedgerStore {
 					month: monthKeyOf(e.date),
 					precision,
 					categoryId,
-					note: e.note || "",
+					// 老账本里「糟糕的原因」是单独一栏，这一版把它并进备注：
+					// 一个记号不该额外逼人写第二句备注。并完就把字段丢掉，只做一次
+					note: [String(e.note || "").trim(), String(e.badReason || "").trim()].filter(Boolean).join(" · "),
 					// 这里是一个字段一个字段重建的，漏一个就等于读盘时把它抹掉
 					items: items && items.length ? items : undefined,
 					memo: e.memo || undefined,
 					icon: e.icon || undefined,
 					mark,
-					badReason: mark && markById(data.settings, mark)?.askReason ? e.badReason || undefined : undefined,
 					spread,
 					// 订阅标记：漏了这一行，每次重载 Obsidian 都会把「按月/按年」抹掉
 					// 临时支出和订阅互斥，手改账本写串了就以「会出掉」为准
@@ -1065,17 +1064,6 @@ export class LedgerStore {
 		 */
 		const categoryId = input.categoryId ? this.categoryForKind(input.categoryId, input.kind) : input.categoryId;
 		/**
-		 * 糟糕的原因：只在「最终确实是 bad」的时候才留得住。
-		 * 取消勾选「糟糕的支出」= 这条不再是坑，原因也该跟着消失，
-		 * 否则以后重新勾上会冒出一句跟这次无关的旧理由。
-		 */
-		const reasonOf = (prev?: string): string | undefined => {
-			// 只有开了「追问原因」的记号才留得住这句
-			if (!markById(this.data.settings, markOf())?.askReason) return undefined;
-			if (input.badReason === undefined) return prev;
-			return (input.badReason || "").replace(/[\r\n]+/g, " ").trim() || undefined;
-		};
-		/**
 		 * 订阅标记：只有支出才谈得上订阅。
 		 * 和 mark 一样的约定 —— 没传就保留原来的，传空串才是「取消订阅」。
 		 * 标成临时支出（会出掉）的时候必须清掉：同一个东西不可能既每月扣又卖掉。
@@ -1190,7 +1178,8 @@ export class LedgerStore {
 				// 没传 icon 就保留原来的，别让「只改个金额」把图标抹掉
 				icon: input.icon === undefined ? existing.icon : icon || undefined,
 				mark: markInput === undefined ? existing.mark : markOf(),
-				badReason: markInput === undefined ? existing.badReason : reasonOf(existing.badReason),
+				// 老记录上的 badReason 由读盘时并进备注，这里不再写这个字段
+				badReason: undefined,
 				spread: spreadOf(existing.spread),
 				sub: subOf(existing.sub, nextTemp),
 				temp: nextTemp,
@@ -1224,7 +1213,6 @@ export class LedgerStore {
 			memo: memo || undefined,
 			icon: icon || undefined,
 			mark: markOf(),
-			badReason: reasonOf(undefined),
 			spread: spreadOf(undefined),
 			sub: subOf(undefined, firstTemp),
 			temp: firstTemp,
@@ -1453,8 +1441,6 @@ export class LedgerStore {
 			memo: src.memo,
 			icon: src.icon,
 			mark: src.mark,
-			// 同一个坑往往再踩一次，原因跟着走，不用重填
-			badReason: src.badReason,
 			spread: src.spread ? normalizeSpread({ ...src.spread, from: nextDate }, nextDate) : undefined,
 			// 复制的多半是「下个月的同一笔」，订阅标记要跟着走，否则新的一条就掉出订阅卡片了
 			sub: src.sub,
@@ -1926,7 +1912,6 @@ export class LedgerStore {
 		keep.memo = undefined;
 		keep.icon = undefined;
 		keep.mark = undefined;
-		keep.badReason = undefined;
 		keep.spread = undefined;
 		keep.sub = undefined;
 		keep.temp = undefined;
@@ -2794,14 +2779,13 @@ export class LedgerStore {
 		return def;
 	}
 
-	/** 改名 / 换图标 / 置顶 / 要不要追问原因。内置的也能改，只是删不掉 */
+	/** 改名 / 换图标 / 置顶。内置的也能改，只是删不掉 */
 	updateMark(id: string, patch: Partial<MarkDef>): void {
 		const def = markList(this.data.settings).find((m) => m.id === id);
 		if (!def) return;
 		if (patch.name !== undefined) def.name = patch.name.trim() || def.name;
 		if (patch.icon !== undefined) def.icon = patch.icon.trim() || def.icon;
 		if (patch.pinned !== undefined) def.pinned = patch.pinned;
-		if (patch.askReason !== undefined) def.askReason = patch.askReason;
 		this.touch();
 	}
 

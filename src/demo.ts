@@ -279,15 +279,14 @@ export function demoBundle(): DemoBundle {
 			memo: "示例：和上一袋比，折成每斤反而便宜了 —— 去「物品」页看"
 		}),
 
-		// ⑩ 糟糕的支出：花了但不值，还能写一句为什么
+		// ⑩ 糟糕的支出：花了但不值，为什么写在备注里
 		entry(10, {
 			kind: "expense",
 			categoryId: "c-fun",
 			amount: 45,
 			date: d9,
-			note: "电影票",
+			note: "电影票 · 买了票结果加班没去成",
 			mark: "bad",
-			badReason: "买了票结果加班没去成",
 			memo: "示例：记号只是记号，不影响统计 —— 首页那张卡会把它攒起来"
 		}),
 

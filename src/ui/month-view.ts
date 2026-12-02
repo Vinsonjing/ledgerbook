@@ -202,8 +202,19 @@ export class MonthView extends ItemView {
 		const withService = this.plugin.moduleOn("service");
 		if (withService) wrap.appendChild(this.buildWuCard());
 
-		// 记号卡片不再写死两张：设置里哪些记号「置顶」，这里就有几张
-		const marks = pinnedMarks(this.plugin.store.data.settings);
+		/**
+		 * 记号卡片不再写死两张：设置里哪些记号「置顶」，这里就有几张。
+		 *
+		 * 一行只摆得下 4 张，置顶的记号多到摆不下时按时间取舍 ——
+		 * 最近还有记录的排前面，久没动过的自然被挤到后面（设置页里还能看到它们，也照样能勾、能筛）。
+		 */
+		const data = this.plugin.store.data;
+		const slots = Math.max(0, 4 - (withService ? 2 : 1));
+		const marks = pinnedMarks(data.settings)
+			.map((m) => ({ m, last: markedEntries(data, m.id)[0]?.date ?? "" }))
+			.sort((a, b) => (a.last === b.last ? 0 : a.last < b.last ? 1 : -1))
+			.slice(0, slots)
+			.map((x) => x.m);
 		for (const m of marks) wrap.appendChild(this.buildMarkCard(m));
 
 		// 列数按卡片总数走，最多 4 列；多了换行，不会挤成一条缝
@@ -715,11 +726,9 @@ export class MonthView extends ItemView {
 			row.appendChild(el("span", { cls: "lg-flag-emo", text: e.icon || cat?.icon || def.icon }));
 			const name = el("span", { cls: "lg-flag-name" });
 			name.appendChild(el("span", { cls: "lg-flag-note", text: e.note || cat?.name || "记录" }));
-			// 原因只有开了「追问一句」的记号才有，写过的才多占一行
-			if (e.badReason) name.appendChild(el("span", { cls: "lg-flag-reason", text: e.badReason }));
 			row.appendChild(name);
 			row.appendChild(el("span", { cls: "lg-flag-amt", text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, cur, dec) }));
-			row.setAttribute("title", [`${e.date}`, e.badReason ? `原因：${e.badReason}` : "", "点一下改这条（可在这里取消记号）"].filter(Boolean).join("\n"));
+			row.setAttribute("title", [`${e.date}`, "点一下改这条（可在这里取消记号）"].join("\n"));
 			row.addEventListener("click", () => this.plugin.openEntry({ entry: e }));
 			list.appendChild(row);
 		});

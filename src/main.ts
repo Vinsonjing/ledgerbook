@@ -333,11 +333,11 @@ export default class FinanceLedgerPlugin extends Plugin {
 	/**
 	 * 打开设置面板并停在某一页。
 	 *
-	 * 卡片上的铅笔走这里：改名字、改图标、要不要置顶，都收在「标记」页里，
+	 * 卡片上的铅笔走这里：记号已经并进「常规」最底下，传 marks 就是切到常规再滚到那一节，
 	 * 不再为每张卡单独做一个弹窗。
 	 * `app.setting` 不是 Obsidian 的公开 API，取不到就退化成普通打开 —— 不能因为跳转失败就打不开设置。
 	 */
-	openSettings(tab: "general" | "marks" | "modules" | "about" = "general"): void {
+	openSettings(tab: "general" | "modules" | "about" | "marks" = "general"): void {
 		const setting = (
 			this.app as unknown as {
 				setting?: { open?: () => void; openTabById?: (id: string) => void };
@@ -345,8 +345,16 @@ export default class FinanceLedgerPlugin extends Plugin {
 		).setting;
 		setting?.open?.();
 		setting?.openTabById?.(this.manifest.id);
+		const page = tab === "marks" ? "general" : tab;
 		// 面板刚打开时 containerEl 还没画完，等一拍再切页
-		window.setTimeout(() => this.settingTab?.openTab(tab), 40);
+		window.setTimeout(() => {
+			this.settingTab?.openTab(page);
+			if (tab !== "marks") return;
+			// 记号那一节在常规最底下，不滚过去等于没跳
+			window.setTimeout(() => {
+				this.settingTab?.containerEl.querySelector("#lg-marks")?.scrollIntoView({ behavior: "smooth", block: "start" });
+			}, 60);
+		}, 40);
 	}
 
 	openEntry(opts: EntryModalOptions): void {

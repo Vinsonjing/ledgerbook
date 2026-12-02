@@ -693,4 +693,7 @@ export const EN: Record<string, string> = {
 
 	"记号是记账时顺手打的一个标签：这笔花得不值、这笔是意外之喜、这笔是给猫花的……不影响任何统计口径，只用来回头看。放在首页的会占一张卡，不放的也能在明细里按它筛。": "Marks are tags you drop on a record as you go: this one was a waste, this one was a nice surprise, this one was for the cat… They don't change any totals — they're for looking back. Pinned marks get a card on the home view; the rest can still be filtered in the list view.",
 
+	"这个记号在首页有一张卡": "This mark has a card on the home view",
+	"还没有记号 —— 设置 → 常规 里可以加一个。": "No marks yet — add one in Settings → General.",
+
 };

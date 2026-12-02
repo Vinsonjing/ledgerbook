@@ -313,9 +313,7 @@ export class ListView extends ItemView {
 				})
 			);
 		}
-		// 原因那句：单独一行，用淡红写出「为什么」。是不是糟糕的支出已经不重要，
-		// 只要这条记录带着原因就摆出来
-		if (e.badReason) nameCell.appendChild(el("span", { cls: "lg-lnote-reason", text: e.badReason }));
+		// 原因不再单独占一行：老记录的原因在读盘时已经并进备注，会跟备注一起显示
 		if (e.spread) {
 			const each = e.amount / e.spread.count;
 			nameCell.appendChild(

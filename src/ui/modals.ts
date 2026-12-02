@@ -3,7 +3,7 @@ import type FinanceLedgerPlugin from "../main";
 import { autoNoteOf } from "../store";
 import type { CustomField, CustomFieldType, CustomValue, Entry, Kind, SpreadFreq, SubCycle, SubMode } from "../types";
 import { cardBalanceLabel, cardRows, recentCategories } from "../selectors";
-import { markById, marksFor } from "../marks";
+import { marksFor } from "../marks";
 import { clamp, evalAmount, fmtMoney, gapDays, isTravelCategoryName, parseItemDate, spreadDate, todayISO, weekdayLabel } from "../utils";
 import { clear, el } from "./dom";
 import { closeIconPicker, openIconPicker } from "./icon-picker";
@@ -46,8 +46,6 @@ export class EntryModal extends Modal {
 	 * 用户新加的记号会直接出现在这一排胶囊里。
 	 */
 	private mark = "";
-	/** 记号追问的那句原因。只有开了「追问」的记号（默认是糟糕的支出）才用得上 */
-	private badReason = "";
 	/**
 	 * 多项录入：一屏一列表格，一次记一串零碎。
 	 * 攒了一堆小钱（早饭、奶茶、地铁、水果）时，一条一条开弹窗太费劲。
@@ -114,8 +112,6 @@ export class EntryModal extends Modal {
 	private cardRepaint?: () => void;
 	/** 金额变化时重算订阅折算 */
 	private subRepaint?: () => void;
-	/** 「糟糕的原因」整块：勾了才显示 */
-	private badPane?: HTMLElement;
 	private savedHint?: string;
 	/** 自定义属性的值。键是字段 id，只存标量 */
 	private custom: Record<string, CustomValue> = {};
@@ -139,7 +135,6 @@ export class EntryModal extends Modal {
 		this.amountRaw = entry ? String(entry.amount) : "";
 		this.wantService = entry ? this.plugin.store.isService(entry.id) : false;
 		this.mark = entry?.mark || "";
-		this.badReason = entry?.badReason || "";
 		this.sub = entry?.sub || "";
 		this.temp = entry?.temp === true;
 		this.wantPending = entry?.pendingReimb === true;
@@ -371,9 +366,6 @@ export class EntryModal extends Modal {
 
 		/* 记号：设置里为这一类定义的全部摆出来，单选 —— 一条记录只挂一个记号 */
 		c.appendChild(this.buildMarkRow());
-
-		/* 原因：只有开了「追问一句」的记号勾上才展开，没勾不留空输入框 */
-		if (this.kind === "expense") c.appendChild(this.buildBadReasonBlock());
 
 		/* 订阅：按月/按年扣的固定开销（88VIP 是按年，视频会员是按月）；
 		   同一栏里还有「会出掉」—— 买来会二手卖掉，净支出 = 买价 − 回收价。
@@ -1454,6 +1446,9 @@ export class EntryModal extends Modal {
 	 * 从设置里的 marks 取这一侧的全部记号，单选 —— 一条记录只挂一个，
 	 * 勾一个就把别的清掉，否则同一笔钱会在两张卡里各算一次。
 	 * 一个记号都没有时给一句指路的文案，不摆一排空胶囊。
+	 *
+	 * 为什么没有「追问原因」那一栏了：想问什么直接写进上面那格备注。
+	 * 单开一个输入框等于逼人写两句备注，还多一栏要收起。
 	 */
 	private buildMarkRow(): HTMLElement {
 		const row = el("div", { cls: "lg-check-row" });
@@ -1462,72 +1457,20 @@ export class EntryModal extends Modal {
 			const defs = marksFor(this.plugin.store.data.settings, this.kind);
 			for (const def of defs) {
 				row.appendChild(
-					this.buildCheckChip(
-						def.icon,
-						def.name,
-						this.mark === def.id,
-						def.askReason ? "打上这个记号，并写一句为什么" : "打上这个记号",
-						(v) => {
-							this.mark = v ? def.id : "";
-							this.syncBadReason(v);
-							paint();
-						}
-					)
+					this.buildCheckChip(def.icon, def.name, this.mark === def.id, "打上这个记号", (v) => {
+						this.mark = v ? def.id : "";
+						paint();
+					})
 				);
 			}
 			if (!defs.length) {
 				row.appendChild(
-					el("span", { cls: "lg-field-note", text: "还没有记号 —— 设置 → 标记 里可以加一个。" })
+					el("span", { cls: "lg-field-note", text: "还没有记号 —— 设置 → 常规 里可以加一个。" })
 				);
 			}
 		};
 		paint();
 		return row;
-	}
-
-	/**
-	 * 记号追问的那句原因。
-	 *
-	 * 只勾记号不写原因，回头看只记得「这笔亏了」，想不起来亏在哪。写成一句话，
-	 * 顶部卡片和明细里直接能看到，下次才躲得开。
-	 * 输入框只建一次、勾选变化只切可见性，不重建表单 —— 免得中文输入法打到一半被拆。
-	 */
-	private buildBadReasonBlock(): HTMLElement {
-		const wrap = el("div", { cls: "lg-bad-reason" });
-		const row = el("div", { cls: "lg-field" });
-		row.appendChild(el("label", { cls: "lg-field-label", text: "写一句为什么" }));
-
-		const input = el("input", {
-			cls: "lg-input",
-			attr: { type: "text", placeholder: "办了卡一次没去 / 凑单凑出来的 / 用了两次就吃灰", autocomplete: "off" }
-		});
-		input.value = this.badReason;
-		input.addEventListener("input", () => (this.badReason = input.value));
-		input.addEventListener("keydown", (ev) => {
-			if (ev.key === "Enter") {
-				ev.preventDefault();
-				this.submit(ev.metaKey || ev.ctrlKey);
-			}
-		});
-		row.appendChild(input);
-		wrap.appendChild(row);
-
-		this.badPane = wrap;
-		wrap.toggleClass("is-hidden", !this.markAsksReason());
-		return wrap;
-	}
-
-	/** 当前选中的记号要不要追问原因 */
-	private markAsksReason(): boolean {
-		return markById(this.plugin.store.data.settings, this.mark)?.askReason === true;
-	}
-
-	/** 勾/取消记号时，展开或收起原因输入框 */
-	private syncBadReason(focus: boolean): void {
-		if (!this.badPane) return;
-		const on = this.markAsksReason();
-		this.badPane.toggleClass("is-hidden", !on);
-		if (on && focus) this.badPane.querySelector<HTMLInputElement>("input")?.focus();
 	}
 
 	/**
@@ -1939,8 +1882,6 @@ export class EntryModal extends Modal {
 			icon: this.icon,
 			// 空串 = 明确清掉记号；这里不用 undefined，否则取消勾选不会生效
 			mark: this.mark || "",
-			// 只有「追问原因」的记号才写原因；取消勾选时 store 那边会自动清掉
-			badReason: this.kind === "expense" && this.markAsksReason() ? this.badReason.trim() : undefined,
 			// 空串 = 变回普通一笔（把分次拆掉），undefined 只是「没改」——新建时两者都等于没有
 			spread:
 				this.kind === "expense"
@@ -1991,7 +1932,6 @@ export class EntryModal extends Modal {
 			this.temp = false;
 			this.resaleRaw = "";
 			this.cardBonusRaw = "";
-			this.badReason = "";
 			this.date = date;
 			this.renderForm({ focus: true });
 			return;

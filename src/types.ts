@@ -45,8 +45,6 @@ export interface MarkDef {
 	pinned: boolean;
 	/** 内置的两条（bad / lucky）不能删，只能改名、改图标、取消置顶 */
 	builtin?: boolean;
-	/** 勾上这个记号时，是否追问一句「为什么」（糟糕的支出用得上） */
-	askReason?: boolean;
 }
 
 /**
@@ -132,12 +130,12 @@ export interface Entry {
 	memo?: string;
 	/** 这一笔单独的图标（emoji）。分类的图标是「归类」，这个是「我就要记住这一笔」 */
 	icon?: string;
-	/** 手动记号：糟了 / 赚了。支出只能标 bad，收入只能标 lucky */
+	/** 记号 id（见 settings.marks）：糟了 / 赚了 / 用户自己加的那些 */
 	mark?: Mark;
 	/**
-	 * 糟糕的原因：只在 mark === "bad" 时有意义。
-	 * 「这钱为什么花得不值」——办卡没去、冲动下单、买了吃灰。
-	 * 单独存一栏而不是塞进 memo：memo 是记账时写的备注，这句是事后认的账。
+	 * 遗留字段：老账本上「糟糕的原因」单独存过一栏。
+	 * 这一版读盘时会把它并进 note，之后就写不出来了；
+	 * 留着这个字段只是为了读得懂老文件，别在新代码里赋值。
 	 */
 	badReason?: string;
 	/**
@@ -602,8 +600,7 @@ export interface LedgerData {
 	budgets: Record<string, number>;
 	/**
 	 * 超支原因：YYYY-MM -> 一句话。
-	 * 只有那个月真的超了才留得住（保存时按当时的超支状态清一遍），
-	 * 和记录上的 badReason 是一个意思：不是备注，是事后认的账。
+	 * 只有那个月真的超了才留得住（保存时按当时的超支状态清一遍）。
 	 */
 	budgetNotes: Record<string, string>;
 	/**

@@ -66,8 +66,7 @@ export function normalizeMarks(s: LedgerSettings): void {
 			icon: String(raw.icon || "").trim() || "🔖",
 			kind: raw.kind === "income" ? "income" : "expense",
 			pinned: raw.pinned !== false,
-			builtin: raw.builtin === true,
-			askReason: raw.askReason === true
+			builtin: raw.builtin === true
 		});
 	}
 

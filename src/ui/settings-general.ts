@@ -11,6 +11,7 @@ import { CategoryManagerModal } from "./category-manager";
 import { accessState, licenseOwner, licenseState, PRICE_ALL } from "../license";
 import type { AccessState, LicenseState } from "../license";
 import { MODULE_BY_ID } from "../modules";
+import { renderMarks } from "./settings-marks";
 
 /** 小红书号与售卖入口。号和链接都写死在设置页里，买家不用去别处找 */
 const XHS_ID = "95293285222";
@@ -491,5 +492,8 @@ export function renderGeneral(tab: LedgerSettingTab, container: HTMLElement): vo
 			});
 		}
 	}
+
+	// 记号只是个小功能，接在常规最底下就行，不值得单开一页
+	renderMarks(tab.plugin, container);
 }
 

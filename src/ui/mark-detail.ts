@@ -87,11 +87,16 @@ export class MarkDetailModal extends Modal {
 		for (const e of rows) {
 			const cat = this.plugin.store.category(e.categoryId);
 			const row = el("div", { cls: "lg-mark-row" });
-			row.appendChild(el("span", { cls: "lg-mark-date", text: e.date }));
+			const dateCell = el("span", { cls: "lg-mark-date" });
+			dateCell.appendChild(el("span", { text: e.date }));
+			// 置顶的记号在首页有一张卡，这里标一下，免得「明明在首页怎么还有这么多」
+			if (def?.pinned) {
+				dateCell.appendChild(el("span", { cls: "lg-mark-pin", attr: { title: t("这个记号在首页有一张卡") }, text: "📌" }));
+			}
+			row.appendChild(dateCell);
 			row.appendChild(el("span", { cls: "lg-mark-emo", text: e.icon || cat?.icon || def?.icon || "🔖" }));
 			const name = el("span", { cls: "lg-mark-name" });
 			name.appendChild(el("span", { cls: "lg-mark-note", text: e.note || cat?.name || t("记录") }));
-			if (e.badReason) name.appendChild(el("span", { cls: "lg-mark-reason", text: e.badReason }));
 			row.appendChild(name);
 			row.appendChild(
 				el("span", {
