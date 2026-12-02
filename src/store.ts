@@ -59,6 +59,7 @@ function normalizeProject(raw: Partial<Project> & { id: string }): Project {
 		refund: Number.isFinite(refund) && refund > 0 ? refund : undefined,
 		refundDate: isDate(raw.refundDate) ? raw.refundDate : undefined,
 		note: raw.note || undefined,
+		archived: raw.archived === true ? true : undefined,
 		createdAt: Number(raw.createdAt) || Date.now()
 	};
 }
@@ -2110,6 +2111,14 @@ export class LedgerStore {
 		p.entryIds = kept;
 		if (!opts.silent) this.touch();
 		return kept.length;
+	}
+
+	/** 归档 / 收回一个项目。归档只改它出不出现，不碰成员和报销 */
+	setProjectArchived(id: string, on: boolean): void {
+		const p = this.data.projects.find((x) => x.id === id);
+		if (!p || (p.archived === true) === on) return;
+		p.archived = on ? true : undefined;
+		this.touch();
 	}
 
 	deleteProject(id: string): void {

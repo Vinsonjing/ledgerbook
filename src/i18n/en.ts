@@ -736,4 +736,8 @@ export const EN: Record<string, string> = {
 	"从首页撤下这一条": "Take this one off the home card",
 	"把这一条摆到首页": "Put this one on the home card",
 	"首页只放得下三条。先撤掉一条，再摆这条。": "The home card holds three. Take one off first.",
-};
+	"账本里没记的回收": "Recovered, not in the ledger",
+	"从账本挑收入": "Pick income from the ledger",
+	"报销、退款这类钱在账本里记过，就挑那条收入进来 —— 日期金额都跟着账本走，不用再填一遍。只有压根没记的才填左边那个数。": "If the refund is already recorded in the ledger, pick that income entry — date and amount come with it, nothing to retype. Only fill the number on the left when it was never recorded.",
+	"一件事办完就归档，归档的不占明细页。这里能看到全部，随时收回来。": "Archive a project once it is done: archived ones leave the detail page. Everything is listed here, and you can bring any of them back.",
+	"还没有项目。拍片、复诊这种分几次花的钱可以归到一起。": "No projects yet. Money spent across several trips (X-ray, extraction, follow-up) can be grouped into one.",};

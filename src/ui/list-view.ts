@@ -1,4 +1,4 @@
-import { ItemView, Notice, WorkspaceLeaf } from "obsidian";
+import { ItemView, Notice, WorkspaceLeaf, setIcon } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import { VIEW_TYPE_LIST } from "../constants";
 import type { Entry, ListFilter } from "../types";
@@ -14,6 +14,7 @@ import { attachEntryMenu } from "./entry-menu";
 import { MergeSpreadModal } from "./merge-spread-modal";
 import { MergeItemsModal } from "./merge-items-modal";
 import { ProjectModal } from "./project-modal";
+import { ProjectSetModal } from "./project-set";
 import { tripSettleBlock } from "./trip-settle";
 
 const CHUNK = 200;
@@ -425,17 +426,36 @@ export class ListView extends ItemView {
 		title.appendChild(el("span", { text: "项目" }));
 		title.appendChild(el("span", { cls: "lg-projects-sub", text: "跨天的几笔归在一起 · 报销从净支出里抵" }));
 		head.appendChild(title);
+
+		// 明细页只列在用的项目；办完归档的收进「项目集」。
+		// 入口摆在标题这一行右端，跟「新建」并排，不另外占一行
+		const all = projectRows(this.plugin.store.data);
+		const rows = all.filter((r) => r.project.archived !== true);
+		const archived = all.length - rows.length;
+		const setBtn = el("button", {
+			cls: "lg-link-btn lg-link-btn-ico",
+			attr: {
+				type: "button",
+				title: `项目集：所有项目都在这里${archived ? `（${archived} 个已归档）` : ""}`
+			}
+		});
+		setIcon(setBtn, "folder-archive");
+		setBtn.appendChild(el("span", { text: archived ? `项目集 ${archived}` : "项目集" }));
+		setBtn.addEventListener("click", () => new ProjectSetModal(this.app, this.plugin, () => this.render()).open());
+		head.appendChild(setBtn);
+
 		const add = el("button", { cls: "lg-link-btn", attr: { type: "button" }, text: "+ 新建项目" });
 		add.addEventListener("click", () => new ProjectModal(this.app, this.plugin).open());
 		head.appendChild(add);
 		box.appendChild(head);
 
-		const rows = projectRows(this.plugin.store.data);
 		if (!rows.length) {
 			box.appendChild(
 				el("div", {
 					cls: "lg-projects-empty",
-					text: "还没有项目。拍片、复诊这种分几次花的钱可以归到一起；报销记在项目上，不用再记一笔收入。"
+					text: all.length
+						? "在用的项目都归档了，去「项目集」里翻。"
+						: "还没有项目。拍片、复诊这种分几次花的钱可以归到一起；报销从账本里挑一笔收入就抵掉了。"
 				})
 			);
 			return box;

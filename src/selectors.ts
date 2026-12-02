@@ -2168,8 +2168,11 @@ export function projectRows(data: LedgerData): ProjectRow[] {
 			count: entries.length
 		};
 	});
-	// 最近还在动的排前面：最晚一笔的日期越新越靠前
+	// 最近还在动的排前面：最晚一笔的日期越新越靠前。归档的一律沉底
 	return rows.sort((a, b) => {
+		const aa = a.project.archived === true;
+		const ba = b.project.archived === true;
+		if (aa !== ba) return aa ? 1 : -1;
 		const ad = a.to || "";
 		const bd = b.to || "";
 		if (ad !== bd) return ad < bd ? 1 : -1;

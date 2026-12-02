@@ -452,12 +452,14 @@ export interface Project {
 	name: string;
 	/** 归进来的记录 id，按归入顺序 */
 	entryIds: string[];
-	/** 已经报销 / 退回来的钱，从净支出里抵掉 */
+	/** 已经报销 / 退回来的钱，从净支出里抵掉。账本里记过的收入直接从账本挑，不用填这里 */
 	refund?: number;
-	/** 报销到账日期 YYYY-MM-DD，只是留个记号 */
+	/** 老字段：手填报销时记的到账日。现在回收以账本里的收入记录为准，不再写它 */
 	refundDate?: string;
 	/** 一句话备注：为什么花这笔、报了多少比例 */
 	note?: string;
+	/** 归档：这件事已经结束。归档后明细页不再列它，只在「项目集」里能看到 */
+	archived?: boolean;
 	createdAt: number;
 }
 

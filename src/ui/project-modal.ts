@@ -81,11 +81,15 @@ export class ProjectModal extends Modal {
 		noteField.appendChild(noteInput);
 		c.appendChild(noteField);
 
-		/* 报销 */
+		/* 回收：账本里记过的收入挑进来就行，不用再填金额和到账日 */
+		c.appendChild(el("div", { cls: "lg-cfg-label", text: "回收" }));
 		const refundRow = el("div", { cls: "lg-project-refund" });
 		const amountField = el("div", { cls: "lg-field" });
-		amountField.appendChild(el("label", { cls: "lg-field-label", text: "报销 / 退回来的钱" }));
-		const refundInput = el("input", { cls: "lg-input", attr: { type: "number", min: "0", step: "0.01", placeholder: "没有就留空" } });
+		amountField.appendChild(el("label", { cls: "lg-field-label", text: "账本里没记的回收" }));
+		const refundInput = el("input", {
+			cls: "lg-input",
+			attr: { type: "number", min: "0", step: "0.01", placeholder: "记过就不用填" }
+		});
 		refundInput.value = this.refund;
 		refundInput.addEventListener("input", () => {
 			this.refund = refundInput.value;
@@ -94,18 +98,26 @@ export class ProjectModal extends Modal {
 		amountField.appendChild(refundInput);
 		refundRow.appendChild(amountField);
 
-		const dateField = el("div", { cls: "lg-field" });
-		dateField.appendChild(el("label", { cls: "lg-field-label", text: "到账日期" }));
-		const dateInput = el("input", { cls: "lg-input", attr: { type: "date" } });
-		dateInput.value = this.refundDate;
-		dateInput.addEventListener("change", () => (this.refundDate = dateInput.value));
-		dateField.appendChild(dateInput);
-		refundRow.appendChild(dateField);
+		const pickIncome = el("button", { cls: "lg-btn lg-btn-ghost lg-btn-sm", attr: { type: "button" }, text: "从账本挑收入" });
+		pickIncome.addEventListener("click", () => {
+			new ProjectIncomePickerModal(this.app, this.plugin, this.entryIds, (id) => {
+				if (!this.entryIds.includes(id)) this.entryIds.push(id);
+				// 收入的金额和日期账本里都有，手填那栏就不要再叠一份
+				this.refund = "";
+				refundInput.value = "";
+				this.paintMembers(cur, dec);
+				this.paintTotals(cur, dec);
+			}).open();
+		});
+		const pickWrap = el("div", { cls: "lg-field" });
+		pickWrap.appendChild(el("label", { cls: "lg-field-label", text: " " }));
+		pickWrap.appendChild(pickIncome);
+		refundRow.appendChild(pickWrap);
 		c.appendChild(refundRow);
 		c.appendChild(
 			el("div", {
 				cls: "lg-field-note is-block",
-				text: "报回来的钱从净支出里抵掉，不记成收入 —— 不然这个月的收入会显得凭空多了一笔。"
+				text: "报销、退款这类钱在账本里记过，就挑那条收入进来 —— 日期金额都跟着账本走，不用再填一遍。只有压根没记的才填左边那个数。"
 			})
 		);
 
@@ -334,7 +346,9 @@ export class ProjectEntryPickerModal extends Modal {
 		app: App,
 		private plugin: FinanceLedgerPlugin,
 		private exclude: string[],
-		private onPick: (entryId: string) => void
+		private onPick: (entryId: string) => void,
+		/** 只让挑一类：回收那块只挑收入，别把支出又挑一遍 */
+		private onlyKind?: "expense" | "income"
 	) {
 		super(app);
 	}
@@ -342,7 +356,7 @@ export class ProjectEntryPickerModal extends Modal {
 	onOpen(): void {
 		this.modalEl.addClass("lg-modal");
 		this.modalEl.addClass("lg-modal-extra");
-		this.titleEl.setText("挑一笔归进这件事");
+		this.titleEl.setText(this.onlyKind === "income" ? "挑一笔收入当回收" : "挑一笔归进这件事");
 		this.render();
 	}
 
@@ -356,7 +370,10 @@ export class ProjectEntryPickerModal extends Modal {
 		c.appendChild(
 			el("div", {
 				cls: "lg-field-note is-block",
-				text: "支出算进这件事的成本；收进来的钱算回收，和报销一样从净支出里抵掉。"
+				text:
+					this.onlyKind === "income"
+						? "账本里记过的报销、退款都在这儿。归进来就当回收，从净支出里抵掉 —— 日期和金额都按账本那条走。"
+						: "支出算进这件事的成本；收进来的钱算回收，和报销一样从净支出里抵掉。"
 			})
 		);
 
@@ -392,6 +409,7 @@ export class ProjectEntryPickerModal extends Modal {
 		const q = this.query.trim().toLowerCase();
 		const rows = this.plugin.store.data.entries
 			.filter((e) => !this.exclude.includes(e.id))
+			.filter((e) => !this.onlyKind || e.kind === this.onlyKind)
 			.filter((e) => !q || (e.note || "").toLowerCase().includes(q) || (e.memo || "").toLowerCase().includes(q))
 			.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
 			.slice(0, 80);
@@ -416,5 +434,17 @@ export class ProjectEntryPickerModal extends Modal {
 			});
 			list.appendChild(row);
 		});
+	}
+}
+
+/**
+ * 项目里那块「回收」用的：只列收入。
+ *
+ * 报销、退款在账本里本来就记成收入了，再从这儿挑一遍就行 ——
+ * 手填金额和到账日等于把同一笔钱说两遍。
+ */
+export class ProjectIncomePickerModal extends ProjectEntryPickerModal {
+	constructor(app: App, plugin: FinanceLedgerPlugin, exclude: string[], onPick: (entryId: string) => void) {
+		super(app, plugin, exclude, onPick, "income");
 	}
 }

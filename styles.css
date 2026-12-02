@@ -8190,9 +8190,24 @@ input.lg-sav-amt {
 }
 
 .lg-project-refund {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) 150px;
-	gap: 10px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px 10px;
+}
+
+/* 金额框吃掉剩下的宽度；「挑收入」按内容宽，不跟着拉伸 —— 也别让它把整行顶出弹窗 */
+.lg-project-refund > .lg-field {
+	flex: 1 1 180px;
+	min-width: 0;
+}
+
+.lg-project-refund > .lg-field:last-child {
+	flex: 0 0 auto;
+}
+
+.lg-project-refund > .lg-field:last-child .lg-btn {
+	white-space: nowrap;
 }
 
 .lg-project-list {
@@ -9636,3 +9651,102 @@ input.lg-sav-amt {
 	line-height: 1.6;
 }
 
+
+/* ===== 项目集（明细页「项目」标题右侧的入口） ===== */
+.lg-link-btn-ico {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	text-decoration: none;
+}
+
+.lg-link-btn-ico svg {
+	width: 13px;
+	height: 13px;
+}
+
+.lg-modal-project-set {
+	width: min(600px, 94vw);
+}
+
+.lg-pset {
+	margin-top: 12px;
+}
+
+.lg-pset-head {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	margin-bottom: 6px;
+}
+
+.lg-pset-title {
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--text-muted);
+	letter-spacing: 0.04em;
+}
+
+.lg-pset-count {
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.lg-pset-list {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.lg-pset-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 8px;
+	border-radius: var(--lg-radius-sm);
+	background: var(--background-secondary);
+}
+
+.lg-pset-row.is-archived {
+	opacity: 0.66;
+	background: transparent;
+	border: 1px dashed var(--background-modifier-border);
+}
+
+.lg-pset-main {
+	flex: 1;
+	min-width: 0;
+}
+
+.lg-pset-line {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	min-width: 0;
+}
+
+.lg-pset-name {
+	font-size: 13px;
+	font-weight: 500;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.lg-pset-meta,
+.lg-pset-money {
+	font-size: 11px;
+	color: var(--text-faint);
+	white-space: nowrap;
+}
+
+.lg-pset-money {
+	margin-top: 1px;
+}
+
+.lg-pset-acts {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex: 0 0 auto;
+}
