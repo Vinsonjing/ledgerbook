@@ -375,7 +375,7 @@ function renderBuyCard(container: HTMLElement): void {
 	);
 
 	const row = el("div", { cls: "lg-buy-row" });
-	row.appendChild(el("span", { cls: "lg-buy-label", text: t("小红书「粥簿 Cieu」") }));
+	row.appendChild(el("span", { cls: "lg-buy-label", text: t("小红书「刻漏 Cieu」") }));
 	row.appendChild(el("span", { cls: "lg-buy-id", text: XHS_ID }));
 
 	// 设置页里拦外链的行为不一致（button 里 window.open、a 标签都试过，有的环境就是没反应），
