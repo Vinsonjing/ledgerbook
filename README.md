@@ -1,10 +1,10 @@
 # Ledgerbook
 
-一个把账记在 Markdown 里的 Obsidian 插件：日历记账、按月收入、预算结转、订阅与储值卡、大件摊销、物品比价、出差报销、项目归集、年度统计。
+一个把账记在 Markdown 里的 Obsidian 插件：日历记账、按月收入、预算结转、订阅 / 储值卡 / 回收、大件摊销、物品比价、出差报销、项目归集、年度统计。
 
 所有数据只存在你自己 vault 里的**一个 Markdown 文件**里——没有服务器、没有账号、不联网。
 
-> **Optional payments**：记账、明细、年度、统计、储蓄免费；预算、订阅、储值卡、大件比价、出差报销五个进阶模块 **¥6.6 一次买断**，离线校验、不联网。
+> **Optional payments**：记账、明细、年度、统计、储蓄免费；预算、订阅 / 储值卡 / 回收、大件摊销、物品比价、出差报销五个进阶模块 **¥6.6 一次买断**，离线校验、不联网。
 > 设置 → 关于 里那块收款码是纯自愿打赏，跟解锁无关；插件里没有广告、没有遥测。
 >
 > Core views are free; the five advanced modules are a one-time ¥6.6, verified offline. Tip QR codes in the About tab are voluntary and unlock nothing. No ads, no telemetry.
@@ -14,9 +14,9 @@
 
 Ledgerbook is a Markdown-native personal ledger for Obsidian. Everything you record lives in a single plain Markdown file inside your own vault — no account, no server, no network requests.
 
-It gives you a calendar month view with overview cards, monthly income, carry-over budgets, subscriptions and prepaid cards, amortised large purchases with cost-per-use, business-trip reimbursement that never inflates your income, project tagging, and a year overview that shows which months went over budget and why. Data can be exported to CSV or JSON at any time, and imports accept pasted or hand-edited Markdown tables.
+It gives you a calendar month view with overview cards, monthly income, carry-over budgets, subscriptions, top-up cards and resale, amortised large purchases with cost-per-use, business-trip reimbursement that never inflates your income, project tagging, and a year overview that shows which months went over budget and why. Data can be exported to CSV or JSON at any time, and imports accept pasted or hand-edited Markdown tables.
 
-Free: month view, entry list, year view, statistics, savings goals. The five advanced modules (budget, subscriptions and prepaid cards, big-ticket amortisation, cost-per-use comparison, trip reimbursement) are a one-time ¥6.6 purchase, activated offline with a key. No subscription, no ads, no telemetry.
+Free: month view, entry list, year view, statistics, savings goals. The five advanced modules (budget, subscriptions / top-up cards / resale, big-ticket amortisation, cost-per-use comparison, trip reimbursement) are a one-time ¥6.6 purchase, activated offline with a key. No subscription, no ads, no telemetry.
 
 ## 你是不是也这样
 
@@ -33,11 +33,11 @@ Free: month view, entry list, year view, statistics, savings goals. The five adv
 
 ## 界面
 
-**月视图**：日历、四张概览卡片、订阅清单、本月小结，一屏看完。
+**月视图**：日历、四张概览卡片、订阅 / 储值卡 / 回收三栏、本月小结，一屏看完。
 
 ![月视图](https://gcore.jsdelivr.net/gh/Vinsonjing/ledgerbook@main/docs/screenshots/month.png)
 
-**记一笔**：金额、日期、分类、备注、分次、大件、订阅、从卡里扣，全在一张表单里，不用翻页。
+**记一笔**：金额、日期、分类、备注、分次、大件、订阅、回收、充值，全在一张表单里，不用翻页。
 
 ![记账](https://gcore.jsdelivr.net/gh/Vinsonjing/ledgerbook@main/docs/screenshots/entry.png)
 
@@ -98,9 +98,9 @@ Free: month view, entry list, year view, statistics, savings goals. The five adv
 
 **分次：一次付清、分几次用**。网球课 16 次共 2,560，记一笔「分次」，选好期数，日历上按使用的那几个月分摊，账本里始终只有一条记录。中途不用了，剩下的期数可以停掉。
 
-**从卡里扣**。记支出时选一张储值卡/礼品卡，金额从余额里扣，卡里的赠金和真钱分开记——赠金花掉不算你的支出。
+**充值**。记支出时选一张储值卡/礼品卡，金额从余额里扣，卡里的赠金和真钱分开记——赠金花掉不算你的支出。
 
-**顺手打个标**。表单底部有「糟糕的支出」「好运多多」两个勾：勾了就会出现在月视图对应的卡片里，月底能看见自己踩了几次坑、撞了几次运。标「糟糕」时会让你写一句为什么——办卡没去、凑单凑出来的、用了两次就吃灰。
+**顺手打个标**。表单底部有「糟糕的支出」「好运多多」两个勾：勾了就会出现在月视图对应的卡片里，月底能看见自己踩了几次坑、撞了几次运。为什么觉得不值，直接写进备注就行——不单开一个输入框。
 
 **收入按月记**。切到「收入」，只需年月、金额、分类、备注，不用精确到某一天。工资 12,000 记在 11 月就够。
 
@@ -141,15 +141,19 @@ Free: month view, entry list, year view, statistics, savings goals. The five adv
 
 > 11 月预算 2,000，花了 3,280。横幅上显示「超支 1,280」，同时说明「兼职 1,800 已算进来，实际还差 480」。
 
-## 六、订阅与储值卡
+## 六、订阅 / 储值卡 / 回收
 
-月视图右侧那块是「订阅 / 充值」两栏：
+月视图右侧那块是三个并列的栏：**订阅 / 充值 / 回收**。三件事都满足「钱先出去了、之后还有下文」，但彼此没有先后关系，所以各占一栏，点哪个看哪个：
 
-**订阅**：按月或按年记一次，插件自己算下次续费日、已续多少天。逾期没续会标「可能没续了」，点一下能标成「已续」。
+**订阅**：按月或按年记一次，插件自己算下次续费日、已续多少天。逾期没续会标「可能没续了」，点一下能标成「已续」。栏底一行写「在续 N 项 · 折合每年多少钱」。
 
-**充值**：储值卡、礼品卡。填面值、赠金、余额、过期日。买的时候可以标「会出掉」——卡片会提醒你还没填回收价，因为没回收之前它是支出。
+**充值**：储值卡、礼品卡。填面值、赠金、余额、过期日，看每张卡还剩多少、什么时候到期。
 
-> 演唱会门票 680，标「会出掉」。看完挂二手卖了 520，填回收价，实际成本变成 160。
+**回收**：买了以后还会卖掉的（相机、押金、卡带）。记账时勾「回收」，填一句能卖回多少；每行给的是净额，不是买价。
+
+> 演唱会门票 680，勾「回收」。看完挂二手卖了 520，填回收价，这笔的实际成本变成 160。
+
+这三栏在设置 → 模块里是三个独立开关，可以只留订阅、也可以只开回收；关掉哪栏，记账弹窗里对应的那一块就不出现。授权是同一枚 —— 含「订阅」的码三样全开。
 
 ## 七、大件：每天到底花了多少
 
@@ -245,12 +249,12 @@ Free: month view, entry list, year view, statistics, savings goals. The five adv
 
 | tab | 有什么 |
 |---|---|
-| **常规** | 账本路径、备份、界面语言、货币符号、小数位、一周从周几开始、每日预算、出差日均、分类与单位管理、导入导出、授权码 |
+| **常规** | 账本路径、备份、界面语言、货币符号、小数位、一周从周几开始、每日预算、出差日均、分类与单位管理、记号、导入导出、授权码 |
 | **模块** | 每个界面模块一张卡片 + 一个开关（见下一节） |
 
 ## 十六、模块：界面上出现什么，你自己定
 
-月视图、明细、年度、统计、储蓄快照、预算、订阅与储值卡、大件摊销、物品比价、出差报销 —— 每个模块在设置里都有一张卡和一个开关。关掉之后：工具栏上那个页签消失、命令面板里的入口收起来、已经打开的标签页自动合上，**账本里的数据一条都不会动**，重新打开就原样回来。
+月视图、明细、年度、统计、储蓄快照、预算、订阅、储值卡、回收、大件摊销、物品比价、出差报销 —— 每个模块在设置里都有一张卡和一个开关。关掉之后：工具栏上那个页签消失、命令面板里的入口收起来、已经打开的标签页自动合上，**账本里的数据一条都不会动**，重新打开就原样回来。
 
 ![设置 → 模块](https://cdn.jsdelivr.net/gh/Vinsonjing/ledgerbook@main/docs/screenshots/settings-modules.png)
 
@@ -260,7 +264,13 @@ Free: month view, entry list, year view, statistics, savings goals. The five adv
 
 更要紧的是**关掉之后，账目回到「哪天都没出过差」的样子**：以前标过「待报销」的垫付、以及已经核销掉的垫付，全都照普通支出算进当月支出，日历格子上不再画虚线和「待报 / 已报」角标，概览里那行「其中 ¥620 是出差垫付」也不再出现。换句话说，关掉一个付费模块只会让界面少东西，不会让你的支出、收入、预算、结余这些基础数字跟着变 —— 打开授权码，原来的口径原样回来。
 
-「订阅与储值卡」同理，而且关得更彻底一些：记账弹窗里「订阅」（不是 / 每月扣 / 每年扣 / 会出掉）、「回收价」、「从卡里扣」、「赠金抵消」和「大件」勾选会整块收起来，只留一行淡字说明它在哪个模块里；明细里每条记录后面的 🔁 每月扣、🎫 从哪张卡扣、🧾 会出掉也一并消失，日历上那个 ↩ 小角标同样不画。**钱的数字一个不改**，只是不再往免费版的每条记录上挂一堆买不了的标签 —— 填上授权码，这些格子原样回来。
+「订阅 / 储值卡 / 回收」是三张卡、三个开关，各关各的：
+
+- 关**订阅**：记账弹窗里「订阅」（不是 / 每月扣 / 每年扣）那一排收起，明细里的 🔁 每月扣、月视图那一栏的「订阅」标签一起消失。
+- 关**储值卡**：记账弹窗里「充值」和「赠金」那两块收起，明细里的 🎫 从哪张卡扣消失，那一栏的「充值」标签也不出。
+- 关**回收**：记账弹窗里「回收」和「回收价」收起，明细里的 🧾 回收、日历上的 ↩ 小角标一起消失，那一栏的「回收」标签不出。
+
+三个都关掉，右侧那块板才整块收起。**钱的数字一个不改**，只是不再往免费版的每条记录上挂一堆买不了的标签 —— 填上授权码，这些格子原样回来。
 
 ## 十七、免费的地方与要付费的地方
 
@@ -278,7 +288,7 @@ Free: month view, entry list, year view, statistics, savings goals. The five adv
 **进阶，需要授权码**
 
 - 预算与年度结转
-- 订阅与储值卡
+- 订阅、储值卡、回收（三个独立开关，同一枚授权）
 - 大件摊销（每天多少钱）
 - 物品比价（同单位单价）
 - 出差报销单
@@ -294,7 +304,7 @@ Free: month view, entry list, year view, statistics, savings goals. The five adv
 | 包含 | 价格 |
 | --- | --- |
 | 预算与年度结转 | ¥6.6 全包 |
-| 订阅与储值卡 | 同上 |
+| 订阅 / 储值卡 / 回收 | 同上（一枚码，三个开关全开） |
 | 大件摊销 | 同上 |
 | 物品比价 | 同上 |
 | 出差报销单 | 同上 |
@@ -331,7 +341,7 @@ Free: month view, entry list, year view, statistics, savings goals. The five adv
 | 超市 ¥86.5（天猫超市卡） | 储值卡：买卡不算支出，刷卡那笔才算 |
 | 猫粮 1.8kg / 2kg | 物品比价：折成每斤单价，一眼看出这次贵没贵 |
 | 电影票 ¥45（糟糕的支出） | 记号 + 一句「为什么花得不值」 |
-| 演唱会门票 ¥680 → 回收 300 | 会出掉的东西，统计里只算实际花掉的 ¥380 |
+| 演唱会门票 ¥680 → 回收 300 | 买到手就知道以后要卖的，统计里只算实际花掉的 ¥380 |
 | 上海出差：酒店 ¥620（待报销） | 垫付先不算支出，右侧报销单自动算补贴和待报 |
 | 北京出差（高铁 420 + 酒店 620）→ 到账 1760 | 报完的单子：补贴 720 才算收入，1040 是把垫付核销掉 |
 | 配镜：镜片 + 镜架 → 回收 ¥200 | 项目：跨几笔的一件事，净支出自己算 |
