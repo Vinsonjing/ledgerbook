@@ -612,7 +612,7 @@ class PoolCatsModal extends Modal {
 		}
 		for (const c of cats) {
 			const row = el("label", { cls: "lg-pool-cat" });
-			const cb = el("input", { cls: "lg-pool-cat-check", attr: { type: "checkbox" } }) as HTMLInputElement;
+			const cb = el("input", { cls: "lg-pool-cat-check", attr: { type: "checkbox" } });
 			cb.checked = this.picked.has(c.id);
 			cb.addEventListener("change", () => {
 				if (cb.checked) this.picked.add(c.id);

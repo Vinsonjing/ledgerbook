@@ -85,15 +85,22 @@ export class TripModal extends Modal {
 		this.entryIds = trip ? [...trip.entryIds] : seed?.kind === "expense" ? [seed.id] : [];
 		this.incomeEntryIds = trip ? [...trip.incomeEntryIds] : seed?.kind === "income" ? [seed.id] : [];
 		if (trip?.legs.length) {
-			this.legs = trip.legs.map((l) => ({
-				from: l.from,
-				to: l.to,
-				place: l.place || "",
-				origin: l.origin || "",
-				perDay: l.perDay === undefined ? "" : String(l.perDay),
-				days: String(l.days || tripDaysOf(l.from, l.to, this.mode)),
-				daysCustom: typeof l.days === "number" && l.days > 0
-			}));
+			this.legs = trip.legs.map((l) => {
+				const autoNow = tripDaysOf(l.from, l.to, this.mode);
+				const autoOther = tripDaysOf(l.from, l.to, this.mode === "workday" ? "natural" : "workday");
+				// 存下来的天数如果正好是某一种口径的自动值，那它不是手改的，换口径 / 改日期时该跟着重算。
+				// 以前只要存过 days 就当成手改，于是切到「按工作日」还挂着自然日的天数
+				const custom = typeof l.days === "number" && l.days > 0 && l.days !== autoNow && l.days !== autoOther;
+				return {
+					from: l.from,
+					to: l.to,
+					place: l.place || "",
+					origin: l.origin || "",
+					perDay: l.perDay === undefined ? "" : String(l.perDay),
+					days: String(custom ? l.days : autoNow),
+					daysCustom: custom
+				};
+			});
 		} else {
 			// 从一笔支出或一笔收入过来，日期就用那条记录的；只有月份就落到今天
 			const anchor = seed?.kind === "expense" ? seed.date : draft && draft.date.length >= 10 ? draft.date : todayISO();
@@ -346,8 +353,11 @@ export class TripModal extends Modal {
 				this.mode = id;
 				this.modeBtns.forEach((b) => b.toggleClass("is-on", b.dataset.mode === id));
 				this.legsNoteEl?.setText(this.modeNote());
+				// 换口径就是换算法：天数一律按新口径重算，之前手填的那格也一起放掉，
+				// 否则切到「按工作日」还挂着自然日数出来的 4 天
 				this.legs.forEach((d) => {
-					if (!d.daysCustom) d.days = String(this.autoDays(d) || "");
+					d.daysCustom = false;
+					d.days = String(this.autoDays(d) || "");
 				});
 				const { currency, decimal } = this.plugin.store.data.settings;
 				this.paintLegs(currency, decimal);
@@ -378,19 +388,38 @@ export class TripModal extends Modal {
 			to.value = d.to;
 
 			const syncDays = () => {
-				if (!d.daysCustom) {
-					const n = this.autoDays(d);
-					d.days = String(n || "");
-					days.value = d.days;
-				}
+				// 日期变了，天数就按日期算（手填过的那格也重算）—— 「天」是算出来的，不是让你每次自己改
+				d.daysCustom = false;
+				const n = this.autoDays(d);
+				d.days = String(n || "");
+				days.value = d.days;
 				this.paintAllowance(cur, dec);
 				this.paintSummary(cur, dec);
 			};
+			// 选完日期当天就要把天数算出来，不必等它失焦；手打日期打全了也算
+			from.addEventListener("input", () => {
+				if (from.value.length !== 10) return;
+				d.from = from.value;
+				if (d.to && d.to < d.from) {
+					d.to = d.from;
+					to.value = d.to;
+				}
+				syncDays();
+			});
 			from.addEventListener("change", () => {
 				d.from = from.value;
 				if (d.to && d.to < d.from) {
 					d.to = d.from;
 					to.value = d.to;
+				}
+				syncDays();
+			});
+			to.addEventListener("input", () => {
+				if (to.value.length !== 10) return;
+				d.to = to.value;
+				if (d.from && d.to < d.from) {
+					d.from = d.to;
+					from.value = d.from;
 				}
 				syncDays();
 			});
