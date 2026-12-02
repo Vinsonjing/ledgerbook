@@ -338,7 +338,7 @@ export class EntryModal extends Modal {
 		/* 分次：网球班、房租、年卡这种「一次付掉、按次摊」的 */
 		if (this.kind === "expense") c.appendChild(this.buildSpreadBlock());
 
-		/* 顺手勾一下的几个记号：大件 / 出差待报销 / 用户自己定义的那些 */
+		/* 顺手勾一下的几个记号：大件 / 出差待报销 / 用户自己定义的那些，一律同一排 */
 		const checkRow = el("div", { cls: "lg-check-row" });
 		// 「大件」和订阅/充值同属进阶模块：没开就整块不摆，不然一堆看不懂的格子和标记
 		// 会挂在免费版的每一条记录上；买了（激活）之后自己就回来了
@@ -369,10 +369,9 @@ export class EntryModal extends Modal {
 				);
 			}
 		}
+		// 记号接在同一排后面：以前单起一行，两排胶囊左边不齐，看着像两组不相干的东西
+		this.mountMarkChips(checkRow);
 		c.appendChild(checkRow);
-
-		/* 记号：设置里为这一类定义的全部摆出来，单选 —— 一条记录只挂一个记号 */
-		c.appendChild(this.buildMarkRow());
 
 		/* 订阅 / 会出掉 / 储值卡三块各管各的：
 		   订阅 = 多久扣一次；会出掉 = 以后能收回多少；储值卡 = 这笔从哪张卡里出。
@@ -1448,7 +1447,7 @@ export class EntryModal extends Modal {
 	}
 
 	/**
-	 * 记号一排。
+	 * 记号胶囊，挂进已经有的那一排（和大件、出差待报销同一行）。
 	 *
 	 * 从设置里的 marks 取这一侧的全部记号，单选 —— 一条记录只挂一个，
 	 * 勾一个就把别的清掉，否则同一笔钱会在两张卡里各算一次。
@@ -1457,13 +1456,16 @@ export class EntryModal extends Modal {
 	 * 为什么没有「追问原因」那一栏了：想问什么直接写进上面那格备注。
 	 * 单开一个输入框等于逼人写两句备注，还多一栏要收起。
 	 */
-	private buildMarkRow(): HTMLElement {
-		const row = el("div", { cls: "lg-check-row" });
+	private mountMarkChips(host: HTMLElement): void {
+		// display: contents 的壳：重画记号时只清自己的，不动大件、出差那两个
+		const holder = el("span", { cls: "lg-mark-cells" });
+		host.appendChild(holder);
+
 		const paint = (): void => {
-			clear(row);
+			clear(holder);
 			const defs = marksFor(this.plugin.store.data.settings, this.kind);
 			for (const def of defs) {
-				row.appendChild(
+				holder.appendChild(
 					this.buildCheckChip(def.icon, def.name, this.mark === def.id, "打上这个记号", (v) => {
 						this.mark = v ? def.id : "";
 						paint();
@@ -1471,13 +1473,12 @@ export class EntryModal extends Modal {
 				);
 			}
 			if (!defs.length) {
-				row.appendChild(
+				holder.appendChild(
 					el("span", { cls: "lg-field-note", text: "还没有记号 —— 设置 → 常规 里可以加一个。" })
 				);
 			}
 		};
 		paint();
-		return row;
 	}
 
 	/**
