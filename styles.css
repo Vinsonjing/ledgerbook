@@ -291,7 +291,7 @@
 .lg-week-head {
 	display: grid;
 	grid-template-columns: repeat(7, minmax(0, 1fr));
-	gap: 6px;
+	gap: 8px;
 	padding-bottom: 6px;
 	flex-shrink: 0;
 }
@@ -310,7 +310,7 @@
 .lg-grid {
 	display: grid;
 	grid-template-columns: repeat(7, minmax(0, 1fr));
-	gap: 6px;
+	gap: 8px;
 	flex: 1;
 	grid-auto-rows: minmax(96px, 1fr);
 }
@@ -322,7 +322,7 @@
 	min-height: 96px;
 	padding: 5px 6px;
 	border: 1px solid var(--lg-border);
-	border-radius: 8px;
+	border-radius: var(--lg-radius-sm);
 	background: var(--background-primary);
 	cursor: pointer;
 	overflow: hidden;
@@ -3409,7 +3409,7 @@ body.is-mobile .lg-container .view-header {
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	min-height: 86px;
+	min-height: 88px;
 	padding: 10px 12px 9px;
 	border: 1px solid var(--lg-border);
 	border-radius: var(--lg-radius);
@@ -3420,12 +3420,9 @@ body.is-mobile .lg-container .view-header {
 
 .lg-goal-card {
 	cursor: pointer;
-	background: linear-gradient(
-		135deg,
-		color-mix(in srgb, var(--interactive-accent) 9%, var(--background-primary)) 0%,
-		color-mix(in srgb, var(--interactive-accent) 2.5%, var(--background-primary)) 52%,
-		var(--background-primary) 100%
-	);
+	/* 顶部这几张卡统一白底 + 语义色描边：四种浅色渐变并排时,
+	   像四块不同来源的贴纸,不像一组 */
+	background: var(--background-primary);
 	border-color: color-mix(in srgb, var(--interactive-accent) 22%, var(--lg-border));
 	transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
@@ -4096,8 +4093,8 @@ body.is-mobile .lg-container .view-header {
 	position: relative;
 	display: flex;
 	flex-direction: column;
-	min-height: 76px;
-	padding: 9px 12px 8px;
+	min-height: 88px;
+	padding: 10px 12px 9px;
 	border: 1px solid var(--lg-border);
 	border-radius: var(--lg-radius);
 	background: var(--background-primary);
@@ -4105,21 +4102,13 @@ body.is-mobile .lg-container .view-header {
 }
 
 .lg-flag-card.is-bad {
-	border-color: color-mix(in srgb, var(--lg-danger) 24%, var(--lg-border));
-	background: linear-gradient(
-		135deg,
-		color-mix(in srgb, var(--lg-danger) 7%, var(--background-primary)) 0%,
-		var(--background-primary) 62%
-	);
+	border-color: color-mix(in srgb, var(--lg-danger) 28%, var(--lg-border));
+	background: var(--background-primary);
 }
 
 .lg-flag-card.is-lucky {
-	border-color: color-mix(in srgb, var(--lg-warn) 26%, var(--lg-border));
-	background: linear-gradient(
-		135deg,
-		color-mix(in srgb, var(--lg-warn) 8%, var(--background-primary)) 0%,
-		var(--background-primary) 62%
-	);
+	border-color: color-mix(in srgb, var(--lg-warn) 32%, var(--lg-border));
+	background: var(--background-primary);
 }
 
 .lg-flag-head {
