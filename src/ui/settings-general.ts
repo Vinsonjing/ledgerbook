@@ -427,7 +427,7 @@ async function copyBuyLink(): Promise<void> {
 	}
 }
 
-/** 把解锁的模块 id 翻成中文名：budget、recur → 预算与年度结转、订阅与储值卡 */
+/** 把解锁的模块 id 翻成中文名：budget、recur → 预算与年度结转、订阅（订阅 / 储值卡 / 回收共用这一枚） */
 function unlockList(ids: string[]): string {
 	return ids.map((id) => t(MODULE_BY_ID.get(id)?.label ?? id)).join("、");
 }

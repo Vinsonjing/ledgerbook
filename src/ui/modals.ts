@@ -373,14 +373,19 @@ export class EntryModal extends Modal {
 		this.mountMarkChips(checkRow);
 		c.appendChild(checkRow);
 
-		/* 订阅 / 会出掉 / 储值卡三块各管各的：
-		   订阅 = 多久扣一次；会出掉 = 以后能收回多少；储值卡 = 这笔从哪张卡里出。
-		   它们都归进阶模块，关着的时候一个字都不露 */
+		/* 订阅 / 回收 / 储值卡：三块各管各的，各有各的开关
+		   订阅 = 多久扣一次；回收 = 以后能收回多少；储值卡 = 这笔从哪张卡里出。
+		   它们都是进阶模块，关着的那一块一个字都不露 */
 		if (this.kind === "expense") {
-			if (svcOn) {
-				c.appendChild(this.buildSubBlock());
-				c.appendChild(this.buildCardBlock());
-			} else {
+			const subOn = this.plugin.moduleOn("recur");
+			const resaleOn = this.plugin.moduleOn("resale");
+			const cardOn = this.plugin.moduleOn("card");
+			if (subOn || resaleOn || cardOn) {
+				if (subOn) c.appendChild(this.buildSubBlock());
+				if (resaleOn) c.appendChild(this.buildResaleBlock());
+				if (cardOn) c.appendChild(this.buildCardBlock());
+			} else if (svcOn) {
+				// 大件还开着，只是这三块没开 —— 不用一整句「模块已收起」吓人
 				c.appendChild(this.buildServiceOffNote());
 			}
 		}
@@ -1495,58 +1500,14 @@ export class EntryModal extends Modal {
 		row.appendChild(el("label", { cls: "lg-field-label", text: "订阅" }));
 
 		const seg = el("div", { cls: "lg-seg lg-seg-sm" });
-		// 两栏各有各的说明：订阅的折算不能跑到回收下面去
 		const subNoteEl = el("div", { cls: "lg-field-note is-block" });
-		const resaleNoteEl = el("div", { cls: "lg-field-note is-block is-hidden" });
 		const btns: { v: "" | SubCycle; btn: HTMLElement }[] = [];
-
-		/* 回收价：勾了「回收」才出现。空着 = 还没卖，先按买价算 */
-		const resaleRow = el("div", { cls: "lg-field lg-resale is-hidden" });
-		resaleRow.appendChild(el("label", { cls: "lg-field-label", text: "回收价" }));
-		const cur0 = this.plugin.store.data.settings.currency;
-		resaleRow.appendChild(el("span", { cls: "lg-resale-cur", text: cur0 }));
-		const resaleInput = el("input", {
-			cls: "lg-input lg-resale-input",
-			attr: { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "能收回多少，可先空着" }
-		});
-		resaleInput.value = this.resaleRaw;
-		this.resaleInput = resaleInput;
-		resaleInput.addEventListener("input", () => {
-			this.resaleRaw = resaleInput.value;
-			paint();
-		});
-		resaleRow.appendChild(resaleInput);
-
-		/* 回收：独立一栏、独立开关。勾上就不该还挂着扣费周期，反之亦然 */
-		const tempRow = el("div", { cls: "lg-field" });
-		tempRow.appendChild(el("label", { cls: "lg-field-label", text: "回收" }));
-		const tempChip = this.buildCheckChip(
-			"♻️",
-			"以后会卖掉，能收回一部分",
-			this.temp,
-			"钱先垫出去，二手卖掉抵回来一部分，实际只花差价",
-			(v) => {
-				this.amountRaw = this.amountInput?.value ?? this.amountRaw;
-				this.resaleRaw = resaleInput.value;
-				this.temp = v;
-				// 两件事互斥：勾了回收，订阅周期就该清掉
-				if (v) this.sub = "";
-				// 回收要顺手把「大件」摘掉，勾选框状态也得跟着变 —— 直接重绘最省事
-				if (v && this.wantService) this.renderForm();
-				else paint();
-			}
-		);
-		tempRow.appendChild(tempChip);
 
 		const paint = () => {
 			const mode = this.mode();
 			btns.forEach(({ v, btn }) => btn.toggleClass("is-active", mode === v));
-			tempChip.toggleClass("is-on", this.temp);
-			resaleRow.toggleClass("is-hidden", !this.temp);
-			resaleNoteEl.toggleClass("is-hidden", !this.temp);
 			subNoteEl.setText(this.subNoteText());
 			subNoteEl.toggleClass("is-hidden", !this.sub);
-			resaleNoteEl.setText(this.resaleNoteText());
 		};
 		this.subRepaint = paint;
 
@@ -1565,10 +1526,13 @@ export class EntryModal extends Modal {
 			btn.addEventListener("click", () => {
 				if (this.mode() === o.v) return;
 				this.amountRaw = this.amountInput?.value ?? this.amountRaw;
-				this.resaleRaw = resaleInput.value;
-				// 选周期就等于不再「回收」
-				this.temp = false;
 				this.sub = o.v;
+				// 选了周期就等于不再「回收」：回收那一块要跟着收起，整表重画一次
+				if (this.temp) {
+					this.temp = false;
+					this.renderForm();
+					return;
+				}
 				paint();
 			});
 			btns.push({ v: o.v, btn });
@@ -1578,8 +1542,72 @@ export class EntryModal extends Modal {
 		row.appendChild(seg);
 		wrap.appendChild(row);
 		wrap.appendChild(subNoteEl);
-		// 订阅 → 回收 → 回收价：先问周期，再问能不能收回钱，最后填收回多少
-		wrap.appendChild(tempRow);
+		paint();
+		return wrap;
+	}
+
+	/**
+	 * 回收：独立一栏。
+	 *
+	 * 订阅回答「多久扣一次」，回收回答「这笔钱以后能收回多少」—— 两件事，
+	 * 所以各占一栏、各有各的开关：勾了回收，订阅周期就清掉；选了周期，回收就收起。
+	 * 回收价只在这笔确实要卖时才出现，空着表示还没卖、先按买价算。
+	 */
+	private buildResaleBlock(): HTMLElement {
+		const wrap = el("div", { cls: "lg-sub-pick" });
+		const row = el("div", { cls: "lg-field" });
+		row.appendChild(el("label", { cls: "lg-field-label", text: "回收" }));
+
+		const cur0 = this.plugin.store.data.settings.currency;
+		const resaleRow = el("div", { cls: "lg-field lg-resale is-hidden" });
+		resaleRow.appendChild(el("label", { cls: "lg-field-label", text: "回收价" }));
+		resaleRow.appendChild(el("span", { cls: "lg-resale-cur", text: cur0 }));
+		const resaleInput = el("input", {
+			cls: "lg-input lg-resale-input",
+			attr: { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: "能收回多少，可先空着" }
+		});
+		resaleInput.value = this.resaleRaw;
+		this.resaleInput = resaleInput;
+
+		const resaleNoteEl = el("div", { cls: "lg-field-note is-block is-hidden" });
+
+		const paint = () => {
+			resaleRow.toggleClass("is-hidden", !this.temp);
+			resaleNoteEl.toggleClass("is-hidden", !this.temp);
+			resaleNoteEl.setText(this.resaleNoteText());
+		};
+		// 清掉订阅周期之后，订阅那一栏的按钮高亮也得跟着回来
+		const subRepaintSafe = () => this.subRepaint?.();
+
+		resaleInput.addEventListener("input", () => {
+			this.resaleRaw = resaleInput.value;
+			paint();
+		});
+
+		const chip = this.buildCheckChip(
+			"♻️",
+			"以后会卖掉，能收回一部分",
+			this.temp,
+			"钱先垫出去，二手卖掉抵回来一部分，实际只花差价",
+			(v) => {
+				this.amountRaw = this.amountInput?.value ?? this.amountRaw;
+				this.resaleRaw = resaleInput.value;
+				this.temp = v;
+				// 互斥：勾了回收，订阅周期就该清掉
+				if (v) this.sub = "";
+				// 回收要顺手把「大件」摘掉，勾选框状态也得跟着变 —— 直接重绘最省事
+				if (v && this.wantService) {
+					this.wantService = false;
+					this.renderForm();
+					return;
+				}
+				subRepaintSafe();
+				paint();
+			}
+		);
+
+		row.appendChild(chip);
+		wrap.appendChild(row);
 		wrap.appendChild(resaleRow);
 		wrap.appendChild(resaleNoteEl);
 		paint();

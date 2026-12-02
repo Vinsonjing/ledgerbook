@@ -466,7 +466,9 @@ export default class FinanceLedgerPlugin extends Plugin {
 	moduleOn(id: string): boolean {
 		// 进阶模块没解锁就当它关着：页签、视图、月视图里的卡一起收起来，
 		// 而不是留一堆点进去只有锁的入口
-		if (isPaidModule(id) && !viewCanUse(id, this)) return false;
+		// 订阅 / 储值卡 / 回收是三个开关，但共用「订阅」那枚授权（perm）
+		const perm = MODULE_BY_ID.get(id)?.perm ?? id;
+		if (isPaidModule(id) && !viewCanUse(perm, this)) return false;
 		return moduleOn(this.settings.modules, id);
 	}
 
@@ -511,7 +513,8 @@ export default class FinanceLedgerPlugin extends Plugin {
 
 	private noticeModuleOff(id: string): void {
 		const name = MODULE_BY_ID.get(id)?.label ?? id;
-		if (isPaidModule(id) && !actionCanUse(id, this)) {
+		const perm = MODULE_BY_ID.get(id)?.perm ?? id;
+		if (isPaidModule(id) && !actionCanUse(perm, this)) {
 			new Notice(t("「{name}」是进阶模块，填上授权码后可用。设置 → Ledgerbook → 模块，最上面就是授权码。", { name }), 6000);
 			return;
 		}

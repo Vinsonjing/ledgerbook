@@ -168,7 +168,7 @@ export class LedgerSettingTab extends PluginSettingTab {
 		const groups: { key: ModuleGroup; title: string; note: string }[] = [
 			{ key: "daily", title: "记账", note: "每天要用的，建议都开着。" },
 			{ key: "review", title: "看账", note: "翻旧账、找规律时用。" },
-			{ key: "pro", title: "重度工具", note: "记账之外的专项：预算、订阅、摊销、比价、报销。" }
+			{ key: "pro", title: "重度工具", note: "记账之外的专项：预算、订阅、储值卡、回收、摊销、比价、报销。" }
 		];
 
 		for (const g of groups) {
@@ -185,8 +185,9 @@ export class LedgerSettingTab extends PluginSettingTab {
 	private moduleCard(m: ModuleDef, focusLicense: () => void): HTMLElement {
 		// 开关状态看用户自己的偏好；进阶模块没解锁时另外画成「未解锁」
 		const pref = moduleOn(this.plugin.settings.modules, m.id);
-		// 逐模块判：单独买一个的码只该点亮那一个
-		const entitled = m.paid === true ? actionCanUse(m.id, this.plugin) : true;
+		// 逐模块判：单独买一个的码只该点亮那一个。
+		// 订阅 / 储值卡 / 回收三个开关共用「订阅」那枚授权（perm）
+		const entitled = m.paid === true ? actionCanUse(m.perm ?? m.id, this.plugin) : true;
 		const lockedPaid = m.paid === true && !entitled;
 		const on = lockedPaid ? false : pref;
 		const card = el("div", { cls: "lg-mod-card" + (on ? " is-on" : "") + (lockedPaid ? " is-locked" : "") });

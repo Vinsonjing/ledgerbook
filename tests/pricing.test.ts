@@ -56,7 +56,9 @@ describe("全包定价", () => {
 	});
 
 	it("付费模块清单和模块登记表对齐 —— 两边少一个就是钱对不上", () => {
-		const paidInTable = MODULES.filter((m) => m.paid).map((m) => m.id).sort();
+		// 订阅 / 储值卡 / 回收是三个开关、三块界面，但共用 recur 那一枚授权，
+		// 所以按 perm 去重之后才是「卖几个模块」
+		const paidInTable = [...new Set(MODULES.filter((m) => m.paid).map((m) => m.perm ?? m.id))].sort();
 		expect(paidInTable).toEqual([...PAID_MODULE_IDS].sort());
 	});
 

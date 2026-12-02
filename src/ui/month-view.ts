@@ -242,25 +242,30 @@ export class MonthView extends ItemView {
 		const cards = cardRows(data);
 		const temps = tempRows(data);
 
+		// 三栏各有自己的开关：关掉哪一栏，标签就先不出现，但数据一条不动
+		const on = {
+			sub: this.plugin.moduleOn("recur"),
+			card: this.plugin.moduleOn("card"),
+			temp: this.plugin.moduleOn("resale")
+		};
 		const counts = { sub: board.items.length, card: cards.length, temp: temps.length };
-		// 当前这栏空了就落到有东西的那栏，省得点进来只看到一句「还没有」
-		if (!counts[this.recurTab]) {
-			this.recurTab = counts.temp ? "temp" : counts.card ? "card" : "sub";
+		const order = ["sub", "card", "temp"] as const;
+		const open = order.filter((k) => on[k]);
+		// 当前这栏被关掉、或者空着而别处有东西，就落到开着的、有内容的那栏
+		if (!on[this.recurTab] || (!counts[this.recurTab] && open.some((k) => counts[k]))) {
+			this.recurTab = open.find((k) => counts[k]) ?? open[0] ?? "sub";
 		}
 		const tab = this.recurTab;
 
 		const card = el("div", { cls: "lg-card lg-sub-board" });
 		const head = el("div", { cls: "lg-card-head" });
 		head.appendChild(
-			el("h3", { text: "🔁", attr: { title: "订阅、充值卡、回收 —— 都是钱先出去、之后还得回头看的东西" } })
+			el("h3", { text: "🔁", attr: { title: "订阅、储值卡、回收 —— 都是钱先出去、之后还得回头看的东西" } })
 		);
 
 		const tabs = el("div", { cls: "lg-recur-tabs" });
-		([
-			["sub", `订阅 ${counts.sub}`],
-			["card", `充值 ${counts.card}`],
-			["temp", `回收 ${counts.temp}`]
-		] as const).forEach(([key, label]) => {
+		open.forEach((key) => {
+			const label = key === "sub" ? `订阅 ${counts.sub}` : key === "card" ? `充值 ${counts.card}` : `回收 ${counts.temp}`;
 			const btn = el("button", { cls: "lg-recur-tab" + (tab === key ? " is-on" : ""), attr: { type: "button" }, text: label });
 			btn.addEventListener("click", () => {
 				if (this.recurTab === key) return;
@@ -942,7 +947,7 @@ export class MonthView extends ItemView {
 		// 「第几次 / 共几次」放进 title，不跟名字抢地方
 		else if (spread) chip.appendChild(el("span", { cls: "lg-chip-loop", text: "⟳" }));
 		// 会出掉的用 ↩：这笔钱以后能抵回来一部分（这一步属于进阶模块，模块关着就不标）
-		else if (e.temp && this.plugin.moduleOn("service")) chip.appendChild(el("span", { cls: "lg-chip-loop", text: "↩" }));
+		else if (e.temp && this.plugin.moduleOn("resale")) chip.appendChild(el("span", { cls: "lg-chip-loop", text: "↩" }));
 		// 多条明细的一笔：用 🧾 顶掉圆点，一眼看出这条里面是一串零碎
 		else if (item.items?.length) chip.appendChild(el("span", { cls: "lg-chip-ico", text: "🧾" }));
 		else if (e.icon) chip.appendChild(el("span", { cls: "lg-chip-ico", text: e.icon }));
@@ -1079,8 +1084,11 @@ export class MonthView extends ItemView {
 		const dec = data.settings.decimal;
 		const side = el("aside", { cls: "lg-side" });
 
-		/* 订阅放最上面：它管的是「别忘了续费」，比看账更急。关掉这个模块就整块不画 */
-		if (this.plugin.moduleOn("recur")) side.appendChild(this.buildRecurBoard());
+		/* 订阅 / 储值卡 / 回收放最上面：它们管的是「别忘了续费、别让卡过期、别忘了能卖钱」，
+		   比看账更急。三个开关各自独立，全关才整块不画 */
+		if (this.plugin.moduleOn("recur") || this.plugin.moduleOn("card") || this.plugin.moduleOn("resale")) {
+			side.appendChild(this.buildRecurBoard());
+		}
 
 		/* 概览 */
 		const card = el("div", { cls: "lg-card" });

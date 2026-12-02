@@ -44,6 +44,14 @@ export interface ModuleDef {
 	tab?: string;
 	/** 默认开启（不写 = 开） */
 	defaultOn?: boolean;
+	/**
+	 * 授权按哪一项算。不写 = 就是自己的 id。
+	 *
+	 * 订阅、储值卡、回收是三个开关、三块界面，但对买家来说仍然是「订阅那一块」
+	 * 的授权 —— 一枚含 recur 的码应该三样全开。所以开关按 id 记，
+	 * 权限按 perm 判，收费结构还是五个进阶模块不变。
+	 */
+	perm?: string;
 }
 
 export const MODULES: ModuleDef[] = [
@@ -98,8 +106,24 @@ export const MODULES: ModuleDef[] = [
 	{
 		id: "recur",
 		paid: true,
-		label: "订阅与储值卡",
-		desc: "每月自动扣的订阅、先充后用的储值卡，在月历右侧盯着余额和到期。",
+		label: "订阅",
+		desc: "每月 / 每年自动扣的会员：在月历右侧盯着续费日，折合每年多少钱。",
+		group: "pro",
+	},
+	{
+		id: "card",
+		paid: true,
+		perm: "recur",
+		label: "储值卡",
+		desc: "先充后用的卡（饭卡、公交卡、会员余额）：盯着余额、到期和每张卡花了多少。",
+		group: "pro",
+	},
+	{
+		id: "resale",
+		paid: true,
+		perm: "recur",
+		label: "回收",
+		desc: "买了以后还会卖掉的（相机、押金、卡带）：记账时勾「回收」，记着买价和能卖回多少。",
 		group: "pro",
 	},
 	{
