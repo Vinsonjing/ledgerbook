@@ -52,6 +52,8 @@ export class MonthView extends ItemView {
 	private swallowClick = false;
 	/** 右侧「订阅 / 充值」看哪一栏。切了会整页重画，所以存在视图上而不是 DOM 上 */
 	private recurTab: "sub" | "card" = "sub";
+	/** 「糟糕 / 好运」卡片展开了没。重画会丢 DOM 状态，所以记在实例上 */
+	private flagExpanded = new Set<Mark>();
 
 	constructor(leaf: WorkspaceLeaf, private plugin: FinanceLedgerPlugin) {
 		super(leaf);
@@ -706,8 +708,11 @@ export class MonthView extends ItemView {
 		big.appendChild(el("div", { cls: "lg-flag-unit", text: bad ? "累计踩坑" : "累计运气" }));
 		body.appendChild(big);
 
-		const list = el("div", { cls: "lg-flag-list" });
-		rows.slice(0, 3).forEach((e) => {
+		// 只露出最近 3 笔，剩下的折在下面 —— 卡片在顶部并排，全铺开会把日历挤下去
+		const expanded = this.flagExpanded.has(mark);
+		const shown = expanded ? rows : rows.slice(0, 3);
+		const list = el("div", { cls: "lg-flag-list" + (expanded ? " is-expanded" : "") });
+		shown.forEach((e) => {
 			const cat = this.plugin.store.category(e.categoryId);
 			const row = el("div", { cls: "lg-flag-row" });
 			row.appendChild(el("span", { cls: "lg-flag-emo", text: e.icon || cat?.icon || (bad ? "💸" : "🍀") }));
@@ -722,6 +727,21 @@ export class MonthView extends ItemView {
 			list.appendChild(row);
 		});
 		body.appendChild(list);
+		// 超过 3 笔才给这个开关；点完就地展开，列表内部滚动，卡片高度不失控
+		if (rows.length > 3) {
+			const more = el("button", {
+				cls: "lg-flag-more",
+				attr: { type: "button" },
+				text: expanded ? "收起" : `还有 ${rows.length - 3} 笔 · 展开`
+			});
+			more.addEventListener("click", (ev) => {
+				ev.stopPropagation();
+				if (expanded) this.flagExpanded.delete(mark);
+				else this.flagExpanded.add(mark);
+				this.render();
+			});
+			body.appendChild(more);
+		}
 		card.appendChild(body);
 
 		return card;

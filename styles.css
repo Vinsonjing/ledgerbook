@@ -4075,6 +4075,33 @@ body.is-mobile .lg-container .view-header {
 	border-top: 1px solid var(--lg-border);
 }
 
+/* 展开后列表自己滚，卡片不至于越长越高 */
+.lg-flag-list.is-expanded {
+	flex: 0 0 auto;
+	max-height: 216px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding-right: 2px;
+}
+
+.lg-flag-more {
+	align-self: flex-start;
+	margin-top: 5px;
+	padding: 2px 5px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	box-shadow: none;
+	font-size: 10.5px;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.lg-flag-more:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-muted);
+}
+
 .lg-flag-row {
 	display: grid;
 	grid-template-columns: 14px minmax(0, 1fr) auto;
