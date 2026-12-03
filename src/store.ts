@@ -169,10 +169,8 @@ export interface EntryInput {
 	temp?: boolean;
 	/** 回收价：不传 = 保持原样，传 0 = 清掉（不是临时支出时一律清掉） */
 	resale?: number;
-	/** 现在多少钱：不传 = 保持原样，传 0 = 清掉（收入一律清掉） */
-	priceNow?: number;
-	/** 本该多少：收入侧的现价，只用来算亏损（支出一律清掉） */
-	shouldBe?: number;
+	/** 亏损：这笔实际亏了多少。不传 = 保持原样，传 0 = 清掉 */
+	loss?: number;
 	/** 从哪张卡里扣：不传 = 保持原样，传 "" = 取消关联 */
 	cardId?: string;
 	/** 这笔用掉多少赠金：不传 = 保持原样，传 0 = 清掉（没关联卡时一律清掉） */
@@ -608,16 +606,9 @@ export class LedgerStore {
 							? Math.round(e.resale * 100) / 100
 							: undefined,
 					cardId,
-					// 现在多少钱：只用来算「早买贵了多少」，漏了这行重载一次就没了
-					priceNow:
-						kind === "expense" && typeof e.priceNow === "number" && e.priceNow > 0
-							? Math.round(e.priceNow * 100) / 100
-							: undefined,
-					// 本该多少：收入侧的现价，算「少拿多少」
-					shouldBe:
-						kind === "income" && typeof e.shouldBe === "number" && e.shouldBe > 0
-							? Math.round(e.shouldBe * 100) / 100
-							: undefined,
+					// 亏损：直接存填的数。老版本短暂存过 priceNow / shouldBe，
+					// 这儿折算成亏损，读一次就搬过来，之后不再写那两个字段
+					loss: legacyLossOf(kind, Number(e.amount), e),
 					// 用掉的赠金：漏了这行，重载一次就变成「全从本金扣的」
 					// 没挂卡就不该有赠金 —— 没有卡，这钱是白抵给谁了
 					cardBonus:
@@ -1121,23 +1112,11 @@ export class LedgerStore {
 			return input.pendingReimb === true ? true : undefined;
 		};
 		/**
-		 * 现在多少钱：只给支出用。
-		 * 0 / 空 = 没标过；现价不比买价低的时候留着也没意义，但这里不替用户判断 ——
-		 * 改了金额、现价没跟着改的情况交给展示层处理（算不出正差价就不显示）。
+		 * 亏损：直接存填的数。0 / 空 = 没填，也就不会进预算。
+		 * 收支都可能有 —— 支出是买贵了，收入是少拿了。
 		 */
-		const priceNowOf = (prev?: number): number | undefined => {
-			if (input.kind !== "expense") return undefined;
-			const raw = input.priceNow === undefined ? prev : input.priceNow;
-			const v = Math.round(Number(raw ?? 0) * 100) / 100;
-			return Number.isFinite(v) && v > 0 ? v : undefined;
-		};
-		/**
-		 * 本该多少：只给收入用。少拿的那部分会算成亏损、进预算，
-		 * 但不改收入本身 —— 账上收到的还是 amount。
-		 */
-		const shouldBeOf = (prev?: number): number | undefined => {
-			if (input.kind !== "income") return undefined;
-			const raw = input.shouldBe === undefined ? prev : input.shouldBe;
+		const lossOf = (prev?: number): number | undefined => {
+			const raw = input.loss === undefined ? prev : input.loss;
 			const v = Math.round(Number(raw ?? 0) * 100) / 100;
 			return Number.isFinite(v) && v > 0 ? v : undefined;
 		};
@@ -1233,8 +1212,7 @@ export class LedgerStore {
 				sub: subOf(existing.sub, nextTemp),
 				temp: nextTemp,
 				resale: resaleOf(existing.resale, nextTemp),
-				priceNow: priceNowOf(existing.priceNow),
-				shouldBe: shouldBeOf(existing.shouldBe),
+				loss: lossOf(existing.loss),
 				cardId: nextCard,
 				cardBonus: bonusOf(existing.cardBonus, nextCard, existing.cardId),
 				// 自定义属性：没传就保留，传了就整体替换（空串的值在里面被丢掉）
@@ -1268,8 +1246,7 @@ export class LedgerStore {
 			sub: subOf(undefined, firstTemp),
 			temp: firstTemp,
 			resale: resaleOf(undefined, firstTemp),
-			priceNow: priceNowOf(undefined),
-			shouldBe: shouldBeOf(undefined),
+			loss: lossOf(undefined),
 			cardId: firstCard,
 			cardBonus: bonusOf(undefined, firstCard),
 			custom: normalizeCustomValues(input.custom),
@@ -2908,6 +2885,38 @@ export class LedgerStore {
  * 2000 条记录时，2 万行 → 2 千行。用户点开账本.md 看的时候不会把 Obsidian 卡死，
  * diff 也更好看（一行就是一整笔）。
  */
+/**
+ * 亏损的读盘口径。
+ *
+ * 直接填的 loss 优先；2.15.40 / 2.15.41 那两个临时字段（现在多少钱 / 本该多少）
+ * 折算成差价搬过来 —— 别让填过的人升级一次就白填。
+ */
+function legacyLossOf(
+	kind: string,
+	amount: number,
+	raw: { loss?: unknown; priceNow?: unknown; shouldBe?: unknown }
+): number | undefined {
+	const num = (v: unknown): number | undefined => {
+		const n = Number(v);
+		return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : undefined;
+	};
+	const direct = num(raw.loss);
+	if (direct !== undefined) return direct;
+	if (kind === "expense") {
+		const now = num(raw.priceNow);
+		if (now === undefined) return undefined;
+		const gap = Math.round((amount - now) * 100) / 100;
+		return gap > 0 ? gap : undefined;
+	}
+	if (kind === "income") {
+		const should = num(raw.shouldBe);
+		if (should === undefined) return undefined;
+		const gap = Math.round((should - amount) * 100) / 100;
+		return gap > 0 ? gap : undefined;
+	}
+	return undefined;
+}
+
 function normalizeCustomType(v: unknown): CustomFieldType {
 	return v === "number" || v === "money" || v === "date" || v === "checkbox" || v === "select" ? v : "text";
 }

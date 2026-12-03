@@ -9813,6 +9813,11 @@ input.lg-sav-amt {
 	font-variant-numeric: tabular-nums;
 }
 
+/* 「只记录」：不进预算，语气收一档，别跟「进预算」一样抢眼 */
+.lg-price-gap.is-quiet {
+	color: var(--text-faint);
+}
+
 /* 金额那栏改成可上下两行：金额照旧，差价挂在下面一行小字 */
 .lg-flag-amtbox {
 	display: flex;

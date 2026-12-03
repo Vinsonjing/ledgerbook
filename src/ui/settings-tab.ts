@@ -447,6 +447,12 @@ export class LedgerSettingTab extends PluginSettingTab {
 			case "dailyBudgetHint":
 				s.dailyBudgetHint = Boolean(value);
 				break;
+			case "lossOn":
+				s.lossOn = Boolean(value);
+				break;
+			case "lossInBudget":
+				s.lossInBudget = Boolean(value);
+				break;
 			default:
 				return;
 		}

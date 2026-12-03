@@ -366,23 +366,21 @@ export class ListView extends ItemView {
 			);
 		}
 		{
-			// 亏了：支出买贵了 / 收入收少了。不进现金流，但算进当月支出和预算
+			// 亏损：设置里开着才显示。填多少算多少 —— 不拿「现在值多少」倒推，
+			// 正常贬值不是亏
 			const gap = lossOf(e);
-			if (gap > 0) {
+			const lossOn = this.plugin.store.data.settings.lossOn === true;
+			if (gap > 0 && lossOn) {
+				const inBudget = this.plugin.store.data.settings.lossInBudget !== false;
 				nameCell.appendChild(
 					el("span", {
 						cls: "lg-lnote-spread is-gap",
 						attr: {
-							title:
-								e.kind === "income"
-									? "本该拿到更多。亏的这部分不进收入，但算进当月支出和预算"
-									: "同款现在更便宜了。亏的这部分不进现金流，但算进当月支出和预算"
+							title: inBudget
+								? "亏的钱不进现金流，但算进当月支出和预算"
+								: "只记一笔，不算进支出和预算"
 						},
-						text:
-							(e.kind === "income"
-								? `↑ 本该 ${fmtMoney(Number(e.shouldBe), cur, dec)}`
-								: `↓ 现在 ${fmtMoney(Number(e.priceNow), cur, dec)}`) +
-							` · 亏 ${fmtMoney(gap, cur, dec)}（进预算）`
+						text: `亏 ${fmtMoney(gap, cur, dec)}${inBudget ? "（进预算）" : "（只记录）"}`
 					})
 				);
 			}

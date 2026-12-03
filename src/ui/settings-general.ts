@@ -167,6 +167,18 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 			desc: "离续费日还剩几天时，那条订阅标成「快到期」，并把「续了」按钮常显。",
 			control: { type: "number", key: "subSoonDays", min: 0, max: 60, step: 1, placeholder: "7" }
 		},
+		{
+			kind: "control",
+			name: "亏损",
+			desc: "记账时多一栏「亏了多少」：买贵了、被多收、退税少拿。默认关 —— 平日记账用不上，摆着只是噪声。",
+			control: { type: "toggle", key: "lossOn" }
+		},
+		{
+			kind: "control",
+			name: "亏损计入预算",
+			desc: "开着：亏的钱算进当月支出和预算，分类里单列一格「亏损」。关掉：只留一条记录，不占预算。",
+			control: { type: "toggle", key: "lossInBudget" }
+		},
 
 		{ kind: "heading", name: "分类与单位" },
 		{

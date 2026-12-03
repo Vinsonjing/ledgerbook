@@ -87,14 +87,11 @@ export class EntryModal extends Modal {
 	private resaleRaw = "";
 	private resaleInput?: HTMLInputElement;
 	/**
-	 * 现在多少钱：同款后来降价了，记下现价只用来算「早买贵了多少」。
-	 * 这是心里那笔账，不进任何合计 —— 没有人退钱，支出照旧。
+	 * 亏损：这笔实际亏了多少（买贵了、被多收、退税少拿）。
+	 * 只有设置里打开「亏损」才会出现这一栏；默认关，平日记账看不到。
 	 */
-	private priceNowRaw = "";
-	private priceNowInput?: HTMLInputElement;
-	/** 本该多少：收入侧的反向「现价」，少拿的那部分算亏损 */
-	private shouldBeRaw = "";
-	private shouldBeInput?: HTMLInputElement;
+	private lossRaw = "";
+	private lossInput?: HTMLInputElement;
 	/** 从哪张储值卡里扣：空 = 不关联（现金/其他） */
 	private cardId = "";
 	/** 这笔用掉多少赠金。原样存输入（可能是算式），提交时再算 */
@@ -121,8 +118,6 @@ export class EntryModal extends Modal {
 	private cardRepaint?: () => void;
 	/** 金额变化时重算订阅折算 */
 	private subRepaint?: () => void;
-	/** 金额或现价变化时重算「早买贵了多少」 */
-	private priceRepaint?: () => void;
 	private savedHint?: string;
 	/** 自定义属性的值。键是字段 id，只存标量 */
 	private custom: Record<string, CustomValue> = {};
@@ -150,8 +145,8 @@ export class EntryModal extends Modal {
 		this.temp = entry?.temp === true;
 		this.wantPending = entry?.pendingReimb === true;
 		this.resaleRaw = entry?.resale ? String(entry.resale) : "";
-		this.priceNowRaw = entry?.priceNow ? String(entry.priceNow) : "";
-		this.shouldBeRaw = entry?.shouldBe ? String(entry.shouldBe) : "";
+		this.lossRaw = entry?.loss ? String(entry.loss) : "";
+		
 		this.cardId = entry?.cardId || opts.cardId || "";
 		this.cardBonusRaw = entry?.cardBonus ? String(entry.cardBonus) : "";
 		// 自定义属性：老记录可能没有，空对象兜底；不传下去就是「一条都没填」
@@ -220,10 +215,8 @@ export class EntryModal extends Modal {
 		// 重绘前先把还在输入框里的原样收回来，否则一改日期/一切类型就白填了
 		if (this.amountInput) this.amountRaw = this.amountInput.value;
 		if (this.resaleInput) this.resaleRaw = this.resaleInput.value;
-		if (this.priceNowInput) this.priceNowRaw = this.priceNowInput.value;
-		if (this.shouldBeInput) this.shouldBeRaw = this.shouldBeInput.value;
-		// 重画之后旧的那一格已经不在文档里了，别让 updateHint 还往它上面写
-		this.priceRepaint = undefined;
+		if (this.lossInput) this.lossRaw = this.lossInput.value;
+
 		// 焦点也得收回来：重建 DOM 之后原来的输入框已经不在文档里，
 		// 不还回去的话手就被踢到别处（以前是固定落回金额，正在敲日期都能被抢走）
 		const active = activeDocument.activeElement;
@@ -352,9 +345,8 @@ export class EntryModal extends Modal {
 		memoRow.appendChild(this.memoInput);
 		c.appendChild(memoRow);
 
-		/* 亏损：支出看「现在多少钱」，收入看「本该多少」。
-		   差价不进现金流，但会算进当月支出和预算 —— 预算吃紧了才知道要补 */
-		c.appendChild(this.buildLossRow(cur));
+		/* 亏损：默认关，设置里打开才出现。记账时只填「这笔亏了多少」 */
+		if (this.plugin.store.data.settings.lossOn) c.appendChild(this.buildLossRow(cur));
 
 		/* 分次：网球班、房租、年卡这种「一次付掉、按次摊」的 */
 		if (this.kind === "expense") c.appendChild(this.buildSpreadBlock());
@@ -459,16 +451,17 @@ export class EntryModal extends Modal {
 	}
 
 	/**
-	 * 亏损那一行：支出填「同款现在多少钱」，收入填「本该拿到多少」。
+	 * 亏损那一行：直接填「这笔实际亏了多少」。
 	 *
-	 * 差出来的钱不进现金流（没人退你），但会算进当月支出和预算 ——
-	 * 预算被这笔亏撑大，才会想着用兼职把它补回来。
+	 * 不问现在值多少 —— 正常贬值不是亏（手机用一年掉价，那叫折旧），
+	 * 只有你认定「这笔真亏了」才填：买完就降价、被多收、退税少拿。
+	 * 默认不算进任何合计；设置里两个开关都开着，它才占预算。
 	 */
 	private buildLossRow(cur: string): HTMLElement {
-		const dec = this.plugin.store.data.settings.decimal;
-		const isExpense = this.kind === "expense";
+		const setting = this.plugin.store.data.settings;
+		const inBudget = setting.lossInBudget !== false;
 		const row = el("div", { cls: "lg-field" });
-		row.appendChild(el("label", { cls: "lg-field-label", text: isExpense ? t("现在多少钱") : t("本该多少") }));
+		row.appendChild(el("label", { cls: "lg-field-label", text: t("亏了多少") }));
 		const wrap = el("div", { cls: "lg-price-wrap" });
 		wrap.appendChild(el("span", { cls: "lg-resale-cur", text: cur }));
 		const input = el("input", {
@@ -477,30 +470,21 @@ export class EntryModal extends Modal {
 				type: "text",
 				inputmode: "decimal",
 				autocomplete: "off",
-				placeholder: isExpense ? t("同款现在卖多少，可空着") : t("本来该拿到多少，可空着")
+				placeholder: this.kind === "expense" ? t("买贵 / 被多收了多少") : t("少拿了多少")
 			}
 		});
-		input.value = isExpense ? this.priceNowRaw : this.shouldBeRaw;
-		const gapEl = el("span", { cls: "lg-price-gap is-hidden" });
-		gapEl.setAttribute("title", t("不进现金流，但算进当月支出和预算"));
-		const paint = () => {
-			if (isExpense) this.priceNowRaw = input.value;
-			else this.shouldBeRaw = input.value;
-			const paid = evalAmount(this.amountInput?.value || this.amountRaw);
-			const base = evalAmount(input.value);
-			let gap = 0;
-			if (paid !== null && base !== null) gap = Math.round((isExpense ? paid - base : base - paid) * 100) / 100;
-			gapEl.setText(gap > 0 ? t("亏") + " " + fmtMoney(gap, cur, dec) : "");
-			gapEl.toggleClass("is-hidden", gap <= 0);
-		};
-		input.addEventListener("input", paint);
-		if (isExpense) this.priceNowInput = input;
-		else this.shouldBeInput = input;
+		input.value = this.lossRaw;
 		wrap.appendChild(input);
-		wrap.appendChild(gapEl);
+		// 一句小字说清它去哪：进预算还是不进去。不解释别的
+		wrap.appendChild(
+			el("span", {
+				cls: "lg-price-gap" + (inBudget ? "" : " is-quiet"),
+				text: inBudget ? t("进预算") : t("只记录")
+			})
+		);
+		input.addEventListener("input", () => (this.lossRaw = input.value));
+		this.lossInput = input;
 		row.appendChild(wrap);
-		this.priceRepaint = paint;
-		paint();
 		return row;
 	}
 
@@ -1947,8 +1931,6 @@ export class EntryModal extends Modal {
 		this.spreadRepaint?.();
 		this.subRepaint?.();
 		this.cardRepaint?.();
-		// 金额改了，「早买贵多少」也得跟着重算
-		this.priceRepaint?.();
 	}
 
 	/**
@@ -2028,12 +2010,8 @@ export class EntryModal extends Modal {
 			// 模块关着的时候这一格没画出来，得退回去用打开时读到的原值，否则一保存就清零
 			resale:
 				this.kind === "expense" && this.temp ? (evalAmount(this.resaleInput?.value ?? this.resaleRaw) ?? 0) : 0,
-			// 现在多少钱：只做提醒，不进任何合计。空 = 没标过（store 会清掉）
-			priceNow:
-				this.kind === "expense" ? (evalAmount(this.priceNowInput?.value ?? this.priceNowRaw) ?? 0) : 0,
-			// 本该多少：收入侧的亏损基准
-			shouldBe:
-				this.kind === "income" ? (evalAmount(this.shouldBeInput?.value ?? this.shouldBeRaw) ?? 0) : 0,
+			// 亏损：直接填的数，空 = 没填（store 会清掉）
+			loss: evalAmount(this.lossInput?.value ?? this.lossRaw) ?? 0,
 			cardId: this.kind === "expense" ? this.cardId : "",
 			// 赠金抵掉多少：空 = 一分没用，传 0 让 store 清掉（同样有「没画出来就用原值」这回事）
 			cardBonus:
@@ -2068,8 +2046,7 @@ export class EntryModal extends Modal {
 			this.sub = "";
 			this.temp = false;
 			this.resaleRaw = "";
-			this.priceNowRaw = "";
-			this.shouldBeRaw = "";
+			this.lossRaw = "";
 			this.cardBonusRaw = "";
 			this.date = date;
 			this.renderForm({ focus: true });

@@ -54,35 +54,29 @@ export function netOf(e: Entry): number {
 }
 
 /**
- * 亏损：买贵了，或者收少了。
+ * 亏损：这笔实际亏了多少（买贵了、被多收、退税少拿）。
  *
- * - 支出：同款现在更便宜 → 买价 − 现价；
- * - 收入：本该拿到更多 → 本该 − 实收。
- *
- * **不进现金流，但进月度支出和预算。** 没有人退你钱，也没有多一笔转账；
- * 可这钱确实是亏掉的 —— 让它占住预算，才会想着用兼职补回来。
+ * 只是那个数，**不管配置** —— 要不要显示、要不要算进预算由调用方看设置决定。
+ * 正常贬值不填，所以这里没有「买价 − 现价」那种推导，填多少就是多少。
  */
 export function lossOf(e: Entry): number {
-	let gap = 0;
-	if (e.kind === "expense") {
-		const now = Number(e.priceNow);
-		if (!Number.isFinite(now) || now <= 0) return 0;
-		gap = Math.round((e.amount - now) * 100) / 100;
-	} else {
-		const should = Number(e.shouldBe);
-		if (!Number.isFinite(should) || should <= 0) return 0;
-		gap = Math.round((should - e.amount) * 100) / 100;
-	}
-	return gap > 0 ? gap : 0;
+	const v = Number(e.loss);
+	return Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0;
+}
+
+/**
+ * 亏损要不要算进支出和预算。
+ *
+ * 两个开关都得过：功能开着（lossOn），而且明确没关掉「计入预算」（lossInBudget ≠ false）。
+ * 默认 lossInBudget 是 true —— 记了亏损却不让它占预算，等于白记。
+ */
+export function lossBudgetOn(data: LedgerData): boolean {
+	const s = data.settings;
+	return s?.lossOn === true && s.lossInBudget !== false;
 }
 
 /** 亏损在分类里的那一项：没有真实分类，单独一格「亏损」，让预算表里看得见钱亏在哪 */
 export const LOSS_CAT_ID = "__loss";
-
-/** 早买贵了多少：支出的那一半，留着这个名字给只关心买贵的调用点 */
-export function overpayOf(e: Entry): number {
-	return e.kind === "expense" ? lossOf(e) : 0;
-}
 
 /* ---------------- 分次：一笔钱摊到每一次 ---------------- */
 
@@ -502,18 +496,21 @@ export function monthAgg(data: LedgerData, key: string, tripOn = true): MonthAgg
 	}
 
 	// 亏损：买贵了 / 收少了。不进现金流，但算进这个月的支出 ——
-	// 预算吃的是 expense，所以它会实打实占掉预算，逼你想着用兼职补回来
-	for (const e of data.entries) {
-		if (e.month !== key) continue;
-		const loss = lossOf(e);
-		if (loss <= 0) continue;
-		expense += loss;
-		// 单独一格「亏损」：预算表里得看得见钱亏在哪，别糊进别的分类
-		bump(cats, LOSS_CAT_ID, "亏损", "#d99a2b", "⚠️", loss, 0);
-		// 日历上那一格也得算上，不然每天的格子加起来比月支出少一截
-		if (e.kind === "expense" && e.precision === "day") {
-			const day = (days[e.date] = days[e.date] || { date: e.date, expense: 0, income: 0, count: 0 });
-			day.expense += loss;
+	// 预算吃的是 expense，所以它会实打实占掉预算，逼你想着用兼职补回来。
+	// 两个开关（功能开着 + 计入预算）都由设置控制，关掉就一分不加
+	if (lossBudgetOn(data)) {
+		for (const e of data.entries) {
+			if (e.month !== key) continue;
+			const loss = lossOf(e);
+			if (loss <= 0) continue;
+			expense += loss;
+			// 单独一格「亏损」：预算表里得看得见钱亏在哪，别糊进别的分类
+			bump(cats, LOSS_CAT_ID, "亏损", "#d99a2b", "⚠️", loss, 0);
+			// 日历上那一格也得算上，不然每天的格子加起来比月支出少一截
+			if (e.kind === "expense" && e.precision === "day") {
+				const day = (days[e.date] = days[e.date] || { date: e.date, expense: 0, income: 0, count: 0 });
+				day.expense += loss;
+			}
 		}
 	}
 
@@ -573,12 +570,14 @@ export function yearAgg(data: LedgerData, year: number, tripOn = true): YearAgg 
 	}
 
 	// 亏损按记录所在年一次计入，和 monthAgg 的口径一致（不跟着分次摊）
-	for (const e of data.entries) {
-		if (!e.month.startsWith(prefix)) continue;
-		const loss = lossOf(e);
-		if (loss <= 0) continue;
-		expense += loss;
-		bump(cats, LOSS_CAT_ID, "亏损", "#d99a2b", "⚠️", loss, 0);
+	if (lossBudgetOn(data)) {
+		for (const e of data.entries) {
+			if (!e.month.startsWith(prefix)) continue;
+			const loss = lossOf(e);
+			if (loss <= 0) continue;
+			expense += loss;
+			bump(cats, LOSS_CAT_ID, "亏损", "#d99a2b", "⚠️", loss, 0);
+		}
 	}
 
 	return {
@@ -1780,10 +1779,12 @@ export function budgetPool(data: LedgerData, year: number, tripOn = true): Budge
 		spent.set(sh.month, (spent.get(sh.month) || 0) + sh.amount);
 	}
 	// 亏损也算进当月支出：预算吃的是这个数，亏了才会挤到别的地方去
-	for (const e of data.entries) {
-		if (!e.month.startsWith(prefix)) continue;
-		const loss = lossOf(e);
-		if (loss > 0) spent.set(e.month, (spent.get(e.month) || 0) + loss);
+	if (lossBudgetOn(data)) {
+		for (const e of data.entries) {
+			if (!e.month.startsWith(prefix)) continue;
+			const loss = lossOf(e);
+			if (loss > 0) spent.set(e.month, (spent.get(e.month) || 0) + loss);
+		}
 	}
 	const fallbackBudget = data.settings.defaultBudget || 0;
 
@@ -2210,9 +2211,11 @@ export function projectRows(data: LedgerData): ProjectRow[] {
 			.sort((a, b) => (a.date === b.date ? a.createdAt - b.createdAt : a.date < b.date ? -1 : 1));
 		let expenseTotal = 0;
 		let incomeTotal = 0;
+		// 亏损算不算进这件事的成本，跟着全局那两个开关走
+		const lossOn = lossBudgetOn(data);
 		for (const e of entries) {
 			// 亏损也算这件事的成本：买贵的那一笔，终究是为这件事多掏的
-			expenseTotal += lossOf(e);
+			if (lossOn) expenseTotal += lossOf(e);
 			if (e.kind === "income") incomeTotal += e.amount;
 			else expenseTotal += netOf(e);
 		}

@@ -782,17 +782,18 @@ export class MonthView extends ItemView {
 			main.appendChild(el("div", { cls: "lg-flag-name", text: title }));
 			if (sub) main.appendChild(el("div", { cls: "lg-flag-reason", text: sub }));
 			row.appendChild(main);
-			// 亏了：金额底下补一句。不进现金流，但算进这个月的支出和预算
+			// 亏了：金额底下补一句。设置里开着才显示
 			const amtBox = el("div", { cls: "lg-flag-amtbox" });
 			amtBox.appendChild(
 				el("span", { cls: "lg-flag-amt", text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, cur, dec) })
 			);
 			const gap = lossOf(e);
-			if (gap > 0) {
+			if (gap > 0 && this.plugin.store.data.settings.lossOn === true) {
+				const inBudget = this.plugin.store.data.settings.lossInBudget !== false;
 				amtBox.appendChild(
 					el("span", {
 						cls: "lg-flag-gap",
-						attr: { title: "亏的这部分不进现金流，但算进当月支出和预算" },
+						attr: { title: inBudget ? "亏的钱不进现金流，但算进当月支出和预算" : "只记一笔，不算进支出和预算" },
 						text: "亏" + " " + fmtMoney(gap, cur, dec)
 					})
 				);
