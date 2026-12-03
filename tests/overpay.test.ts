@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDefaultData } from "../src/defaults";
-import { LOSS_CAT_ID, lossOf, monthAgg, netOf, projectRows } from "../src/selectors";
+import { LOSS_CAT_ID, lossBudgetOn, lossOf, monthAgg, netOf, projectRows } from "../src/selectors";
 import { LedgerStore } from "../src/store";
 import type { Entry, LedgerData } from "../src/types";
 import type { App } from "obsidian";
@@ -75,10 +75,10 @@ describe("亏损是填多少算多少", () => {
 });
 
 describe("默认关：什么都不影响", () => {
-	it("默认设置里亏损是关的", () => {
+	it("默认设置里亏损是关的，预算联动也是关的", () => {
 		const s = createDefaultData().settings;
 		expect(s.lossOn).toBe(false);
-		expect(s.lossInBudget).toBe(true);
+		expect(s.lossInBudget).toBe(false);
 	});
 
 	it("关着的时候不进月支出", () => {
@@ -92,6 +92,23 @@ describe("默认关：什么都不影响", () => {
 		raw.entries = [expense("gym", 777, 277)];
 		const agg = monthAgg(storeOf(raw).data, "2026-12");
 		expect(agg.byCategory.some((c) => c.id === LOSS_CAT_ID)).toBe(false);
+	});
+
+	it("只开了「亏损」、没开「计入预算」：只记录，不进预算", () => {
+		const raw = createDefaultData();
+		raw.settings.lossOn = true;
+		raw.entries = [expense("gym", 777, 277)];
+		const data = storeOf(raw).data;
+		expect(lossBudgetOn(data)).toBe(false);
+		expect(monthAgg(data, "2026-12").expense).toBe(777);
+	});
+
+	it("老账本压根没写过这两个键：一样不进预算", () => {
+		const raw = createDefaultData();
+		raw.settings.lossOn = true;
+		delete raw.settings.lossInBudget;
+		raw.entries = [expense("gym", 777, 277)];
+		expect(monthAgg(storeOf(raw).data, "2026-12").expense).toBe(777);
 	});
 });
 

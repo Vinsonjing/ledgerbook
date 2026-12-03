@@ -97,8 +97,8 @@ export const DEFAULT_SETTINGS: LedgerSettings = {
 	subSoonDays: 7,
 	// 亏损默认关：多数人记账不需要「这笔亏了多少」；要用的人在设置里开
 	lossOn: false,
-	// 一旦记了亏损，默认就当钱花了算进预算 —— 不然记它没意义
-	lossInBudget: true,
+	// 默认也不进预算：先开亏损，再决定要不要让它占预算 —— 两个都从关开始
+	lossInBudget: false,
 	travelPerDay: 180,
 	// 补贴天数默认按自然日数；改成 workday 就只数周一到周五
 	travelDayMode: "natural",

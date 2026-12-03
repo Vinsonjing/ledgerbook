@@ -9864,3 +9864,8 @@ input.lg-sav-amt {
 .lg-cat-row.is-static:hover {
 	background: transparent;
 }
+/* 被上级开关管着的设置行：整体压一档，跟可用项拉开层次 */
+.lg-setting-off {
+	opacity: 0.5;
+}
+

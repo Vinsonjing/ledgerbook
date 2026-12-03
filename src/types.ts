@@ -390,7 +390,7 @@ export interface LedgerSettings {
 	 * 需要的人（买贵了、被多收、退税少拿）在设置里打开。
 	 */
 	lossOn?: boolean;
-	/** 亏的钱算不算进当月支出和预算（默认算）。关掉就只剩一条记录，不占预算 */
+	/** 亏的钱算不算进当月支出和预算（默认不算，且只有 lossOn 开着才可调）。关着就只剩一条记录，不占预算 */
 	lossInBudget?: boolean;
 	/** 出差补贴的默认标准：每天多少（自然日）。新建报销单时带出来，每段还能单独改 */
 	travelPerDay: number;

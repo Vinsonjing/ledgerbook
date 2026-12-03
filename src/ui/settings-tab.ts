@@ -449,7 +449,11 @@ export class LedgerSettingTab extends PluginSettingTab {
 				break;
 			case "lossOn":
 				s.lossOn = Boolean(value);
-				break;
+				this.plugin.store.notify();
+				void this.plugin.store.save();
+				// 主开关一变，下面「亏损计入预算」的可用性跟着变，整页重画
+				this.refresh();
+				return;
 			case "lossInBudget":
 				s.lossInBudget = Boolean(value);
 				break;

@@ -67,12 +67,12 @@ export function lossOf(e: Entry): number {
 /**
  * 亏损要不要算进支出和预算。
  *
- * 两个开关都得过：功能开着（lossOn），而且明确没关掉「计入预算」（lossInBudget ≠ false）。
- * 默认 lossInBudget 是 true —— 记了亏损却不让它占预算，等于白记。
+ * 两个开关都得明确打开：lossOn（功能本身）和 lossInBudget（要不要占预算）。
+ * 两个默认都是关 —— 没开过的账本一分不加，也不该凭空多出一格「亏损」。
  */
 export function lossBudgetOn(data: LedgerData): boolean {
 	const s = data.settings;
-	return s?.lossOn === true && s.lossInBudget !== false;
+	return s?.lossOn === true && s.lossInBudget === true;
 }
 
 /** 亏损在分类里的那一项：没有真实分类，单独一格「亏损」，让预算表里看得见钱亏在哪 */

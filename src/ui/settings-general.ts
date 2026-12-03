@@ -39,7 +39,7 @@ export type CtrlSpec =
 export type ItemSpec =
 	| { kind: "heading"; name: string }
 	| { kind: "marks" }
-	| { kind: "control"; name: string; desc?: string; control: CtrlSpec }
+	| { kind: "control"; name: string; desc?: string; control: CtrlSpec; disabled?: boolean }
 	| { kind: "render"; name: string; desc?: string; render: (setting: Setting, tab: LedgerSettingTab) => void }
 	| { kind: "action"; name: string; desc?: string; button?: string; danger?: boolean; action: (tab: LedgerSettingTab) => void };
 
@@ -176,8 +176,10 @@ export function generalSpec(tab: LedgerSettingTab): ItemSpec[] {
 		{
 			kind: "control",
 			name: "亏损计入预算",
-			desc: "开着：亏的钱算进当月支出和预算，分类里单列一格「亏损」。关掉：只留一条记录，不占预算。",
-			control: { type: "toggle", key: "lossInBudget" }
+			desc: "先打开上面的「亏损」。开着：亏的钱算进当月支出和预算，分类里单列一格「亏损」。关掉：只留一条记录，不占预算。",
+			control: { type: "toggle", key: "lossInBudget" },
+			// 主开关关着的时候这一项没意义：灰掉、显示为关，点了也不该生效
+			disabled: store.data.settings.lossOn !== true
 		},
 
 		{ kind: "heading", name: "分类与单位" },
@@ -467,9 +469,15 @@ export function renderGeneral(tab: LedgerSettingTab, container: HTMLElement): vo
 		const row = new Setting(container).setName(t(item.name));
 		if (item.desc) row.setDesc(t(item.desc));
 		const control = item.control;
+		if (item.disabled) row.settingEl.addClass("lg-setting-off");
 		if (control.type === "toggle") {
 			row.addToggle((toggle) => {
-				toggle.setValue(Boolean(tab.getControlValue(control.key)));
+				// 被上一级开关管着的项：锁死在「关」，点了没反应
+				toggle.setValue(item.disabled ? false : Boolean(tab.getControlValue(control.key)));
+				if (item.disabled) {
+					toggle.setDisabled(true);
+					toggle.toggleEl.setAttribute("title", t("先打开上面的「亏损」"));
+				}
 				toggle.onChange((v) => void tab.setControlValue(control.key, v));
 			});
 		} else if (control.type === "dropdown") {
