@@ -92,6 +92,9 @@ export class EntryModal extends Modal {
 	 */
 	private priceNowRaw = "";
 	private priceNowInput?: HTMLInputElement;
+	/** 本该多少：收入侧的反向「现价」，少拿的那部分算亏损 */
+	private shouldBeRaw = "";
+	private shouldBeInput?: HTMLInputElement;
 	/** 从哪张储值卡里扣：空 = 不关联（现金/其他） */
 	private cardId = "";
 	/** 这笔用掉多少赠金。原样存输入（可能是算式），提交时再算 */
@@ -148,6 +151,7 @@ export class EntryModal extends Modal {
 		this.wantPending = entry?.pendingReimb === true;
 		this.resaleRaw = entry?.resale ? String(entry.resale) : "";
 		this.priceNowRaw = entry?.priceNow ? String(entry.priceNow) : "";
+		this.shouldBeRaw = entry?.shouldBe ? String(entry.shouldBe) : "";
 		this.cardId = entry?.cardId || opts.cardId || "";
 		this.cardBonusRaw = entry?.cardBonus ? String(entry.cardBonus) : "";
 		// 自定义属性：老记录可能没有，空对象兜底；不传下去就是「一条都没填」
@@ -217,6 +221,7 @@ export class EntryModal extends Modal {
 		if (this.amountInput) this.amountRaw = this.amountInput.value;
 		if (this.resaleInput) this.resaleRaw = this.resaleInput.value;
 		if (this.priceNowInput) this.priceNowRaw = this.priceNowInput.value;
+		if (this.shouldBeInput) this.shouldBeRaw = this.shouldBeInput.value;
 		// 重画之后旧的那一格已经不在文档里了，别让 updateHint 还往它上面写
 		this.priceRepaint = undefined;
 		// 焦点也得收回来：重建 DOM 之后原来的输入框已经不在文档里，
@@ -347,37 +352,9 @@ export class EntryModal extends Modal {
 		memoRow.appendChild(this.memoInput);
 		c.appendChild(memoRow);
 
-		/* 现在多少钱：买完降价了，只算「早买贵了多少」。
-		   这不是钱 —— 没人退你钱，支出照旧；只挂在支出上，做一句提醒 */
-		if (this.kind === "expense") {
-			const dec0 = this.plugin.store.data.settings.decimal;
-			const priceRow = el("div", { cls: "lg-field" });
-			priceRow.appendChild(el("label", { cls: "lg-field-label", text: t("现在多少钱") }));
-			const priceWrap = el("div", { cls: "lg-price-wrap" });
-			priceWrap.appendChild(el("span", { cls: "lg-resale-cur", text: cur }));
-			const priceInput = el("input", {
-				cls: "lg-input lg-price-input",
-				attr: { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: t("同款现在卖多少，可空着") }
-			});
-			priceInput.value = this.priceNowRaw;
-			this.priceNowInput = priceInput;
-			const gapEl = el("span", { cls: "lg-price-gap is-hidden" });
-			const paintGap = () => {
-				this.priceNowRaw = priceInput.value;
-				const paid = evalAmount(this.amountInput?.value || this.amountRaw);
-				const now = evalAmount(priceInput.value);
-				const gap = paid !== null && now !== null ? Math.round((paid - now) * 100) / 100 : 0;
-				gapEl.setText(gap > 0 ? t("早买贵") + " " + fmtMoney(gap, cur, dec0) : "");
-				gapEl.toggleClass("is-hidden", gap <= 0);
-			};
-			priceInput.addEventListener("input", paintGap);
-			priceWrap.appendChild(priceInput);
-			priceWrap.appendChild(gapEl);
-			priceRow.appendChild(priceWrap);
-			c.appendChild(priceRow);
-			this.priceRepaint = paintGap;
-			paintGap();
-		}
+		/* 亏损：支出看「现在多少钱」，收入看「本该多少」。
+		   差价不进现金流，但会算进当月支出和预算 —— 预算吃紧了才知道要补 */
+		c.appendChild(this.buildLossRow(cur));
 
 		/* 分次：网球班、房租、年卡这种「一次付掉、按次摊」的 */
 		if (this.kind === "expense") c.appendChild(this.buildSpreadBlock());
@@ -479,6 +456,52 @@ export class EntryModal extends Modal {
 		// 金额是「选中全部」的：重画后接着敲就是替换，而不是插在旧数中间
 		if (restore === "amount") this.amountInput.select();
 		else if (restore === "note") this.noteInput.setSelectionRange?.(this.noteInput.value.length, this.noteInput.value.length);
+	}
+
+	/**
+	 * 亏损那一行：支出填「同款现在多少钱」，收入填「本该拿到多少」。
+	 *
+	 * 差出来的钱不进现金流（没人退你），但会算进当月支出和预算 ——
+	 * 预算被这笔亏撑大，才会想着用兼职把它补回来。
+	 */
+	private buildLossRow(cur: string): HTMLElement {
+		const dec = this.plugin.store.data.settings.decimal;
+		const isExpense = this.kind === "expense";
+		const row = el("div", { cls: "lg-field" });
+		row.appendChild(el("label", { cls: "lg-field-label", text: isExpense ? t("现在多少钱") : t("本该多少") }));
+		const wrap = el("div", { cls: "lg-price-wrap" });
+		wrap.appendChild(el("span", { cls: "lg-resale-cur", text: cur }));
+		const input = el("input", {
+			cls: "lg-input lg-price-input",
+			attr: {
+				type: "text",
+				inputmode: "decimal",
+				autocomplete: "off",
+				placeholder: isExpense ? t("同款现在卖多少，可空着") : t("本来该拿到多少，可空着")
+			}
+		});
+		input.value = isExpense ? this.priceNowRaw : this.shouldBeRaw;
+		const gapEl = el("span", { cls: "lg-price-gap is-hidden" });
+		gapEl.setAttribute("title", t("不进现金流，但算进当月支出和预算"));
+		const paint = () => {
+			if (isExpense) this.priceNowRaw = input.value;
+			else this.shouldBeRaw = input.value;
+			const paid = evalAmount(this.amountInput?.value || this.amountRaw);
+			const base = evalAmount(input.value);
+			let gap = 0;
+			if (paid !== null && base !== null) gap = Math.round((isExpense ? paid - base : base - paid) * 100) / 100;
+			gapEl.setText(gap > 0 ? t("亏") + " " + fmtMoney(gap, cur, dec) : "");
+			gapEl.toggleClass("is-hidden", gap <= 0);
+		};
+		input.addEventListener("input", paint);
+		if (isExpense) this.priceNowInput = input;
+		else this.shouldBeInput = input;
+		wrap.appendChild(input);
+		wrap.appendChild(gapEl);
+		row.appendChild(wrap);
+		this.priceRepaint = paint;
+		paint();
+		return row;
 	}
 
 	/** 编辑态的删除按钮：第一次点变成「确认删除？」，三秒内再点才真删 */
@@ -2008,6 +2031,9 @@ export class EntryModal extends Modal {
 			// 现在多少钱：只做提醒，不进任何合计。空 = 没标过（store 会清掉）
 			priceNow:
 				this.kind === "expense" ? (evalAmount(this.priceNowInput?.value ?? this.priceNowRaw) ?? 0) : 0,
+			// 本该多少：收入侧的亏损基准
+			shouldBe:
+				this.kind === "income" ? (evalAmount(this.shouldBeInput?.value ?? this.shouldBeRaw) ?? 0) : 0,
 			cardId: this.kind === "expense" ? this.cardId : "",
 			// 赠金抵掉多少：空 = 一分没用，传 0 让 store 清掉（同样有「没画出来就用原值」这回事）
 			cardBonus:
@@ -2043,6 +2069,7 @@ export class EntryModal extends Modal {
 			this.temp = false;
 			this.resaleRaw = "";
 			this.priceNowRaw = "";
+			this.shouldBeRaw = "";
 			this.cardBonusRaw = "";
 			this.date = date;
 			this.renderForm({ focus: true });

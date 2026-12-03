@@ -1,7 +1,7 @@
 import { ItemView, Notice, WorkspaceLeaf } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import { VIEW_TYPE_MONTH, VIEW_TYPE_SERVICE } from "../constants";
-import { budgetPool, cardRows, dayItemsMap, entryShares, markedEntries, monthAgg, netOf, overpayOf, pendingReimb, serviceRows, serviceSummary, subscriptionBoard, tempRows, tripAccounting, tripRows, yearAgg } from "../selectors";
+import { LOSS_CAT_ID, budgetPool, cardRows, dayItemsMap, entryShares, markedEntries, monthAgg, netOf, lossOf, pendingReimb, serviceRows, serviceSummary, subscriptionBoard, tempRows, tripAccounting, tripRows, yearAgg } from "../selectors";
 import type { CardRow, DayItem, SubBoard, SubItem, TempRow } from "../selectors";
 import { BudgetTableModal } from "./budget-table";
 import { CardModal } from "./card-modal";
@@ -782,14 +782,20 @@ export class MonthView extends ItemView {
 			main.appendChild(el("div", { cls: "lg-flag-name", text: title }));
 			if (sub) main.appendChild(el("div", { cls: "lg-flag-reason", text: sub }));
 			row.appendChild(main);
-			// 买完降价了：金额底下补一句「早买贵多少」。这是心里那笔账，不进合计
+			// 亏了：金额底下补一句。不进现金流，但算进这个月的支出和预算
 			const amtBox = el("div", { cls: "lg-flag-amtbox" });
 			amtBox.appendChild(
 				el("span", { cls: "lg-flag-amt", text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, cur, dec) })
 			);
-			const gap = overpayOf(e);
+			const gap = lossOf(e);
 			if (gap > 0) {
-				amtBox.appendChild(el("span", { cls: "lg-flag-gap", text: "早买贵" + " " + fmtMoney(gap, cur, dec) }));
+				amtBox.appendChild(
+					el("span", {
+						cls: "lg-flag-gap",
+						attr: { title: "亏的这部分不进现金流，但算进当月支出和预算" },
+						text: "亏" + " " + fmtMoney(gap, cur, dec)
+					})
+				);
 			}
 			row.appendChild(amtBox);
 			row.setAttribute("title", [`${e.date}`, "点一下改这条（可在这里取消记号）"].join("\n"));
@@ -1262,10 +1268,16 @@ export class MonthView extends ItemView {
 				main.appendChild(bar);
 				row.appendChild(main);
 				row.appendChild(el("span", { cls: "lg-cat-pct", text: `${Math.round((item.amount / (agg.expense || 1)) * 100)}%` }));
-				row.addEventListener("click", () => {
-					this.filterCategoryId = this.filterCategoryId === item.id ? null : item.id;
-					this.render();
-				});
+				if (item.id === LOSS_CAT_ID) {
+					// 亏损不是真分类，点进去也筛不出记录 —— 别让它看着能点
+					row.addClass("is-static");
+					row.setAttribute("title", "买贵了 / 收少了的那部分。不进现金流，但算在这个月的支出和预算里");
+				} else {
+					row.addEventListener("click", () => {
+						this.filterCategoryId = this.filterCategoryId === item.id ? null : item.id;
+						this.render();
+					});
+				}
 				list.appendChild(row);
 			});
 			catCard.appendChild(list);

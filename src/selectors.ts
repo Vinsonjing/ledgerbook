@@ -54,18 +54,34 @@ export function netOf(e: Entry): number {
 }
 
 /**
- * 早买贵了多少：买价 − 现价。只有现价真的更低才算，否则 0。
+ * 亏损：买贵了，或者收少了。
  *
- * **这是心里那笔账，不是钱。** 没有人退你钱，一分也不回到手上，
- * 所以它不进任何合计（月度支出、预算、净支出都不碰），只在记录上标一句。
- * 777 买的年卡现在卖 500 —— 亏的那 277 是「晚点买能省下的」，不是这笔开销变少了。
+ * - 支出：同款现在更便宜 → 买价 − 现价；
+ * - 收入：本该拿到更多 → 本该 − 实收。
+ *
+ * **不进现金流，但进月度支出和预算。** 没有人退你钱，也没有多一笔转账；
+ * 可这钱确实是亏掉的 —— 让它占住预算，才会想着用兼职补回来。
  */
-export function overpayOf(e: Entry): number {
-	if (e.kind !== "expense") return 0;
-	const now = Number(e.priceNow);
-	if (!Number.isFinite(now) || now <= 0) return 0;
-	const gap = Math.round((e.amount - now) * 100) / 100;
+export function lossOf(e: Entry): number {
+	let gap = 0;
+	if (e.kind === "expense") {
+		const now = Number(e.priceNow);
+		if (!Number.isFinite(now) || now <= 0) return 0;
+		gap = Math.round((e.amount - now) * 100) / 100;
+	} else {
+		const should = Number(e.shouldBe);
+		if (!Number.isFinite(should) || should <= 0) return 0;
+		gap = Math.round((should - e.amount) * 100) / 100;
+	}
 	return gap > 0 ? gap : 0;
+}
+
+/** 亏损在分类里的那一项：没有真实分类，单独一格「亏损」，让预算表里看得见钱亏在哪 */
+export const LOSS_CAT_ID = "__loss";
+
+/** 早买贵了多少：支出的那一半，留着这个名字给只关心买贵的调用点 */
+export function overpayOf(e: Entry): number {
+	return e.kind === "expense" ? lossOf(e) : 0;
 }
 
 /* ---------------- 分次：一笔钱摊到每一次 ---------------- */
@@ -485,7 +501,24 @@ export function monthAgg(data: LedgerData, key: string, tripOn = true): MonthAgg
 		}
 	}
 
+	// 亏损：买贵了 / 收少了。不进现金流，但算进这个月的支出 ——
+	// 预算吃的是 expense，所以它会实打实占掉预算，逼你想着用兼职补回来
+	for (const e of data.entries) {
+		if (e.month !== key) continue;
+		const loss = lossOf(e);
+		if (loss <= 0) continue;
+		expense += loss;
+		// 单独一格「亏损」：预算表里得看得见钱亏在哪，别糊进别的分类
+		bump(cats, LOSS_CAT_ID, "亏损", "#d99a2b", "⚠️", loss, 0);
+		// 日历上那一格也得算上，不然每天的格子加起来比月支出少一截
+		if (e.kind === "expense" && e.precision === "day") {
+			const day = (days[e.date] = days[e.date] || { date: e.date, expense: 0, income: 0, count: 0 });
+			day.expense += loss;
+		}
+	}
+
 	const budget = typeof data.budgets[key] === "number" ? data.budgets[key] : data.settings.defaultBudget || 0;
+
 	return {
 		key,
 		year,
@@ -537,6 +570,15 @@ export function yearAgg(data: LedgerData, year: number, tripOn = true): YearAgg 
 		} else {
 			income += sh.amount;
 		}
+	}
+
+	// 亏损按记录所在年一次计入，和 monthAgg 的口径一致（不跟着分次摊）
+	for (const e of data.entries) {
+		if (!e.month.startsWith(prefix)) continue;
+		const loss = lossOf(e);
+		if (loss <= 0) continue;
+		expense += loss;
+		bump(cats, LOSS_CAT_ID, "亏损", "#d99a2b", "⚠️", loss, 0);
 	}
 
 	return {
@@ -1737,6 +1779,12 @@ export function budgetPool(data: LedgerData, year: number, tripOn = true): Budge
 		if (sh.entry.kind !== "expense" || !sh.month.startsWith(prefix)) continue;
 		spent.set(sh.month, (spent.get(sh.month) || 0) + sh.amount);
 	}
+	// 亏损也算进当月支出：预算吃的是这个数，亏了才会挤到别的地方去
+	for (const e of data.entries) {
+		if (!e.month.startsWith(prefix)) continue;
+		const loss = lossOf(e);
+		if (loss > 0) spent.set(e.month, (spent.get(e.month) || 0) + loss);
+	}
 	const fallbackBudget = data.settings.defaultBudget || 0;
 
 	// 兼职收入按月归集：标了「计入总额」的收入分类（默认只有「兼职」）里的钱。
@@ -2163,6 +2211,8 @@ export function projectRows(data: LedgerData): ProjectRow[] {
 		let expenseTotal = 0;
 		let incomeTotal = 0;
 		for (const e of entries) {
+			// 亏损也算这件事的成本：买贵的那一笔，终究是为这件事多掏的
+			expenseTotal += lossOf(e);
 			if (e.kind === "income") incomeTotal += e.amount;
 			else expenseTotal += netOf(e);
 		}

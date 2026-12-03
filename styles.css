@@ -9850,3 +9850,12 @@ input.lg-sav-amt {
 .lg-lnote-spread.is-gap {
 	color: var(--lg-warn);
 }
+
+/* 亏损不是真分类：看得见金额，但别装成能点 */
+.lg-cat-row.is-static {
+	cursor: default;
+}
+
+.lg-cat-row.is-static:hover {
+	background: transparent;
+}

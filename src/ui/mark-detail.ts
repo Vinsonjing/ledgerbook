@@ -1,7 +1,7 @@
 import { App, Modal, Notice, setIcon } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { Entry } from "../types";
-import { availableYears, markedEntries, overpayOf } from "../selectors";
+import { availableYears, markedEntries, lossOf } from "../selectors";
 import { markById } from "../marks";
 import { fmtMoney } from "../utils";
 import { clear, el } from "./dom";
@@ -72,7 +72,7 @@ export class MarkDetailModal extends Modal {
 		const rows = this.year === null ? all : all.filter((e) => e.date.slice(0, 4) === String(this.year));
 		const total = rows.reduce((sum, e) => sum + e.amount, 0);
 		// 买贵合计：这些记录里，按现价算晚点买能省多少。只是提醒，不是这笔钱变少了
-		const overpay = rows.reduce((sum, e) => sum + overpayOf(e), 0);
+		const overpay = rows.reduce((sum, e) => sum + lossOf(e), 0);
 
 		const stat = el("div", { cls: "lg-mark-stat" });
 		stat.appendChild(el("span", { cls: "lg-mark-count", text: `${rows.length} 笔` }));
@@ -84,8 +84,8 @@ export class MarkDetailModal extends Modal {
 				stat.appendChild(
 					el("span", {
 						cls: "lg-mark-overpay",
-						attr: { title: "按现在的价算，这些东西晚点买能省下这么多。只是提醒，不从任何合计里扣" },
-						text: `${t("买贵")} ${fmtMoney(overpay, s.currency, s.decimal)}`
+						attr: { title: "这些记录里亏掉的钱（买贵了 / 收少了）。不进现金流，但算进当月支出和预算" },
+						text: `${t("亏损")} ${fmtMoney(overpay, s.currency, s.decimal)}`
 					})
 				);
 			}
@@ -126,8 +126,8 @@ export class MarkDetailModal extends Modal {
 					text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, s.currency, s.decimal)
 				})
 			);
-			const gap = overpayOf(e);
-			if (gap > 0) amtBox.appendChild(el("span", { cls: "lg-mark-gap", text: t("早买贵") + " " + fmtMoney(gap, s.currency, s.decimal) }));
+			const gap = lossOf(e);
+			if (gap > 0) amtBox.appendChild(el("span", { cls: "lg-mark-gap", text: t("亏") + " " + fmtMoney(gap, s.currency, s.decimal) }));
 			row.appendChild(amtBox);
 			// 逐条决定上不上首页：首页只摆得下三条，摆哪三条由你挑
 			row.appendChild(this.homeBtn(e, picked));

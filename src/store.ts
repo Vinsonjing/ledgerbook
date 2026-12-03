@@ -171,6 +171,8 @@ export interface EntryInput {
 	resale?: number;
 	/** 现在多少钱：不传 = 保持原样，传 0 = 清掉（收入一律清掉） */
 	priceNow?: number;
+	/** 本该多少：收入侧的现价，只用来算亏损（支出一律清掉） */
+	shouldBe?: number;
 	/** 从哪张卡里扣：不传 = 保持原样，传 "" = 取消关联 */
 	cardId?: string;
 	/** 这笔用掉多少赠金：不传 = 保持原样，传 0 = 清掉（没关联卡时一律清掉） */
@@ -610,6 +612,11 @@ export class LedgerStore {
 					priceNow:
 						kind === "expense" && typeof e.priceNow === "number" && e.priceNow > 0
 							? Math.round(e.priceNow * 100) / 100
+							: undefined,
+					// 本该多少：收入侧的现价，算「少拿多少」
+					shouldBe:
+						kind === "income" && typeof e.shouldBe === "number" && e.shouldBe > 0
+							? Math.round(e.shouldBe * 100) / 100
 							: undefined,
 					// 用掉的赠金：漏了这行，重载一次就变成「全从本金扣的」
 					// 没挂卡就不该有赠金 —— 没有卡，这钱是白抵给谁了
@@ -1125,6 +1132,16 @@ export class LedgerStore {
 			return Number.isFinite(v) && v > 0 ? v : undefined;
 		};
 		/**
+		 * 本该多少：只给收入用。少拿的那部分会算成亏损、进预算，
+		 * 但不改收入本身 —— 账上收到的还是 amount。
+		 */
+		const shouldBeOf = (prev?: number): number | undefined => {
+			if (input.kind !== "income") return undefined;
+			const raw = input.shouldBe === undefined ? prev : input.shouldBe;
+			const v = Math.round(Number(raw ?? 0) * 100) / 100;
+			return Number.isFinite(v) && v > 0 ? v : undefined;
+		};
+		/**
 		 * 回收价：只有临时支出才留得住。0 / 空 = 先按一分钱收不回来算，
 		 * 存 undefined 而不是 0 —— 两种说法在界面上是一个意思，少一种状态少一种 bug。
 		 */
@@ -1217,6 +1234,7 @@ export class LedgerStore {
 				temp: nextTemp,
 				resale: resaleOf(existing.resale, nextTemp),
 				priceNow: priceNowOf(existing.priceNow),
+				shouldBe: shouldBeOf(existing.shouldBe),
 				cardId: nextCard,
 				cardBonus: bonusOf(existing.cardBonus, nextCard, existing.cardId),
 				// 自定义属性：没传就保留，传了就整体替换（空串的值在里面被丢掉）
@@ -1251,6 +1269,7 @@ export class LedgerStore {
 			temp: firstTemp,
 			resale: resaleOf(undefined, firstTemp),
 			priceNow: priceNowOf(undefined),
+			shouldBe: shouldBeOf(undefined),
 			cardId: firstCard,
 			cardBonus: bonusOf(undefined, firstCard),
 			custom: normalizeCustomValues(input.custom),

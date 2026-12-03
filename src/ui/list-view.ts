@@ -2,7 +2,7 @@ import { ItemView, Notice, WorkspaceLeaf, setIcon } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import { VIEW_TYPE_LIST } from "../constants";
 import type { Entry, ListFilter } from "../types";
-import { netOf, overpayOf, projectRows, tripRows } from "../selectors";
+import { lossOf, netOf, projectRows, tripRows } from "../selectors";
 import { allMarks, markById } from "../marks";
 import type { ProjectRow, TripRow } from "../selectors";
 import { fmtMoney, saneDate, todayISO } from "../utils";
@@ -366,15 +366,23 @@ export class ListView extends ItemView {
 			);
 		}
 		{
-			// 买完降价了：只标一句「晚点买能省多少」。这不是钱 —— 没人退你，
-			// 所以金额栏、月度统计、预算全都不动它
-			const gap = overpayOf(e);
+			// 亏了：支出买贵了 / 收入收少了。不进现金流，但算进当月支出和预算
+			const gap = lossOf(e);
 			if (gap > 0) {
 				nameCell.appendChild(
 					el("span", {
 						cls: "lg-lnote-spread is-gap",
-						attr: { title: "同款现在更便宜了。这是晚点买能省下的钱，只是提醒，不算进任何合计" },
-						text: `↓ 现在 ${fmtMoney(Number(e.priceNow), cur, dec)} · 早买贵 ${fmtMoney(gap, cur, dec)}`
+						attr: {
+							title:
+								e.kind === "income"
+									? "本该拿到更多。亏的这部分不进收入，但算进当月支出和预算"
+									: "同款现在更便宜了。亏的这部分不进现金流，但算进当月支出和预算"
+						},
+						text:
+							(e.kind === "income"
+								? `↑ 本该 ${fmtMoney(Number(e.shouldBe), cur, dec)}`
+								: `↓ 现在 ${fmtMoney(Number(e.priceNow), cur, dec)}`) +
+							` · 亏 ${fmtMoney(gap, cur, dec)}（进预算）`
 					})
 				);
 			}
