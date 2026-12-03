@@ -53,6 +53,21 @@ export function netOf(e: Entry): number {
 	return Math.round((e.amount - back) * 100) / 100;
 }
 
+/**
+ * 早买贵了多少：买价 − 现价。只有现价真的更低才算，否则 0。
+ *
+ * **这是心里那笔账，不是钱。** 没有人退你钱，一分也不回到手上，
+ * 所以它不进任何合计（月度支出、预算、净支出都不碰），只在记录上标一句。
+ * 777 买的年卡现在卖 500 —— 亏的那 277 是「晚点买能省下的」，不是这笔开销变少了。
+ */
+export function overpayOf(e: Entry): number {
+	if (e.kind !== "expense") return 0;
+	const now = Number(e.priceNow);
+	if (!Number.isFinite(now) || now <= 0) return 0;
+	const gap = Math.round((e.amount - now) * 100) / 100;
+	return gap > 0 ? gap : 0;
+}
+
 /* ---------------- 分次：一笔钱摊到每一次 ---------------- */
 
 export interface Occurrence {

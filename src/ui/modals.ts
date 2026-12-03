@@ -86,6 +86,12 @@ export class EntryModal extends Modal {
 	/** 回收价：原样存输入（可能是算式），提交时再算 */
 	private resaleRaw = "";
 	private resaleInput?: HTMLInputElement;
+	/**
+	 * 现在多少钱：同款后来降价了，记下现价只用来算「早买贵了多少」。
+	 * 这是心里那笔账，不进任何合计 —— 没有人退钱，支出照旧。
+	 */
+	private priceNowRaw = "";
+	private priceNowInput?: HTMLInputElement;
 	/** 从哪张储值卡里扣：空 = 不关联（现金/其他） */
 	private cardId = "";
 	/** 这笔用掉多少赠金。原样存输入（可能是算式），提交时再算 */
@@ -112,6 +118,8 @@ export class EntryModal extends Modal {
 	private cardRepaint?: () => void;
 	/** 金额变化时重算订阅折算 */
 	private subRepaint?: () => void;
+	/** 金额或现价变化时重算「早买贵了多少」 */
+	private priceRepaint?: () => void;
 	private savedHint?: string;
 	/** 自定义属性的值。键是字段 id，只存标量 */
 	private custom: Record<string, CustomValue> = {};
@@ -139,6 +147,7 @@ export class EntryModal extends Modal {
 		this.temp = entry?.temp === true;
 		this.wantPending = entry?.pendingReimb === true;
 		this.resaleRaw = entry?.resale ? String(entry.resale) : "";
+		this.priceNowRaw = entry?.priceNow ? String(entry.priceNow) : "";
 		this.cardId = entry?.cardId || opts.cardId || "";
 		this.cardBonusRaw = entry?.cardBonus ? String(entry.cardBonus) : "";
 		// 自定义属性：老记录可能没有，空对象兜底；不传下去就是「一条都没填」
@@ -207,6 +216,9 @@ export class EntryModal extends Modal {
 		// 重绘前先把还在输入框里的原样收回来，否则一改日期/一切类型就白填了
 		if (this.amountInput) this.amountRaw = this.amountInput.value;
 		if (this.resaleInput) this.resaleRaw = this.resaleInput.value;
+		if (this.priceNowInput) this.priceNowRaw = this.priceNowInput.value;
+		// 重画之后旧的那一格已经不在文档里了，别让 updateHint 还往它上面写
+		this.priceRepaint = undefined;
 		// 焦点也得收回来：重建 DOM 之后原来的输入框已经不在文档里，
 		// 不还回去的话手就被踢到别处（以前是固定落回金额，正在敲日期都能被抢走）
 		const active = activeDocument.activeElement;
@@ -334,6 +346,38 @@ export class EntryModal extends Modal {
 		});
 		memoRow.appendChild(this.memoInput);
 		c.appendChild(memoRow);
+
+		/* 现在多少钱：买完降价了，只算「早买贵了多少」。
+		   这不是钱 —— 没人退你钱，支出照旧；只挂在支出上，做一句提醒 */
+		if (this.kind === "expense") {
+			const dec0 = this.plugin.store.data.settings.decimal;
+			const priceRow = el("div", { cls: "lg-field" });
+			priceRow.appendChild(el("label", { cls: "lg-field-label", text: t("现在多少钱") }));
+			const priceWrap = el("div", { cls: "lg-price-wrap" });
+			priceWrap.appendChild(el("span", { cls: "lg-resale-cur", text: cur }));
+			const priceInput = el("input", {
+				cls: "lg-input lg-price-input",
+				attr: { type: "text", inputmode: "decimal", autocomplete: "off", placeholder: t("同款现在卖多少，可空着") }
+			});
+			priceInput.value = this.priceNowRaw;
+			this.priceNowInput = priceInput;
+			const gapEl = el("span", { cls: "lg-price-gap is-hidden" });
+			const paintGap = () => {
+				this.priceNowRaw = priceInput.value;
+				const paid = evalAmount(this.amountInput?.value || this.amountRaw);
+				const now = evalAmount(priceInput.value);
+				const gap = paid !== null && now !== null ? Math.round((paid - now) * 100) / 100 : 0;
+				gapEl.setText(gap > 0 ? t("早买贵") + " " + fmtMoney(gap, cur, dec0) : "");
+				gapEl.toggleClass("is-hidden", gap <= 0);
+			};
+			priceInput.addEventListener("input", paintGap);
+			priceWrap.appendChild(priceInput);
+			priceWrap.appendChild(gapEl);
+			priceRow.appendChild(priceWrap);
+			c.appendChild(priceRow);
+			this.priceRepaint = paintGap;
+			paintGap();
+		}
 
 		/* 分次：网球班、房租、年卡这种「一次付掉、按次摊」的 */
 		if (this.kind === "expense") c.appendChild(this.buildSpreadBlock());
@@ -1880,6 +1924,8 @@ export class EntryModal extends Modal {
 		this.spreadRepaint?.();
 		this.subRepaint?.();
 		this.cardRepaint?.();
+		// 金额改了，「早买贵多少」也得跟着重算
+		this.priceRepaint?.();
 	}
 
 	/**
@@ -1959,6 +2005,9 @@ export class EntryModal extends Modal {
 			// 模块关着的时候这一格没画出来，得退回去用打开时读到的原值，否则一保存就清零
 			resale:
 				this.kind === "expense" && this.temp ? (evalAmount(this.resaleInput?.value ?? this.resaleRaw) ?? 0) : 0,
+			// 现在多少钱：只做提醒，不进任何合计。空 = 没标过（store 会清掉）
+			priceNow:
+				this.kind === "expense" ? (evalAmount(this.priceNowInput?.value ?? this.priceNowRaw) ?? 0) : 0,
 			cardId: this.kind === "expense" ? this.cardId : "",
 			// 赠金抵掉多少：空 = 一分没用，传 0 让 store 清掉（同样有「没画出来就用原值」这回事）
 			cardBonus:
@@ -1993,6 +2042,7 @@ export class EntryModal extends Modal {
 			this.sub = "";
 			this.temp = false;
 			this.resaleRaw = "";
+			this.priceNowRaw = "";
 			this.cardBonusRaw = "";
 			this.date = date;
 			this.renderForm({ focus: true });

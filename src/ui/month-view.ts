@@ -1,7 +1,7 @@
 import { ItemView, Notice, WorkspaceLeaf } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import { VIEW_TYPE_MONTH, VIEW_TYPE_SERVICE } from "../constants";
-import { budgetPool, cardRows, dayItemsMap, entryShares, markedEntries, monthAgg, netOf, pendingReimb, serviceRows, serviceSummary, subscriptionBoard, tempRows, tripAccounting, tripRows, yearAgg } from "../selectors";
+import { budgetPool, cardRows, dayItemsMap, entryShares, markedEntries, monthAgg, netOf, overpayOf, pendingReimb, serviceRows, serviceSummary, subscriptionBoard, tempRows, tripAccounting, tripRows, yearAgg } from "../selectors";
 import type { CardRow, DayItem, SubBoard, SubItem, TempRow } from "../selectors";
 import { BudgetTableModal } from "./budget-table";
 import { CardModal } from "./card-modal";
@@ -782,7 +782,16 @@ export class MonthView extends ItemView {
 			main.appendChild(el("div", { cls: "lg-flag-name", text: title }));
 			if (sub) main.appendChild(el("div", { cls: "lg-flag-reason", text: sub }));
 			row.appendChild(main);
-			row.appendChild(el("span", { cls: "lg-flag-amt", text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, cur, dec) }));
+			// 买完降价了：金额底下补一句「早买贵多少」。这是心里那笔账，不进合计
+			const amtBox = el("div", { cls: "lg-flag-amtbox" });
+			amtBox.appendChild(
+				el("span", { cls: "lg-flag-amt", text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, cur, dec) })
+			);
+			const gap = overpayOf(e);
+			if (gap > 0) {
+				amtBox.appendChild(el("span", { cls: "lg-flag-gap", text: "早买贵" + " " + fmtMoney(gap, cur, dec) }));
+			}
+			row.appendChild(amtBox);
 			row.setAttribute("title", [`${e.date}`, "点一下改这条（可在这里取消记号）"].join("\n"));
 			row.addEventListener("click", () => this.plugin.openEntry({ entry: e }));
 			list.appendChild(row);

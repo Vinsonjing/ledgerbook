@@ -1,7 +1,7 @@
 import { App, Modal, Notice, setIcon } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { Entry } from "../types";
-import { availableYears, markedEntries } from "../selectors";
+import { availableYears, markedEntries, overpayOf } from "../selectors";
 import { markById } from "../marks";
 import { fmtMoney } from "../utils";
 import { clear, el } from "./dom";
@@ -71,12 +71,24 @@ export class MarkDetailModal extends Modal {
 
 		const rows = this.year === null ? all : all.filter((e) => e.date.slice(0, 4) === String(this.year));
 		const total = rows.reduce((sum, e) => sum + e.amount, 0);
+		// 买贵合计：这些记录里，按现价算晚点买能省多少。只是提醒，不是这笔钱变少了
+		const overpay = rows.reduce((sum, e) => sum + overpayOf(e), 0);
 
 		const stat = el("div", { cls: "lg-mark-stat" });
 		stat.appendChild(el("span", { cls: "lg-mark-count", text: `${rows.length} 笔` }));
 		if (rows.length) {
 			stat.appendChild(el("span", { cls: "lg-mark-sep", text: "·" }));
 			stat.appendChild(el("span", { cls: "lg-mark-total", text: fmtMoney(total, s.currency, s.decimal) }));
+			if (overpay > 0) {
+				stat.appendChild(el("span", { cls: "lg-mark-sep", text: "·" }));
+				stat.appendChild(
+					el("span", {
+						cls: "lg-mark-overpay",
+						attr: { title: "按现在的价算，这些东西晚点买能省下这么多。只是提醒，不从任何合计里扣" },
+						text: `${t("买贵")} ${fmtMoney(overpay, s.currency, s.decimal)}`
+					})
+				);
+			}
 		}
 		contentEl.appendChild(stat);
 
@@ -107,12 +119,16 @@ export class MarkDetailModal extends Modal {
 			name.appendChild(el("span", { cls: "lg-mark-note", text: head || cat?.name || t("记录") }));
 			if (sub) name.appendChild(el("span", { cls: "lg-mark-reason", text: sub }));
 			row.appendChild(name);
-			row.appendChild(
+			const amtBox = el("div", { cls: "lg-mark-amtbox" });
+			amtBox.appendChild(
 				el("span", {
 					cls: "lg-mark-amt",
 					text: (e.kind === "income" ? "+" : "") + fmtMoney(e.amount, s.currency, s.decimal)
 				})
 			);
+			const gap = overpayOf(e);
+			if (gap > 0) amtBox.appendChild(el("span", { cls: "lg-mark-gap", text: t("早买贵") + " " + fmtMoney(gap, s.currency, s.decimal) }));
+			row.appendChild(amtBox);
 			// 逐条决定上不上首页：首页只摆得下三条，摆哪三条由你挑
 			row.appendChild(this.homeBtn(e, picked));
 			row.setAttribute("title", t("点一下改这条（在这里也能取消记号）"));

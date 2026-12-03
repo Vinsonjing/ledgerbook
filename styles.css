@@ -9789,3 +9789,64 @@ input.lg-sav-amt {
 .lg-pgroup .lg-project-row + .lg-project-row {
 	border-top: 1px dashed var(--background-modifier-border);
 }
+
+/* ============ 现在多少钱（早买贵了多少） ============ */
+
+/* 表单里一行：现价输入 + 右边一句差价。差价是提醒，不是账，所以用警示色而不是收支色 */
+.lg-price-wrap {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 1;
+	min-width: 0;
+}
+
+.lg-price-input {
+	flex: 1;
+	min-width: 0;
+}
+
+.lg-price-gap {
+	font-size: 11.5px;
+	color: var(--lg-warn);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+/* 金额那栏改成可上下两行：金额照旧，差价挂在下面一行小字 */
+.lg-flag-amtbox {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	line-height: 1.3;
+}
+
+.lg-flag-gap {
+	font-size: 10.5px;
+	color: var(--lg-warn);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.lg-mark-amtbox {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	line-height: 1.3;
+}
+
+.lg-mark-gap {
+	font-size: 10.5px;
+	color: var(--lg-warn);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.lg-mark-overpay {
+	color: var(--lg-warn);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-lnote-spread.is-gap {
+	color: var(--lg-warn);
+}

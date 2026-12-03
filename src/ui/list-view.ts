@@ -2,7 +2,7 @@ import { ItemView, Notice, WorkspaceLeaf, setIcon } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import { VIEW_TYPE_LIST } from "../constants";
 import type { Entry, ListFilter } from "../types";
-import { netOf, projectRows, tripRows } from "../selectors";
+import { netOf, overpayOf, projectRows, tripRows } from "../selectors";
 import { allMarks, markById } from "../marks";
 import type { ProjectRow, TripRow } from "../selectors";
 import { fmtMoney, saneDate, todayISO } from "../utils";
@@ -364,6 +364,20 @@ export class ListView extends ItemView {
 						: `🧾 回收 · 回收价还没填，先按买价算`
 				})
 			);
+		}
+		{
+			// 买完降价了：只标一句「晚点买能省多少」。这不是钱 —— 没人退你，
+			// 所以金额栏、月度统计、预算全都不动它
+			const gap = overpayOf(e);
+			if (gap > 0) {
+				nameCell.appendChild(
+					el("span", {
+						cls: "lg-lnote-spread is-gap",
+						attr: { title: "同款现在更便宜了。这是晚点买能省下的钱，只是提醒，不算进任何合计" },
+						text: `↓ 现在 ${fmtMoney(Number(e.priceNow), cur, dec)} · 早买贵 ${fmtMoney(gap, cur, dec)}`
+					})
+				);
+			}
 		}
 		if (e.items?.length) {
 			// 一条记录里的小项：这是「一笔」花在哪了，不是几笔。点一下摊开看全
