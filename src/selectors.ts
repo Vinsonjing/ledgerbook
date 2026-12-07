@@ -2186,6 +2186,8 @@ export interface ProjectRow {
 	project: Project;
 	/** 成员记录，日期升序 */
 	entries: Entry[];
+	/** 项目里出差收入对应的时间账；没有出差收入就是 undefined */
+	travel?: ProjectTravel;
 	/** 支出合计（会出掉的按净额算） */
 	expenseTotal: number;
 	/** 归进来的收入记录合计 —— 也当回收 */
@@ -2200,6 +2202,108 @@ export interface ProjectRow {
 	from?: string;
 	to?: string;
 	count: number;
+}
+
+export interface ProjectTravelMonth {
+	/** "2026-10" */
+	month: string;
+	/** 这个月一共几天 */
+	monthDays: number;
+	/** 这个月在外几天 */
+	days: number;
+}
+
+/**
+ * 项目里的出差天数。
+ *
+ * 天数不让人手填 —— 报销单上已经写了从几号到几号，这里按那张单子的口径算，
+ * 再摊到各个月：10/7 走到 11/6 回，就是 10 月 25 天、11 月 6 天。
+ */
+export interface ProjectTravel {
+	/** 几趟差 */
+	trips: number;
+	/** 一共在外几天 */
+	days: number;
+	/** 按月的分布，月份升序 */
+	months: ProjectTravelMonth[];
+	/** 收入记录 id → 这一趟几天。分几笔到账时，每笔都记同一趟 */
+	byEntry: Record<string, number>;
+}
+
+/** 一段行程按天摊到各个月。手填过 days 的，按自然日占比分，保证合计对得上 */
+function legMonthSpread(leg: Trip["legs"][number], mode: Trip["dayMode"]): Map<string, number> {
+	const out = new Map<string, number>();
+	const span = gapDays(leg.from, leg.to);
+	if (span < 0) return out;
+	const days: string[] = [];
+	for (let i = 0; i <= span; i++) {
+		const d = addDays(leg.from, i);
+		if (mode === "workday") {
+			const w = new Date(`${d}T00:00:00`).getDay();
+			if (w === 0 || w === 6) continue;
+		}
+		days.push(d);
+	}
+	// 整段都落在周末：至少算出发那一天，跟 tripDaysOf 的口径一致
+	if (!days.length && leg.from) days.push(leg.from);
+	for (const d of days) {
+		const m = d.slice(0, 7);
+		out.set(m, (out.get(m) || 0) + 1);
+	}
+	const target = typeof leg.days === "number" && leg.days > 0 ? Math.round(leg.days) : days.length;
+	if (target !== days.length && days.length > 0) {
+		const keys = [...out.keys()];
+		let left = target;
+		keys.forEach((k, i) => {
+			if (i === keys.length - 1) {
+				out.set(k, Math.max(0, left));
+				return;
+			}
+			const share = Math.max(0, Math.min(left, Math.round((target * (out.get(k) as number)) / days.length)));
+			out.set(k, share);
+			left -= share;
+		});
+	}
+	return out;
+}
+
+/** 项目里那些「收入是出差」的记录，能算出多少天。一条都对不上报销单就返回 undefined */
+export function projectTravelOf(data: LedgerData, entries: Entry[]): ProjectTravel | undefined {
+	const incomes = entries.filter((e) => e.kind === "income");
+	if (!incomes.length) return undefined;
+	const incomeIds = new Set(incomes.map((e) => e.id));
+	const trips = (data.trips || []).filter((t) => (t.incomeEntryIds || []).some((id) => incomeIds.has(id)));
+	if (!trips.length) return undefined;
+
+	const byEntry: Record<string, number> = {};
+	const perMonth = new Map<string, number>();
+	for (const trip of trips) {
+		const mode = trip.dayMode || data.settings.travelDayMode || "natural";
+		let tripDays = 0;
+		for (const leg of trip.legs || []) {
+			if (!leg.from || !leg.to) continue;
+			for (const [m, n] of legMonthSpread(leg, mode)) {
+				perMonth.set(m, (perMonth.get(m) || 0) + n);
+				tripDays += n;
+			}
+		}
+		for (const id of trip.incomeEntryIds || []) {
+			if (incomeIds.has(id)) byEntry[id] = tripDays;
+		}
+	}
+	const months = [...perMonth.entries()]
+		.sort((a, b) => (a[0] < b[0] ? -1 : 1))
+		.map(([month, days]) => ({
+			month,
+			monthDays: new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0).getDate(),
+			days
+		}));
+	return {
+		trips: trips.length,
+		days: months.reduce((s, m) => s + m.days, 0),
+		months,
+		byEntry
+	};
 }
 
 export function projectRows(data: LedgerData): ProjectRow[] {
@@ -2227,6 +2331,7 @@ export function projectRows(data: LedgerData): ProjectRow[] {
 		return {
 			project,
 			entries,
+			travel: projectTravelOf(data, entries),
 			expenseTotal,
 			incomeTotal,
 			// 手填回收已经取消，这个字段固定 0，只为了让老调用点不改签名

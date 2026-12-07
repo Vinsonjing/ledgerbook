@@ -1,7 +1,8 @@
 import { App, Modal, Notice } from "obsidian";
 import type FinanceLedgerPlugin from "../main";
 import type { Entry, Project } from "../types";
-import { netOf, projectRows } from "../selectors";
+import { netOf, projectRows, projectTravelOf } from "../selectors";
+import type { ProjectTravel } from "../selectors";
 import { fmtMoney } from "../utils";
 import { clear, el } from "./dom";
 import { ConfirmModal } from "./modals";
@@ -158,11 +159,12 @@ export class ProjectModal extends Modal {
 		}
 
 		// 支出和收入分开列：一边是这件事花的钱，一边是收回来的钱，混在一串里看不出净额怎么来的
-		this.paintGroup(list, "支出", entries.filter((e) => e.kind !== "income"), cur, dec, "还没挑");
-		this.paintGroup(list, "回收", entries.filter((e) => e.kind === "income"), cur, dec, "还没挑");
+		const travel = projectTravelOf(this.plugin.store.data, entries);
+		this.paintGroup(list, "支出", entries.filter((e) => e.kind !== "income"), cur, dec, "还没挑", travel);
+		this.paintGroup(list, "回收", entries.filter((e) => e.kind === "income"), cur, dec, "还没挑", travel);
 	}
 
-	private paintGroup(host: HTMLElement, title: string, rows: Entry[], cur: string, dec: number, empty: string): void {
+	private paintGroup(host: HTMLElement, title: string, rows: Entry[], cur: string, dec: number, empty: string, travel?: ProjectTravel): void {
 		// 分组只用标题行和一条细线隔开，不套大框：外面一个框、里面每行再一个框，全是噪声
 		const box = el("div", { cls: "lg-pgroup" + (title === "回收" ? " is-income" : "") });
 		const head = el("div", { cls: "lg-pgroup-head" });
@@ -186,6 +188,12 @@ export class ProjectModal extends Modal {
 			const row = el("div", { cls: "lg-project-row" });
 			row.appendChild(el("span", { cls: "lg-project-date", text: e.date }));
 			row.appendChild(el("span", { cls: "lg-project-name", text: e.note || "未命名" }));
+			// 出差收入：这趟在外几天。天数从报销单的日期来，不在这儿手填
+			const days = travel?.byEntry[e.id];
+			if (days) {
+				row.classList.add("has-days");
+				row.appendChild(el("span", { cls: "lg-project-days", text: `${days} 天` }));
+			}
 			row.appendChild(
 				el("span", {
 					cls: "lg-project-amt " + (e.kind === "income" ? "is-income" : "is-expense"),

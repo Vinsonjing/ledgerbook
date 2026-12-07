@@ -9869,3 +9869,52 @@ input.lg-sav-amt {
 	opacity: 0.5;
 }
 
+
+/* 项目卡里的出差天数：一共几天，摊到每个月是多少 / 当月几天 */
+.lg-project-travel {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	padding: 3px 0 4px;
+	font-size: 10.5px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-project-travel-k {
+	flex-shrink: 0;
+	color: var(--text-faint);
+}
+
+.lg-project-travel-v {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.lg-project-entry.has-days {
+	grid-template-columns: 76px minmax(0, 1fr) auto auto;
+}
+
+.lg-project-entry-days {
+	color: var(--text-faint);
+	font-size: 10px;
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-pset-travel {
+	margin-top: 1px;
+	font-size: 10px;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.lg-project-row.has-days {
+	grid-template-columns: 76px minmax(0, 1fr) auto auto auto;
+}
+
+.lg-project-days {
+	color: var(--text-faint);
+	font-size: 10.5px;
+	font-variant-numeric: tabular-nums;
+}

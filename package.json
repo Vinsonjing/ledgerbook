@@ -1,6 +1,6 @@
 {
   "name": "ledgerbook",
-  "version": "2.15.43",
+  "version": "2.15.44",
   "description": "Markdown-native personal ledger for Obsidian: calendar expenses, monthly income, budgets, subscriptions, prepaid cards and cost-per-use.",
   "main": "main.js",
   "scripts": {

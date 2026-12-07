@@ -504,7 +504,9 @@ export class ListView extends ItemView {
 		line.appendChild(
 			el("span", {
 				cls: "lg-project-range",
-				text: r.from ? `${r.from}${r.to && r.to !== r.from ? ` → ${r.to}` : ""} · ${r.count} 笔` : "还没有记录"
+				text: r.from
+					? `${r.from}${r.to && r.to !== r.from ? ` → ${r.to}` : ""} · ${r.count} 笔${r.travel ? ` · 出差 ${r.travel.days} 天` : ""}`
+					: "还没有记录"
 			})
 		);
 		main.appendChild(line);
@@ -537,10 +539,30 @@ export class ListView extends ItemView {
 		if (!r.entries.length) {
 			body.appendChild(el("div", { cls: "lg-field-note is-block", text: "还没有归进来的记录。点「编辑」从账本里挑，或者在任意一笔的右键菜单里归进来。" }));
 		}
+		// 出差收入：把「这个月一共几天、在外几天」摆出来，不用去翻报销单
+		if (r.travel) {
+			const line = el("div", { cls: "lg-project-travel" });
+			line.appendChild(el("span", { cls: "lg-project-travel-k", text: "出差" }));
+			line.appendChild(
+				el("span", {
+					cls: "lg-project-travel-v",
+					text: r.travel.months.map((m) => `${Number(m.month.slice(5, 7))}月 ${m.days}/${m.monthDays}`).join(" · ")
+				})
+			);
+			body.appendChild(line);
+		}
 		r.entries.forEach((e) => {
 			const row = el("div", { cls: "lg-project-entry", attr: { title: "点开这一笔" } });
 			row.appendChild(el("span", { cls: "lg-project-entry-date", text: e.date }));
 			row.appendChild(el("span", { cls: "lg-project-entry-name", text: e.note || "未命名" }));
+			// 这条收入是哪一趟差，那趟在外几天
+			const days = r.travel?.byEntry[e.id];
+			if (days) {
+				row.classList.add("has-days");
+				row.appendChild(
+					el("span", { cls: "lg-project-entry-days", text: `${days} 天`, attr: { title: `这趟差在外 ${days} 天` } })
+				);
+			}
 			row.appendChild(
 				el("span", {
 					cls: "lg-project-entry-amt " + (e.kind === "income" ? "is-income" : "is-expense"),

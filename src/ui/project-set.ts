@@ -81,9 +81,20 @@ export class ProjectSetModal extends Modal {
 			const main = el("div", { cls: "lg-pset-main" });
 			const line = el("div", { cls: "lg-pset-line" });
 			line.appendChild(el("span", { cls: "lg-pset-name", text: r.project.name }));
-			const meta = r.from ? `${r.from}${r.to && r.to !== r.from ? ` → ${r.to}` : ""} · ${r.count} 笔` : "还没有记录";
+			const meta = r.from
+				? `${r.from}${r.to && r.to !== r.from ? ` → ${r.to}` : ""} · ${r.count} 笔${r.travel ? ` · 出差 ${r.travel.days} 天` : ""}`
+				: "还没有记录";
 			line.appendChild(el("span", { cls: "lg-pset-meta", text: meta }));
 			main.appendChild(line);
+			// 出差收入：按月的「在外几天 / 当月几天」，一眼看得出这个月跑了多少
+			if (r.travel) {
+				main.appendChild(
+					el("div", {
+						cls: "lg-pset-travel",
+						text: r.travel.months.map((m) => `${Number(m.month.slice(5, 7))}月 ${m.days}/${m.monthDays}`).join(" · ")
+					})
+				);
+			}
 			main.appendChild(
 				el("div", {
 					cls: "lg-pset-money",
