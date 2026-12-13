@@ -31,7 +31,6 @@ const MAKER = {
 	follow: [{ name: "刻漏 Cieu", channels: ["公众号", "小红书", "B站"] }],
 	contacts: [
 		{ label: "小红书", value: "刻漏 Cieu", copy: true, url: "" },
-		{ label: "微信", value: "CieuDziengx", copy: true, url: "" },
 		{ label: "GitHub", value: "Vinsonjing", copy: false, url: "https://github.com/Vinsonjing" },
 		{ label: "邮箱", value: "zjv8324@163.com", copy: true, url: "" }
 	]

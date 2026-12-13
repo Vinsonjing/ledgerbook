@@ -30,6 +30,21 @@
 > Core views are free; the five advanced modules are a one-time ¥6.6, verified offline. Tip QR codes in the About tab are voluntary and unlock nothing. No ads, no telemetry.
 
 
+## 价格与购买
+
+**¥6.6，一次买断。** 五个模块全开，后续版本更新不再收费。
+
+- **在哪买**：小红书「刻漏 Cieu」，号 **95293285222**
+- **拿到码**：下单后商家发码
+- **激活**：装上完整版安装包，打开 设置 → Ledgerbook Pro → 模块，把码粘到最上面的输入框，点「激活」
+- **换机 / 重装**：码不绑设备，同一串粘到新机器就能用；找不到原码，带订单号找作者重发，不收钱
+- **更新**：以后版本照常更新，码一直有效；新版本新增的模块才需要新码，已经解锁的不动
+- **离线校验**：插件用内置公钥在本机验签，不联网、不上报、没有账号
+
+授权码里带着买家标识（邮箱或订单号）和签发日期，设置页里打码显示，方便对账。
+
+> 想省事的可以不买 —— 免费那部分不是试用版，是完整的记账工具，能一直用下去。
+
 ## English
 
 Ledgerbook is a Markdown-native personal ledger for Obsidian. Everything you record lives in a single plain Markdown file inside your own vault — no account, no server, no network requests.
@@ -313,20 +328,7 @@ It gives you a calendar month view with overview cards, monthly income, carry-ov
 - **物品比价**：猫粮、水乳这种反复买的，折成同单位单价
 - **出差报销单**：垫付、补贴、到账归到一张单子里，算清还差多少没报
 
-### 价格与购买
-
-**¥6.6，一次买断。** 五个模块全开，后续版本更新不再收费。
-
-- **在哪买**：小红书「刻漏 Cieu」，号 **95293285222**
-- **拿到码**：下单后商家发码
-- **激活**：装上完整版安装包，打开 设置 → Ledgerbook Pro → 模块，把码粘到最上面的输入框，点「激活」
-- **换机 / 重装**：码不绑设备，同一串粘到新机器就能用；找不到原码，带订单号找作者重发，不收钱
-- **更新**：以后版本照常更新，码一直有效；新版本新增的模块才需要新码，已经解锁的不动
-- **离线校验**：插件用内置公钥在本机验签，不联网、不上报、没有账号
-
-授权码里带着买家标识（邮箱或订单号）和签发日期，设置页里打码显示，方便对账。
-
-> 想省事的可以不买 —— 免费那部分不是试用版，是完整的记账工具，能一直用下去。
+价格、购买与激活方式在文首的「价格与购买」；免费那部分不是试用版，能一直用下去。
 
 ## 安装
 
